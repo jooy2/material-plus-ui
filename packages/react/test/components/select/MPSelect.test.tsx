@@ -330,6 +330,109 @@ describe('MPSelect', () => {
     });
   });
 
+  describe('walking the list', () => {
+    /** Disabled at both ends, where Home and End would otherwise land. */
+    const SHADES = [
+      { value: 'amber', label: 'Amber', disabled: true },
+      { value: 'blue', label: 'Blue' },
+      { value: 'coral', label: 'Coral' },
+      { value: 'dusk', label: 'Dusk', disabled: true }
+    ];
+
+    /** The label of the highlighted row, or `null` while none is. */
+    const lit = () =>
+      document.querySelector('[role="option"][data-highlighted]')?.textContent ?? null;
+
+    it('passes over a disabled row and goes round both ends of the list', async () => {
+      const screen = await render(<ControlledSelect />);
+
+      (screen.getByRole('combobox').element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Seoul');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Tokyo');
+
+      // Past Paris, which cannot be taken, and round to the top.
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Seoul');
+
+      // And round the other way, past Paris again.
+      await userEvent.keyboard('{ArrowUp}');
+      await expect.poll(lit).toBe('Tokyo');
+
+      // The focus went with the highlight, so Enter takes the row that is lit.
+      expect(document.activeElement).toBe(rowOf(screen, 'Tokyo'));
+      await userEvent.keyboard('{Enter}');
+      expect(screen.getByTestId('model').element().textContent).toBe('jp-13');
+    });
+
+    it('sends Home and End to the first and the last row that can be taken', async () => {
+      const screen = await render(<MPSelect items={SHADES} label="Shade" defaultValue="blue" />);
+
+      await open(screen);
+      await expect.poll(lit).toBe('Blue');
+
+      await userEvent.keyboard('{End}');
+      await expect.poll(lit).toBe('Coral');
+
+      await userEvent.keyboard('{Home}');
+      await expect.poll(lit).toBe('Blue');
+    });
+
+    it('starts from the end an arrow points to while no row is lit', async () => {
+      // Opened by the pointer with nothing chosen, the list lights no row.
+      const screen = await render(<MPSelect items={SHADES} label="Shade" />);
+
+      await open(screen);
+      expect(lit()).toBeNull();
+
+      await userEvent.keyboard('{ArrowUp}');
+      await expect.poll(lit).toBe('Coral');
+    });
+
+    it('walks off a chosen disabled row, and does not come back to it', async () => {
+      // The list opens on the chosen row even when it is disabled, so it is
+      // where its value is. Once an arrow moves, the row is passed over.
+      const screen = await render(<ControlledMultiple initial={['cherry']} />);
+
+      await open(screen);
+      await expect.poll(lit).toBe('Cherry');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Durian');
+
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Apple');
+
+      await userEvent.keyboard('{ArrowUp}');
+      await expect.poll(lit).toBe('Durian');
+
+      await userEvent.keyboard('{ArrowUp}');
+      await expect.poll(lit).toBe('Banana');
+    });
+
+    it('scrolls the row it walks to into view', async () => {
+      const many = Array.from({ length: 40 }, (_, index) => ({
+        value: index,
+        label: `Option ${index}`
+      }));
+      const screen = await render(<MPSelect items={many} label="Many" defaultValue={0} />);
+
+      await open(screen);
+      await userEvent.keyboard('{End}');
+      await expect.poll(lit).toBe('Option 39');
+
+      const list = document.querySelector('.mp-select__popup [role="listbox"]') as HTMLElement;
+      const row = rowOf(screen, 'Option 39');
+
+      await expect
+        .poll(() => row.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(0.5);
+      expect(list.scrollTop).toBeGreaterThan(0);
+    });
+  });
+
   describe('the floating label', () => {
     /** Where the label is, read off the attribute rather than off the geometry. */
     function shrunk() {

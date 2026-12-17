@@ -14,6 +14,8 @@
 
 - **An `MPSelect` that is not `fullWidth` holds the width of the longest thing it could say.** It was as wide as its value, so choosing a shorter option pulled the field narrower under the pointer that chose it. It now measures every option, the placeholder and a floating label that rests on the value's line, as the Flutter select does, and a value longer than that ends in an ellipsis. A select that has to be narrower takes a width of its own through `className` or `style`.
 
+- **The arrow keys in an `MPSelect` pass over a disabled row and go round the ends of the list.** They stopped on a disabled row, where Enter took nothing, and at the first and the last row. They now move to the next row that can be taken, from the last row to the first and back, and Home and End go to the first and the last row that can be taken, as the Flutter select does. The list still opens on a chosen row that is disabled.
+
 ### Fixed
 
 - **An `MPRadio` keeps its dot in a forced-colours mode.** The dot is a background, which a mode such as a Windows contrast theme replaces with the page's own, so a chosen radio looked like an empty one. It is now drawn in the system's colour for a selection, and a disabled one in its grey.

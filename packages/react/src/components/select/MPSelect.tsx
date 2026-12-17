@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Select } from '@base-ui/react/select';
 import { Field } from '@base-ui/react/field';
+import type { BaseUIEvent } from '@base-ui/react/types';
 import { MPIcon } from '../icon/MPIcon';
 import { CheckIcon, ChevronDownIcon } from '../../constants/icons';
 import { MPFieldLabel, MPFieldOutline, useFloatingLabel } from '../../internal/FieldOutline';
@@ -92,6 +93,26 @@ const resolveIndicator = (
   }
 
   return multiple ? 'checkbox' : 'radio';
+};
+
+/**
+ * The next row that can be taken, stepping `by` rows at a time from `from` and
+ * going round the end of the list to its start, or back. `-1` when every row is
+ * disabled. A `from` just outside the list, `-1` or the row count, starts the
+ * walk at the first or the last row.
+ */
+const nextRow = (items: readonly MPSelectOption[], from: number, by: 1 | -1): number => {
+  const count = items.length;
+
+  for (let step = 1; step <= count; step += 1) {
+    const index = (((from + by * step) % count) + count) % count;
+
+    if (!items[index].disabled) {
+      return index;
+    }
+  }
+
+  return -1;
 };
 
 /** Whether a selection holds anything at all. */
@@ -494,6 +515,56 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
     }
   };
 
+  /**
+   * The arrows, Home and End, walked here rather than by Base UI, whose select
+   * stops on a disabled row and at either end of the list. A row that cannot be
+   * taken is passed over, and the arrows go round from the last row to the
+   * first and back, as the Flutter select does.
+   *
+   * The highlight moves by focusing the row, which is how Base UI's own list
+   * moves it: a row that takes focus becomes the highlighted one. Base UI's own
+   * handler is then skipped, and the key is stopped here, as Base UI stops it.
+   */
+  const onListKeyDown = (event: BaseUIEvent<React.KeyboardEvent<HTMLDivElement>>) => {
+    const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')];
+    const count = items.length;
+
+    // Rows that are not one to one with the items, such as a list still being
+    // drawn, are left to Base UI rather than walked by the wrong index.
+    if (count === 0 || rows.length !== count) {
+      return;
+    }
+
+    const from = rows.findIndex((row) => row.hasAttribute('data-highlighted'));
+    let to: number;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        to = nextRow(items, from, 1);
+        break;
+      case 'ArrowUp':
+        to = nextRow(items, from < 0 ? count : from, -1);
+        break;
+      case 'Home':
+        to = nextRow(items, -1, 1);
+        break;
+      case 'End':
+        to = nextRow(items, count, -1);
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.preventBaseUIHandler();
+
+    if (to >= 0) {
+      rows[to].focus({ preventScroll: true });
+      rows[to].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  };
+
   return (
     <Field.Root
       className={[
@@ -636,6 +707,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
               ]
                 .filter(Boolean)
                 .join(' ')}
+              onKeyDown={onListKeyDown}
             >
               <Select.List className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain">
                 {items.map((item, index) => (
