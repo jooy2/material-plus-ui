@@ -14,6 +14,10 @@
 
 - **An `MPSelect` that is not `fullWidth` holds the width of the longest thing it could say.** It was as wide as its value, so choosing a shorter option pulled the field narrower under the pointer that chose it. It now measures every option, the placeholder and a floating label that rests on the value's line, as the Flutter select does, and a value longer than that ends in an ellipsis. A select that has to be narrower takes a width of its own through `className` or `style`.
 
+### Fixed
+
+- **An `MPRadio` keeps its dot in a forced-colours mode.** The dot is a background, which a mode such as a Windows contrast theme replaces with the page's own, so a chosen radio looked like an empty one. It is now drawn in the system's colour for a selection, and a disabled one in its grey.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

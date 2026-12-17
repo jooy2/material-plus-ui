@@ -170,12 +170,19 @@ export const MPRadio = React.forwardRef<HTMLElement, MPRadioProps>(function MPRa
                 On the same 200ms as the ring's own border colour, so the two
                 halves of "chosen" land together — which is the timing
                 `DOT_MOTION` names once for every mark in the library. */}
+            {/* The dot is a background, which a forced-colours mode replaces
+                with the page's own and so takes away. It keeps the system's
+                colour for a selection there instead, or for a disabled control
+                its grey. */}
             <Radio.Indicator
               className={[
                 'mp-radio__fill rounded-full',
                 dot.fill,
                 DOT_MOTION,
-                disabled ? 'bg-mp-on-surface/38' : 'bg-(--_mp-accent)'
+                'forced-colors:forced-color-adjust-none',
+                disabled
+                  ? 'bg-mp-on-surface/38 forced-colors:bg-[GrayText]'
+                  : 'bg-(--_mp-accent) forced-colors:bg-[Highlight]'
               ].join(' ')}
             />
           </Radio.Root>

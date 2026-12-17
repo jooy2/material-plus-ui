@@ -1,5 +1,8 @@
+// The Playwright provider's types, which say what `cdp()` can send.
+/// <reference types="@vitest/browser-playwright" />
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { cdp, server } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { MPRadio, MPRadioGroup } from 'material-plus-ui';
 
@@ -247,6 +250,55 @@ describe('MPRadioGroup', () => {
         expect(Math.abs(gap - Math.round(gap)), size).toBeLessThan(0.01);
       }
     });
+  });
+
+  describe('a forced-colours mode', () => {
+    /** The colour a system keyword resolves to, read off an element that keeps it. */
+    function system(keyword: string) {
+      const probe = document.createElement('span');
+
+      probe.style.cssText = `forced-color-adjust: none; background-color: ${keyword}`;
+      document.body.append(probe);
+
+      const colour = getComputedStyle(probe).backgroundColor;
+
+      probe.remove();
+
+      return colour;
+    }
+
+    it.runIf(server.browser === 'chromium')(
+      'keeps the chosen dot in the colour of a selection, and a disabled one grey',
+      async () => {
+        // The dot is a background, which a forced-colours mode replaces with
+        // the page's own.
+        await cdp().send('Emulation.setEmulatedMedia', {
+          features: [{ name: 'forced-colors', value: 'active' }]
+        });
+
+        try {
+          await render(
+            <>
+              <ControlledGroup initial="express" />
+              <MPRadioGroup label="Locked" defaultValue="on">
+                <MPRadio value="on" label="On" disabled />
+              </MPRadioGroup>
+            </>
+          );
+
+          const [chosen, disabled] = [...document.querySelectorAll('.mp-radio__fill')].filter(
+            (fill) => fill.closest('.mp-radio__dot')!.hasAttribute('data-checked')
+          );
+
+          expect(getComputedStyle(chosen).backgroundColor).toBe(system('Highlight'));
+          expect(getComputedStyle(disabled).backgroundColor).toBe(system('GrayText'));
+        } finally {
+          await cdp().send('Emulation.setEmulatedMedia', {
+            features: [{ name: 'forced-colors', value: 'none' }]
+          });
+        }
+      }
+    );
   });
 
   describe('passthrough', () => {
