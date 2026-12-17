@@ -1,4 +1,4 @@
-/// A Material Design select: one value chosen from a list.
+/// A Material Design select: one value chosen from a list, or a set of them.
 library;
 
 import 'package:flutter/services.dart';
@@ -35,6 +35,27 @@ const Object _unset = _Unset();
 
 class _Unset {
   const _Unset();
+}
+
+/// How a chosen row of an [MPSelect] is marked.
+///
+/// A checkbox and a radio say before anything is pressed whether the list
+/// takes one answer or several, so each belongs to one form of the select only:
+/// [checkbox] to [MPSelect.multiple], [radio] to [MPSelect]. Asking for the
+/// other one fails an assertion in a debug build, and a release build draws the
+/// control that matches the form.
+enum MPSelectIndicator {
+  /// A tick on the chosen rows and the chosen row's fill. The default of
+  /// [MPSelect].
+  check,
+
+  /// A checkbox on every row, empty until the row is chosen. The default of
+  /// [MPSelect.multiple], and only allowed there.
+  checkbox,
+
+  /// A radio on every row, empty until the row is chosen. Only allowed on
+  /// [MPSelect].
+  radio,
 }
 
 /// One choice in an [MPSelect].
@@ -91,6 +112,10 @@ class MPSelectOption {
 /// Controlled when [value] is given, `null` included, which is nothing chosen;
 /// left out, the select keeps its own choice, starting at [initialValue].
 ///
+/// [MPSelect.multiple] holds a set of values instead: a row toggles rather
+/// than replaces, the list stays open while the reader ticks several, and the
+/// trigger reads the chosen labels joined by `, `.
+///
 /// Needs an [Overlay] above it, which `WidgetsApp` with a navigator provides.
 class MPSelect extends StatefulWidget {
   /// Creates a select over [items].
@@ -113,11 +138,72 @@ class MPSelect extends StatefulWidget {
     this.name,
     this.onKeyEvent,
     this.onFocusChange,
+    this.indicator,
+    this.closeOnSelect,
+    this.onOpenChange,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
     super.key,
-  });
+  }) : assert(
+         indicator != MPSelectIndicator.checkbox,
+         'A checkbox says any number of options can be chosen, which a single select is not. '
+         'Use MPSelect.multiple, or MPSelectIndicator.radio.',
+       ),
+       multiple = false,
+       values = null,
+       initialValues = const <MPSelectValue>[],
+       onValuesChanged = null;
+
+  /// Creates a select over [items] that holds a set of values.
+  ///
+  /// Controlled when [value] is given; left out, it keeps its own set,
+  /// starting at [initialValue]. [onChanged] is called with the whole new list,
+  /// in the order the values were chosen: a value added goes to the end, and
+  /// one taken out leaves the rest where they were.
+  ///
+  /// The trigger reads the chosen labels joined by `, `, in that order, and
+  /// leaves out a value no option holds while keeping it in the list. Typing on
+  /// the closed trigger chooses nothing, since a set has no single option to
+  /// jump to.
+  const MPSelect.multiple({
+    required this.items,
+    List<MPSelectValue>? value,
+    List<MPSelectValue> initialValue = const <MPSelectValue>[],
+    ValueChanged<List<MPSelectValue>>? onChanged,
+    this.placeholder,
+    this.label,
+    this.floatingLabel,
+    this.description,
+    this.errorMessage,
+    this.startIcon,
+    this.size,
+    this.fullWidth = false,
+    this.required = false,
+    this.disabled = false,
+    this.readOnly = false,
+    this.name,
+    this.onKeyEvent,
+    this.onFocusChange,
+    this.indicator,
+    this.closeOnSelect,
+    this.onOpenChange,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+    super.key,
+  }) : assert(
+         indicator != MPSelectIndicator.radio,
+         'A radio says exactly one option can be chosen, which a multiple select is not. '
+         'Use MPSelectIndicator.checkbox or MPSelectIndicator.check.',
+       ),
+       multiple = true,
+       value = _unset,
+       initialValue = null,
+       onChanged = null,
+       values = value,
+       initialValues = initialValue,
+       onValuesChanged = onChanged;
 
   /// The options, as data.
   ///
@@ -126,6 +212,9 @@ class MPSelect extends StatefulWidget {
   /// that the answer is a narrower list rather than a faster one. Where it
   /// genuinely is that long, window it yourself and pass the slice.
   final List<MPSelectOption> items;
+
+  /// Whether this is the [MPSelect.multiple] form. Set by the constructor.
+  final bool multiple;
 
   /// The chosen value. Given, the select is controlled.
   ///
@@ -146,6 +235,18 @@ class MPSelect extends StatefulWidget {
   /// Called with the newly chosen value: a value, not an event. The React
   /// build's `onValueChange`.
   final ValueChanged<MPSelectValue?>? onChanged;
+
+  /// The chosen values of an [MPSelect.multiple], or `null` for one that keeps
+  /// its own. Passed as `value`.
+  final List<MPSelectValue>? values;
+
+  /// The values an [MPSelect.multiple] that keeps its own starts with. Passed
+  /// as `initialValue`.
+  final List<MPSelectValue> initialValues;
+
+  /// Called with the set an [MPSelect.multiple] now holds, in the order the
+  /// values were chosen. Passed as `onChanged`.
+  final ValueChanged<List<MPSelectValue>>? onValuesChanged;
 
   /// Shown in the trigger while nothing is chosen, usually a [Text].
   ///
@@ -187,7 +288,7 @@ class MPSelect extends StatefulWidget {
 
   /// Marks the select required, to a screen reader and with an asterisk on the
   /// label. Inside an `MPForm`, a required select with nothing chosen holds the
-  /// submit back.
+  /// submit back; an [MPSelect.multiple] asks for at least one value.
   final bool required;
 
   /// Greys the select out and stops it opening.
@@ -197,7 +298,7 @@ class MPSelect extends StatefulWidget {
   final bool readOnly;
 
   /// The name an `MPForm` files the value under, and finds the select's errors
-  /// by.
+  /// by. An [MPSelect.multiple] files a list.
   final String? name;
 
   /// Hears every key pressed on the trigger before the select does anything
@@ -208,6 +309,22 @@ class MPSelect extends StatefulWidget {
   /// Called with `true` when the trigger takes the focus and `false` when it
   /// loses it. The React build's `onFocus` and `onBlur`.
   final ValueChanged<bool>? onFocusChange;
+
+  /// How a chosen row is marked: [MPSelectIndicator.check] on an [MPSelect]
+  /// and [MPSelectIndicator.checkbox] on an [MPSelect.multiple] when left
+  /// out. See [MPSelectIndicator] for which form takes which.
+  final MPSelectIndicator? indicator;
+
+  /// Whether choosing a row closes the list. Off, the list stays open and the
+  /// value still changes at once; Escape, Tab, a press outside or on the
+  /// trigger still close it. `true` on an [MPSelect] and `false` on an
+  /// [MPSelect.multiple] when left out.
+  final bool? closeOnSelect;
+
+  /// Called with `true` when the list opens and `false` when it closes. A
+  /// choice that leaves the list open because of [closeOnSelect] does not call
+  /// it.
+  final ValueChanged<bool>? onOpenChange;
 
   /// The select's name for a screen reader, for a select with no visible
   /// [label]. The React build's `aria-label`.
@@ -225,6 +342,7 @@ class MPSelect extends StatefulWidget {
 
 class _MPSelectState extends State<MPSelect> {
   late MPSelectValue? _own = widget.initialValue;
+  late List<MPSelectValue> _ownValues = List<MPSelectValue>.of(widget.initialValues);
   final ScrollController _scroll = ScrollController();
   final MPRowReveal _reveal = MPRowReveal();
   final MPTypeahead _typeahead = MPTypeahead();
@@ -235,9 +353,11 @@ class _MPSelectState extends State<MPSelect> {
   int _highlighted = -1;
 
   late final MPFormFieldBinding _form = MPFormFieldBinding(
-    read: () => _value,
+    read: () => widget.multiple ? List<MPSelectValue>.of(_values) : _value,
     validate: () {
-      if (widget.readOnly || !widget.required || _value != null) {
+      final bool filled = widget.multiple ? _values.isNotEmpty : _value != null;
+
+      if (widget.readOnly || !widget.required || filled) {
         return null;
       }
 
@@ -257,6 +377,24 @@ class _MPSelectState extends State<MPSelect> {
 
   MPSelectValue? get _value => _controlled ? widget.value : _own;
 
+  /// The set an [MPSelect.multiple] holds, in the order it was chosen.
+  List<MPSelectValue> get _values => widget.values ?? _ownValues;
+
+  bool get _closeOnSelect => widget.closeOnSelect ?? !widget.multiple;
+
+  /// What stands in each row's mark column. Anything other than a tick becomes
+  /// the control that matches the form, so a release build that got past the
+  /// constructor's assertion still never draws the wrong promise.
+  MPSelectMark get _mark {
+    final MPSelectIndicator? requested = widget.indicator;
+
+    if (requested == MPSelectIndicator.check || (requested == null && !widget.multiple)) {
+      return MPSelectMark.check;
+    }
+
+    return widget.multiple ? MPSelectMark.checkbox : MPSelectMark.radio;
+  }
+
   MPSize get _size => widget.size ?? MPConfigProvider.maybeOf(context)?.size ?? MPSize.md;
 
   bool get _floatingLabel =>
@@ -272,6 +410,23 @@ class _MPSelectState extends State<MPSelect> {
     return value == null
         ? -1
         : widget.items.indexWhere((MPSelectOption option) => option.value == value);
+  }
+
+  /// The row the list opens on: the chosen one, or for an [MPSelect.multiple]
+  /// the first chosen one in list order, whatever order the set was chosen in.
+  /// `-1` when there is none that can be taken.
+  int get _opening {
+    if (!widget.multiple) {
+      final int chosen = _chosen;
+
+      return chosen >= 0 && !widget.items[chosen].disabled ? chosen : -1;
+    }
+
+    final Set<MPSelectValue> held = _values.toSet();
+
+    return widget.items.indexWhere(
+      (MPSelectOption option) => !option.disabled && held.contains(option.value),
+    );
   }
 
   @override
@@ -313,19 +468,21 @@ class _MPSelectState extends State<MPSelect> {
     // is a list the arrow keys cannot reach.
     _focusNode.requestFocus();
 
-    final int chosen = _chosen;
+    final int opening = _opening;
 
     setState(() {
       _open = true;
       // Opens on the chosen row, or on the first one that can be taken.
-      _highlighted = chosen >= 0 && !widget.items[chosen].disabled ? chosen : _next(-1, 1);
+      _highlighted = opening >= 0 ? opening : _next(-1, 1);
     });
     _reveal.reveal(_scroll, _highlighted, widget.items.length);
+    widget.onOpenChange?.call(true);
   }
 
   void _close() {
     if (_open) {
       setState(() => _open = false);
+      widget.onOpenChange?.call(false);
     }
   }
 
@@ -343,13 +500,38 @@ class _MPSelectState extends State<MPSelect> {
     }
   }
 
+  /// Takes the row at [index]: chooses it on an [MPSelect], which never lets
+  /// go of a value by choosing it again, and toggles it on an
+  /// [MPSelect.multiple]. The list closes after unless [closeOnSelect] says
+  /// otherwise, and a list left open is not a change to report.
   void _take(int index) {
     if (index < 0 || index >= widget.items.length || widget.items[index].disabled) {
       return;
     }
 
-    _choose(widget.items[index].value);
-    _close();
+    if (widget.multiple) {
+      _toggle(widget.items[index].value);
+    } else {
+      _choose(widget.items[index].value);
+    }
+
+    if (_closeOnSelect) {
+      _close();
+    }
+  }
+
+  void _toggle(MPSelectValue value) {
+    final List<MPSelectValue> current = _values;
+    final List<MPSelectValue> next = current.contains(value)
+        ? current.where((MPSelectValue each) => each != value).toList()
+        : <MPSelectValue>[...current, value];
+
+    if (widget.values == null) {
+      setState(() => _ownValues = next);
+    }
+
+    _form.changed();
+    widget.onValuesChanged?.call(next);
   }
 
   void _choose(MPSelectValue value) {
@@ -420,6 +602,12 @@ class _MPSelectState extends State<MPSelect> {
         _usable &&
         !HardwareKeyboard.instance.isControlPressed &&
         !HardwareKeyboard.instance.isMetaPressed) {
+      // A set has no single option to jump to, so a closed multiple select
+      // leaves the letter alone.
+      if (widget.multiple && !_open) {
+        return KeyEventResult.ignored;
+      }
+
       _search(character);
 
       return KeyEventResult.handled;
@@ -463,20 +651,30 @@ class _MPSelectState extends State<MPSelect> {
 
     final String? formError = _form.error;
     final Widget? error = widget.errorMessage ?? (formError == null ? null : Text(formError));
-    final MPSelectValue? value = _value;
     final int chosen = _chosen;
+    final Widget? display;
+    final String? spoken;
 
-    // A value the list does not hold is drawn as itself.
-    final Widget? display = value == null
-        ? null
-        : chosen >= 0
-        ? _labelOf(widget.items[chosen])
-        : Text('$value');
-    final String? spoken = value == null
-        ? null
-        : chosen >= 0
-        ? _spoken(widget.items[chosen])
-        : '$value';
+    if (widget.multiple) {
+      final List<MPSelectOption> shown = _shownOptions();
+
+      display = _values.isEmpty ? null : _joined(shown);
+      spoken = shown.map(_spoken).join(', ');
+    } else {
+      final MPSelectValue? value = _value;
+
+      // A value the list does not hold is drawn as itself.
+      display = value == null
+          ? null
+          : chosen >= 0
+          ? _labelOf(widget.items[chosen])
+          : Text('$value');
+      spoken = value == null
+          ? null
+          : chosen >= 0
+          ? _spoken(widget.items[chosen])
+          : '$value';
+    }
 
     return MPSelectTrigger(
       size: size,
@@ -485,6 +683,9 @@ class _MPSelectState extends State<MPSelect> {
       onDismiss: _close,
       popup: _list(size, chosen),
       display: display,
+      // The joined labels can be longer than any one option, so they are cut
+      // to the width the samples give rather than widening it.
+      displaySizes: !widget.multiple,
       placeholder: widget.placeholder,
       samples: widget.fullWidth ? const <String>[] : _samples(),
       label: widget.label,
@@ -520,7 +721,55 @@ class _MPSelectState extends State<MPSelect> {
     ].where((String sample) => sample.isNotEmpty).toList();
   }
 
+  /// The options an [MPSelect.multiple] holds, in the order they were chosen,
+  /// each by the first option holding its value. A value no option holds is
+  /// left out, and kept in the list.
+  List<MPSelectOption> _shownOptions() {
+    final List<MPSelectOption> shown = <MPSelectOption>[];
+
+    for (final MPSelectValue value in _values) {
+      final int index = widget.items.indexWhere((MPSelectOption option) => option.value == value);
+
+      if (index >= 0) {
+        shown.add(widget.items[index]);
+      }
+    }
+
+    return shown;
+  }
+
+  /// The chosen labels as one line joined by `, `, which the trigger cuts short
+  /// with an ellipsis. A [Text] label joins as its words in its own style, and
+  /// any other label is drawn in place, inline.
+  Widget _joined(List<MPSelectOption> shown) {
+    return Text.rich(
+      TextSpan(
+        children: <InlineSpan>[
+          for (int index = 0; index < shown.length; index += 1) ...<InlineSpan>[
+            if (index > 0) const TextSpan(text: ', '),
+            _spanOf(_labelOf(shown[index])),
+          ],
+        ],
+      ),
+    );
+  }
+
+  InlineSpan _spanOf(Widget label) {
+    if (label is Text) {
+      final InlineSpan? rich = label.textSpan;
+
+      return rich == null
+          ? TextSpan(text: label.data, style: label.style)
+          : TextSpan(style: label.style, children: <InlineSpan>[rich]);
+    }
+
+    return WidgetSpan(alignment: PlaceholderAlignment.middle, child: label);
+  }
+
   Widget _list(MPSize size, int chosen) {
+    final MPSelectMark mark = _mark;
+    final Set<MPSelectValue> held = widget.multiple ? _values.toSet() : const <MPSelectValue>{};
+
     return MPSelectSheet(
       controller: _scroll,
       children: <Widget>[
@@ -531,8 +780,12 @@ class _MPSelectState extends State<MPSelect> {
             child: MPSelectRow(
               size: size,
               lit: index == _highlighted,
-              selected: index == chosen,
+              selected: widget.multiple
+                  ? held.contains(widget.items[index].value)
+                  : index == chosen,
               disabled: widget.items[index].disabled,
+              mark: mark,
+              exclusive: !widget.multiple,
               onPressed: () => _take(index),
               onHover: widget.items[index].disabled ? null : () => _light(index, reveal: false),
               child: _labelOf(widget.items[index]),

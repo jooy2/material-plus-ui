@@ -53,6 +53,7 @@ class MPSelectTrigger extends StatefulWidget {
     required this.onPressed,
     required this.onDismiss,
     this.display,
+    this.displaySizes = true,
     this.placeholder,
     this.samples = const <String>[],
     this.label,
@@ -99,6 +100,16 @@ class MPSelectTrigger extends StatefulWidget {
   /// What the trigger reads, or `null` while nothing is held, which shows
   /// [placeholder] instead.
   final Widget? display;
+
+  /// Whether [display] counts towards the width a trigger that is not full
+  /// width asks for.
+  ///
+  /// Off for a display that can be longer than any of [samples], a multiple
+  /// select's joined labels: an ellipsis shortens what is drawn, but the whole
+  /// line would still be measured, and the trigger would grow with every value
+  /// chosen. Off, the samples alone give the width, and the display is cut to
+  /// it.
+  final bool displaySizes;
 
   /// Shown while nothing is held, once a floating label is out of its way.
   final Widget? placeholder;
@@ -354,7 +365,12 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
     final Widget shown;
 
     if (!empty) {
-      shown = ExcludeSemantics(excluding: widget.semanticValue != null, child: widget.display!);
+      final Widget display = ExcludeSemantics(
+        excluding: widget.semanticValue != null,
+        child: widget.display!,
+      );
+
+      shown = widget.displaySizes ? display : _Unmeasured(child: display);
     } else {
       // Withheld while a floating label rests in the same place: two greyed
       // strings in one box is not a hint. Kept off the node, which says it as
@@ -462,4 +478,25 @@ class MPSelectChevron extends StatelessWidget {
       child: MPGlyph(MPGlyphShape.chevron, size: MPFieldMetrics.of(size).icon),
     );
   }
+}
+
+/// Lays its child out as it is, and counts for no width while the width is
+/// being measured.
+///
+/// The counterpart of the React build's `width: 0; min-width: 100%` on a
+/// multiple select's value: measured, it is nothing, so the samples beside it
+/// decide the trigger's width; laid out, it fills what it is given.
+class _Unmeasured extends SingleChildRenderObjectWidget {
+  const _Unmeasured({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderUnmeasured();
+}
+
+class _RenderUnmeasured extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
 }

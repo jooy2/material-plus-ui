@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart';
 
 import 'package:material_plus_ui/src/internal/icons.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
+import 'package:material_plus_ui/src/internal/selection_field.dart';
 import 'package:material_plus_ui/src/internal/surface.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 import 'package:material_plus_ui/src/theme/theme.dart';
@@ -37,6 +38,17 @@ const double _markBox = 20;
 /// The tick and the plus drawn in that column.
 const double _markGlyph = 18;
 
+/// `MPCheckbox`'s box at its default size, and the tick inside it.
+const double _checkboxBox = 18;
+const double _checkboxGlyph = 16;
+
+/// `MPRadio`'s ring at its default size, and the dot inside it: half the ring.
+const double _radioRing = 20;
+const double _radioDot = 10;
+
+/// The edge both are drawn with.
+const double _controlEdge = 2;
+
 /// How long a burst of typed characters counts as one search: Base UI's
 /// typeahead window.
 const Duration _typeaheadWindow = Duration(milliseconds: 750);
@@ -48,6 +60,14 @@ enum MPSelectMark {
 
   /// A plus, always: the row that offers what was typed as a new value.
   plus,
+
+  /// A checkbox on every row, ticked while the row is chosen: a list that
+  /// takes any number of answers.
+  checkbox,
+
+  /// A radio on every row, dotted while the row is chosen: a list that takes
+  /// exactly one.
+  radio,
 
   /// Nothing, and no column.
   none,
@@ -142,7 +162,8 @@ class MPSelectSheet extends StatelessWidget {
 /// A chosen row is marked with a tick as well as a fill, because a highlight
 /// is also what the keyboard's cursor looks like, and a list where "chosen"
 /// and "where the arrow keys are" are the same colour is a list nobody can
-/// read. The highlight is a state layer over the row rather than a fill of its
+/// read. A row that draws a checkbox or a radio has no fill: the control
+/// carries the state, and the label stays as it is. The highlight is a state layer over the row rather than a fill of its
 /// own, so it composites onto a chosen row's fill instead of replacing it, and
 /// eases rather than flashing at the arrow keys.
 ///
@@ -182,7 +203,7 @@ class MPSelectRow extends StatelessWidget {
   /// Whether the row is the highlighted one.
   final bool lit;
 
-  /// Whether the row is chosen: the fill, the tick, and `selected` for a
+  /// Whether the row is chosen: the fill, the mark, and `selected` for a
   /// screen reader.
   final bool selected;
 
@@ -213,9 +234,13 @@ class MPSelectRow extends StatelessWidget {
     final Duration duration = reduceMotion ? Duration.zero : MPMotion.short4;
     final BorderRadius radius = BorderRadius.circular(theme.shapes.extraSmall);
 
+    // A drawn checkbox or radio says which rows are chosen, so those rows keep
+    // their own colours: a label that changed while the list stays open would
+    // be the one moving thing under the pointer.
+    final bool filled = selected && mark != MPSelectMark.checkbox && mark != MPSelectMark.radio;
     final Color ink = disabled
         ? colors.onSurface.withValues(alpha: MPStateOpacity.disabledContent)
-        : selected
+        : filled
         ? colors.onSecondaryContainer
         : colors.onSurface;
 
@@ -263,6 +288,16 @@ class MPSelectRow extends StatelessWidget {
           ),
         ),
       ),
+      MPSelectMark.checkbox || MPSelectMark.radio => SizedBox.square(
+        dimension: _markBox,
+        child: Center(
+          child: _RowControl(
+            radio: mark == MPSelectMark.radio,
+            selected: selected,
+            disabled: disabled,
+          ),
+        ),
+      ),
     };
 
     Widget row = Padding(
@@ -289,9 +324,7 @@ class MPSelectRow extends StatelessWidget {
       duration: duration,
       curve: MPMotion.standard,
       decoration: BoxDecoration(
-        color: selected
-            ? colors.secondaryContainer
-            : colors.secondaryContainer.withValues(alpha: 0),
+        color: filled ? colors.secondaryContainer : colors.secondaryContainer.withValues(alpha: 0),
         borderRadius: radius,
       ),
       child: row,
@@ -321,6 +354,126 @@ class MPSelectRow extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// The checkbox or the radio a row draws, as a picture of the row's state.
+///
+/// `MPCheckbox`'s box and `MPRadio`'s ring at their default sizes, in the
+/// column the tick stands in, coloured as those are: `onSurfaceVariant` while
+/// empty, `primary` once chosen, the colour the field's outline takes when it is
+/// focused, and the disabled colours on a disabled row rather than a fade.
+///
+/// It is not a control. The row is the one thing a screen reader finds, and
+/// says whether it is chosen, so this is kept off the semantics tree. It is
+/// built on every row whether the row is chosen or not, and only the mark in it
+/// moves: the tick on `internal/mark.ts`'s timing, and the dot growing out of
+/// the centre of the ring.
+class _RowControl extends StatelessWidget {
+  const _RowControl({required this.radio, required this.selected, required this.disabled});
+
+  final bool radio;
+  final bool selected;
+  final bool disabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final MPThemeData theme = MPTheme.of(context);
+    final MPColorScheme colors = theme.colors;
+    final bool reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final Duration duration = reduceMotion ? Duration.zero : MPMotion.short4;
+    final Color drained = colors.onSurface.withValues(alpha: MPStateOpacity.disabledContent);
+    final Color clear = colors.primary.withValues(alpha: 0);
+
+    final Widget control;
+
+    if (radio) {
+      final Color edge = disabled
+          ? drained
+          : selected
+          ? colors.primary
+          : colors.onSurfaceVariant;
+      final Color dot = disabled ? drained : colors.primary;
+
+      control = Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          SizedBox.square(
+            dimension: _radioRing,
+            child: AnimatedContainer(
+              duration: duration,
+              curve: MPMotion.standard,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: edge, width: _controlEdge),
+              ),
+            ),
+          ),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: selected ? 1 : 0),
+            duration: duration,
+            curve: MPMotion.standard,
+            builder: (BuildContext context, double shown, Widget? child) {
+              final double diameter = _radioDot * shown;
+
+              return Container(
+                width: diameter,
+                height: diameter,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: dot.withValues(alpha: dot.a * shown),
+                ),
+              );
+            },
+          ),
+        ],
+      );
+    } else {
+      final Color fill = selected ? (disabled ? drained : colors.primary) : clear;
+      final Color edge = selected
+          ? clear
+          : disabled
+          ? drained
+          : colors.onSurfaceVariant;
+      final Color ink = disabled ? colors.surface : colors.onPrimary;
+
+      control = Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          SizedBox.square(
+            dimension: _checkboxBox,
+            child: AnimatedContainer(
+              duration: duration,
+              curve: MPMotion.standard,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(theme.shapes.extraSmall / 2),
+                border: Border.all(color: edge, width: _controlEdge),
+              ),
+            ),
+          ),
+          SizedBox.square(
+            dimension: _checkboxGlyph,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: selected ? 1 : 0),
+              duration: duration,
+              curve: MPMotion.standard,
+              builder: (BuildContext context, double shown, Widget? child) {
+                return CustomPaint(
+                  painter: MPSelectionMarkPainter(
+                    shape: MPSelectionMarkShape.check,
+                    color: ink,
+                    shown: shown,
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ExcludeSemantics(child: control);
   }
 }
 
