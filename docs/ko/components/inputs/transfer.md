@@ -240,4 +240,4 @@ const List<MPTransferItem> columns = <MPTransferItem>[
 
 - [MPCombobox](./combobox) — 한 줄로 충분할 만큼 짧은 선택을 위한 한 줄짜리 답.
 - [MPCheckbox](./checkbox) — 각 행이 무엇인지.
-- [MPSelect](./select) — 하나만 고를 수 있을 때의 목록.
+- [MPSelect](./select) — 짧은 목록에서 값 하나나 몇 개를 한 필드로 고를 때.

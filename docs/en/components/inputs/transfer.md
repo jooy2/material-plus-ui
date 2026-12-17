@@ -240,4 +240,4 @@ The rest is matched deliberately: the panels and their heading strips, the count
 
 - [MPCombobox](./combobox) — the one-line answer for a choice that is short enough to be one.
 - [MPCheckbox](./checkbox) — what each row is.
-- [MPSelect](./select) — one of a list, when only one may be chosen.
+- [MPSelect](./select) — one value or a few from a short list, in a single field.

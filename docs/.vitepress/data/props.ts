@@ -1510,27 +1510,62 @@ const componentTables: Record<string, PropRow[]> = {
       }
     },
     {
-      name: 'value',
-      type: 'string | number | null',
+      name: 'multiple',
+      type: 'boolean',
+      default: 'false',
       description: {
-        ko: '고른 값. `onValueChange`와 함께 쓰면 controlled입니다. **고르지 않음은 `null`**입니다 — `items`에 없는 값은 라벨이 없으므로 값 자체가 그려집니다',
-        en: 'The chosen value. Use with `onValueChange` for a controlled select. **Nothing chosen is `null`** — a value with no entry in `items` has no label to show, so the trigger draws the value itself'
+        ko: '값 하나 대신 여러 값을 가질지 여부. 켜면 `value`, `defaultValue`, `onValueChange`가 배열을 주고받고, 행을 누르면 바뀌는 대신 켜졌다 꺼지며, 트리거는 고른 라벨을 고른 순서대로 `", "`로 이어 보여줍니다',
+        en: 'Whether the select holds a set of values instead of one. `value`, `defaultValue` and `onValueChange` then speak in arrays, a row toggles rather than replaces, and the trigger reads the chosen labels joined by `", "` in the order they were chosen'
+      }
+    },
+    {
+      name: 'value',
+      type: 'MPSelectValue | null · MPSelectValue[]',
+      description: {
+        ko: '고른 값. `onValueChange`와 함께 쓰면 controlled입니다. **고르지 않음은 `null`**입니다 — `items`에 없는 값은 라벨이 없으므로 값 자체가 그려집니다. `multiple`이면 배열이고, `null`은 `[]`로 읽으며, `items`에 없는 값은 배열에 남기되 트리거에는 그리지 않습니다',
+        en: 'The chosen value. Use with `onValueChange` for a controlled select. **Nothing chosen is `null`** — a value with no entry in `items` has no label to show, so the trigger draws the value itself. With `multiple` it is an array, `null` reads as `[]`, and a value with no entry in `items` stays in the array and is left out of the trigger'
       }
     },
     {
       name: 'defaultValue',
-      type: 'string | number | null',
+      type: 'MPSelectValue | null · MPSelectValue[]',
       description: {
-        ko: '처음 고른 값. uncontrolled일 때 씁니다. 고르지 않음은 `null`입니다',
-        en: 'The value chosen at the start, for an uncontrolled select. `null` is none'
+        ko: '처음 고른 값. uncontrolled일 때 씁니다. 고르지 않음은 `null`이고, `multiple`이면 배열입니다',
+        en: 'The value chosen at the start, for an uncontrolled select. `null` is none, and with `multiple` it is an array'
       }
     },
     {
       name: 'onValueChange',
-      type: '(value: string | number | null) => void',
+      type: '(value: MPSelectValue | null) => void · (value: MPSelectValue[]) => void',
       description: {
-        ko: '새로 고른 값으로 호출됩니다. 이벤트가 아니라 값입니다',
-        en: 'Called with the newly chosen value — a value, not an event'
+        ko: '새로 고른 값으로 호출됩니다. 이벤트가 아니라 값입니다. `multiple`이면 새 배열 전체를 고른 순서대로 받습니다. 더한 값은 끝에 붙고, 뺀 값은 나머지 순서를 그대로 둡니다',
+        en: 'Called with the newly chosen value — a value, not an event. With `multiple` it is the whole new array in the order the values were chosen: a value added goes to the end, and one taken out leaves the rest in place'
+      }
+    },
+    {
+      name: 'indicator',
+      type: "'check' | 'checkbox' | 'radio'",
+      default: "'check' · 'checkbox' with multiple",
+      description: {
+        ko: '고른 행을 표시하는 방식. `check`는 고른 행에만 체크 표시와 채움을 그리고, `checkbox`는 모든 행에 체크박스를, `radio`는 모든 행에 라디오를 그립니다. `checkbox`는 `multiple`에서만, `radio`는 `multiple`이 아닐 때만 쓸 수 있으며, 타입이 반대 조합을 막고 런타임에서는 모드에 맞는 컨트롤로 바꿔 그립니다',
+        en: 'How a chosen row is marked. `check` draws a tick and a fill on the chosen rows, `checkbox` a checkbox on every row, and `radio` a radio on every row. `checkbox` is only allowed with `multiple` and `radio` only without it: the type refuses the other, and at run time the control that matches the mode is drawn'
+      }
+    },
+    {
+      name: 'closeOnSelect',
+      type: 'boolean',
+      default: '!multiple',
+      description: {
+        ko: '행을 고르면 목록을 닫고 포커스를 트리거로 돌려줄지 여부. 끄면 목록이 열린 채로 남고 값은 바로 바뀝니다. Escape, 바깥 누르기, Tab, 트리거 누르기는 언제나 목록을 닫습니다',
+        en: 'Whether choosing a row closes the list and hands the focus back to the trigger. Off, the list stays open and the value still changes at once. Escape, a press outside, Tab and a press on the trigger always close it'
+      }
+    },
+    {
+      name: 'onOpenChange',
+      type: '(open: boolean) => void',
+      description: {
+        ko: '목록이 열리고 닫힐 때 호출됩니다. `closeOnSelect` 때문에 열린 채 남는 선택에서는 호출되지 않습니다',
+        en: 'Called as the list opens and closes. A choice that leaves the list open because of `closeOnSelect` does not call it'
       }
     },
     {
@@ -1569,11 +1604,35 @@ const componentTables: Record<string, PropRow[]> = {
       }
     },
     size,
-    fullWidth,
-    required,
+    {
+      ...fullWidth,
+      description: {
+        ko: '가장 긴 옵션의 너비를 유지하는 대신 주어진 너비를 채웁니다',
+        en: 'Fills the width it is given rather than holding the width of its widest option'
+      }
+    },
+    {
+      ...required,
+      description: {
+        ko: '필수로 표시합니다. 라벨과 보조기술 양쪽에 반영되고, 폼은 고른 값이 없으면 제출을 막습니다. `multiple`이면 하나 이상 골라야 합니다',
+        en: 'Marks the select required, both to assistive technology and to the label, and a form holds the submit back while nothing is chosen. With `multiple` that means at least one'
+      }
+    },
     disabled,
-    readOnly,
-    name,
+    {
+      ...readOnly,
+      description: {
+        ko: '값을 보여주되 바꾸지 못하게 합니다. 목록은 열어서 훑어볼 수 있지만 행을 눌러도 값이 바뀌지 않습니다. `disabled`와 달리 탭 순서에 남습니다',
+        en: 'Shows the value without allowing it to change. The list still opens to be browsed, and a press on a row changes nothing. Unlike `disabled` it stays in the tab order'
+      }
+    },
+    {
+      ...name,
+      description: {
+        ko: '폼 컨트롤의 이름. native 컨트롤과 같습니다. `multiple`이면 고른 값마다 이 이름으로 항목 하나씩을 보냅니다',
+        en: 'Name of the form control, as on a native one. With `multiple` the form gets one entry under it for each chosen value'
+      }
+    },
     id,
     {
       name: 'classNames',

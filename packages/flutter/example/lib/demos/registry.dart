@@ -213,7 +213,11 @@ import 'package:material_plus_ui_example/demos/scroll_zone/hero.dart' as scroll_
 import 'package:material_plus_ui_example/demos/segmented_button/hero.dart' as segmented_button_hero;
 import 'package:material_plus_ui_example/demos/segmented_button/multiple.dart'
     as segmented_button_multiple;
+import 'package:material_plus_ui_example/demos/select/close_on_select.dart'
+    as select_close_on_select;
 import 'package:material_plus_ui_example/demos/select/hero.dart' as select_hero;
+import 'package:material_plus_ui_example/demos/select/indicator.dart' as select_indicator;
+import 'package:material_plus_ui_example/demos/select/multiple.dart' as select_multiple;
 import 'package:material_plus_ui_example/demos/select/sizes.dart' as select_sizes;
 import 'package:material_plus_ui_example/demos/select/states.dart' as select_states;
 import 'package:material_plus_ui_example/demos/shortcut/hero.dart' as shortcut_hero;
@@ -494,7 +498,11 @@ final Map<String, WidgetBuilder> demos = <String, WidgetBuilder>{
       const segmented_button_hero.SegmentedButtonHero(),
   'segmented-button/multiple': (BuildContext context) =>
       const segmented_button_multiple.SegmentedButtonMultiple(),
+  'select/close-on-select': (BuildContext context) =>
+      const select_close_on_select.SelectCloseOnSelect(),
   'select/hero': (BuildContext context) => const select_hero.SelectHero(),
+  'select/indicator': (BuildContext context) => const select_indicator.SelectIndicator(),
+  'select/multiple': (BuildContext context) => const select_multiple.SelectMultiple(),
   'select/sizes': (BuildContext context) => const select_sizes.SelectSizes(),
   'select/states': (BuildContext context) => const select_states.SelectStates(),
   'shortcut/hero': (BuildContext context) => const shortcut_hero.ShortcutHero(),
