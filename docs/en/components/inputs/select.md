@@ -313,6 +313,7 @@ The cursor is a **state layer** rather than a background — the same wash [MPMe
 
 - The trigger is named by the label in the notch, wired by `id`.
 - Base UI owns the popup's positioning and flipping, the focus trap, typeahead, and the hidden input that makes the whole thing submit with a form. With `multiple` the form gets one entry under `name` for each chosen value, and `required` asks for at least one.
+- The list opens on the chosen row, a disabled one included. The arrow keys walk it, passing over disabled rows and going round from the last row to the first and back, and Home and End go to the first and the last row that can be taken.
 - With `multiple` the list is marked `aria-multiselectable`, and every option says whether it is chosen with `aria-selected`. The trigger keeps the `combobox` role, and its value is the joined labels.
 - The checkbox and radio drawn on the rows are hidden from assistive technology and take no focus and no press of their own. The row is the option, and it carries the state.
 - Typing a letter on a closed trigger chooses the matching option only on a single select. On a multiple select it waits until the list is open, where it moves the highlight.
@@ -323,7 +324,7 @@ The cursor is a **state layer** rather than a background — the same wash [MPMe
 ::: fw flutter
 
 - The field is one button node for a screen reader, named by the label in the notch, carrying the chosen option's label as its value and saying whether the list is expanded. The label, the value and the supporting line are read as one stop.
-- The focus stays on the trigger while the list is open. The list opens on the chosen row, a disabled one included, as the React select does. The arrow keys open the list and walk it, passing over disabled rows; Home and End jump to its ends; Enter or Space takes the highlighted row; Escape, Tab or a press outside closes it without choosing.
+- The focus stays on the trigger while the list is open. The list opens on the chosen row, a disabled one included, as the React select does. The arrow keys open the list and walk it, passing over disabled rows and going round from the last row to the first and back; Home and End go to the first and the last row that can be taken; Enter or Space takes the highlighted row; Escape, Tab or a press outside closes it without choosing.
 - Typing a letter jumps to the option whose label starts with it: the highlight on an open list, the value itself on a closed one, as a native select does. A closed `MPSelect.multiple` chooses nothing that way, since a set has no single option to jump to.
 - On `MPSelect.multiple`, the value read out is the chosen labels joined by `, `, and Enter or Space toggles the highlighted row and leaves the list open. Every row says whether it is chosen, and the checkbox or radio drawn on it is left out of the semantics tree.
 - Under directional navigation, a remote's D-pad, a closed select leaves the arrows to the focus system and opens with Select or Enter.
