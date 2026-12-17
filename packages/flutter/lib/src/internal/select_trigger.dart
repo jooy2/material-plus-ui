@@ -68,6 +68,7 @@ class MPSelectTrigger extends StatefulWidget {
     this.required = false,
     this.disabled = false,
     this.readOnly = false,
+    this.opensReadOnly = false,
     this.fullWidth = false,
     this.anchorWidth = MPAnchorWidth.atLeast,
     this.anchorInside = false,
@@ -155,8 +156,14 @@ class MPSelectTrigger extends StatefulWidget {
   /// Greys the trigger out and stops it opening.
   final bool disabled;
 
-  /// Shows the value and stays in the focus order, without opening.
+  /// Shows the value and stays in the focus order, without opening unless
+  /// [opensReadOnly] says it may.
   final bool readOnly;
+
+  /// Whether a [readOnly] trigger still opens its popup, for a list that can
+  /// be read without being changed. What the popup lets through is the
+  /// component's to decide.
+  final bool opensReadOnly;
 
   /// Fills the width it is given.
   final bool fullWidth;
@@ -207,6 +214,10 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
 
   bool get _usable => !widget.disabled && !widget.readOnly;
 
+  /// Whether a press opens or closes the popup, which a read-only trigger may
+  /// still do.
+  bool get _pressable => !widget.disabled && (!widget.readOnly || widget.opensReadOnly);
+
   @override
   void dispose() {
     _ownNode?.dispose();
@@ -214,7 +225,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
   }
 
   void _press() {
-    if (_usable) {
+    if (_pressable) {
       widget.onPressed();
     }
   }
@@ -242,7 +253,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
       return own;
     }
 
-    if (mpIsPressKey(event) && _usable) {
+    if (mpIsPressKey(event) && _pressable) {
       widget.onPressed();
 
       return KeyEventResult.handled;
@@ -262,7 +273,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
     Widget trigger = MPInteractive(
       onTap: _press,
       enabled: !disabled,
-      interactive: _usable,
+      interactive: _pressable,
       // Enter and Space are pressed below, after the caller and the component
       // have heard them: bound here they would be taken before either.
       shortcuts: const <ShortcutActivator, Intent>{},
@@ -270,7 +281,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
       autofocus: widget.autofocus,
       focusSemantics: true,
       onFocusChange: _onFocusChange,
-      cursor: _usable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      cursor: _pressable ? SystemMouseCursors.click : SystemMouseCursors.basic,
       builder: (BuildContext context, MPInteraction state) {
         return MPFieldShell(
           size: widget.size,
@@ -287,7 +298,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
           invalid: invalid,
           disabled: disabled,
           focused: _focused || widget.open,
-          cursor: _usable ? SystemMouseCursors.click : SystemMouseCursors.basic,
+          cursor: _pressable ? SystemMouseCursors.click : SystemMouseCursors.basic,
           builder: (BuildContext context, MPFieldStatus status) {
             return _row(theme, metrics, status: status, empty: empty);
           },
@@ -344,7 +355,7 @@ class _MPSelectTriggerState extends State<MPSelectTrigger> {
       validationResult: invalid
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
-      onTap: _usable ? widget.onPressed : null,
+      onTap: _pressable ? widget.onPressed : null,
       child: widget.fullWidth ? field : IntrinsicWidth(child: field),
     );
   }

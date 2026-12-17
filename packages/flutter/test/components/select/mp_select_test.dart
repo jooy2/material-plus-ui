@@ -796,9 +796,12 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('does not open while read-only, and stays focusable', (WidgetTester tester) async {
+    testWidgets('opens while read-only so the options can be read, and changes nothing', (
+      WidgetTester tester,
+    ) async {
       final FocusNode node = FocusNode();
       addTearDown(node.dispose);
+      final List<MPSelectValue?> changes = <MPSelectValue?>[];
 
       await tester.pumpWidget(
         host(
@@ -808,6 +811,7 @@ void main() {
             initialValue: 'kr-11',
             readOnly: true,
             focusNode: node,
+            onChanged: changes.add,
           ),
           overlay: true,
         ),
@@ -815,17 +819,55 @@ void main() {
 
       await _open(tester);
 
-      expect(find.byType(MPSelectRow), findsNothing);
+      expect(_option('Tokyo'), findsOneWidget);
 
-      node.requestFocus();
-      await tester.pump();
+      await tester.tap(_option('Tokyo'));
+      await tester.pumpAndSettle();
 
+      // Refused rather than closed, as a disabled row is.
+      expect(_option('Tokyo'), findsOneWidget);
       expect(node.hasFocus, isTrue);
 
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MPSelectRow), findsNothing);
+
+      // Typing on the closed trigger would choose, so it does nothing.
       await tester.sendKeyEvent(LogicalKeyboardKey.keyT);
       await tester.pump();
 
+      expect(changes, isEmpty);
       expect(_triggerShows(tester, 'Seoul'), isTrue);
+    });
+
+    testWidgets('lets a read-only multiple select open without toggling a row', (
+      WidgetTester tester,
+    ) async {
+      final List<List<MPSelectValue>> changes = <List<MPSelectValue>>[];
+
+      await tester.pumpWidget(
+        host(
+          MPSelect.multiple(
+            items: _cities,
+            label: const Text('City'),
+            initialValue: const <MPSelectValue>['kr-11'],
+            readOnly: true,
+            onChanged: changes.add,
+          ),
+          overlay: true,
+        ),
+      );
+
+      await _open(tester);
+      await tester.tap(_option('Tokyo'));
+      await tester.pumpAndSettle();
+
+      expect(changes, isEmpty);
+      expect(_option('Tokyo'), findsOneWidget);
     });
 
     testWidgets('marks the select required', (WidgetTester tester) async {

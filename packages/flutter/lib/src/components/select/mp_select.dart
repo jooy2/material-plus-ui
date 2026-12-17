@@ -402,7 +402,12 @@ class _MPSelectState extends State<MPSelect> {
 
   bool get _disabled => widget.disabled || MPFieldsetScope.disabledOf(context);
 
+  /// Whether the value can change.
   bool get _usable => !_disabled && !widget.readOnly;
+
+  /// Whether the list opens, which it does while read-only too: the options
+  /// can be read, and only taking one is refused.
+  bool get _openable => !_disabled;
 
   int get _chosen {
     final MPSelectValue? value = _value;
@@ -460,7 +465,7 @@ class _MPSelectState extends State<MPSelect> {
   }
 
   void _show() {
-    if (!_usable || _open) {
+    if (!_openable || _open) {
       return;
     }
 
@@ -505,7 +510,7 @@ class _MPSelectState extends State<MPSelect> {
   /// [MPSelect.multiple]. The list closes after unless [closeOnSelect] says
   /// otherwise, and a list left open is not a change to report.
   void _take(int index) {
-    if (index < 0 || index >= widget.items.length || widget.items[index].disabled) {
+    if (!_usable || index < 0 || index >= widget.items.length || widget.items[index].disabled) {
       return;
     }
 
@@ -568,7 +573,7 @@ class _MPSelectState extends State<MPSelect> {
         // Under directional navigation the arrows are how a remote leaves the
         // control, so a closed select opens with Select or Enter instead, as
         // any button there does.
-        if (!_usable || mpArrowsMoveFocus(context)) {
+        if (!_openable || mpArrowsMoveFocus(context)) {
           return mpArrowResult(context, moved: false);
         }
 
@@ -599,12 +604,12 @@ class _MPSelectState extends State<MPSelect> {
     if (character != null &&
         character.trim().isNotEmpty &&
         character.runes.length == 1 &&
-        _usable &&
+        _openable &&
         !HardwareKeyboard.instance.isControlPressed &&
         !HardwareKeyboard.instance.isMetaPressed) {
-      // A set has no single option to jump to, so a closed multiple select
-      // leaves the letter alone.
-      if (widget.multiple && !_open) {
+      // Typing on a closed select chooses, which a read-only one may not do
+      // and a multiple one cannot: a set has no single option to jump to.
+      if (!_open && (widget.multiple || widget.readOnly)) {
         return KeyEventResult.ignored;
       }
 
@@ -645,7 +650,7 @@ class _MPSelectState extends State<MPSelect> {
   Widget build(BuildContext context) {
     final MPSize size = _size;
     final bool disabled = _disabled;
-    final bool open = _open && _usable;
+    final bool open = _open && _openable;
 
     _form.bind(context, name: widget.name, disabled: disabled);
 
@@ -697,6 +702,7 @@ class _MPSelectState extends State<MPSelect> {
       required: widget.required,
       disabled: disabled,
       readOnly: widget.readOnly,
+      opensReadOnly: true,
       fullWidth: widget.fullWidth,
       onKey: _onKey,
       onKeyEvent: widget.onKeyEvent,
