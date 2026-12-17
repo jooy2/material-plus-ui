@@ -446,15 +446,20 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
   };
 
   /*
-   * Every label the trigger could hold one at a time, and the placeholder,
-   * laid out unseen to give a multiple trigger its width. The joined value
-   * counts for nothing there — see `mp-select__value` below — so without these
-   * a trigger that is not full width would shrink to its chevron.
+   * Everything the trigger could say, laid out unseen to give it its width:
+   * every label, the placeholder, and a floating label, which rests where the
+   * value is written and at the value's size. The value itself counts for
+   * nothing there — see `mp-select__value` below — so a trigger that is not
+   * full width holds one width whatever is chosen, and choosing a shorter
+   * option does not pull the field out from under the pointer that chose it.
    */
-  const samples =
-    isMultiple && !fullWidth
-      ? [...items.map((item) => item.label ?? String(item.value)), placeholder].filter(hasContent)
-      : null;
+  const samples = fullWidth
+    ? null
+    : [
+        ...items.map((item) => item.label ?? String(item.value)),
+        placeholder,
+        floatingLabel ? label : null
+      ].filter(hasContent);
 
   /**
    * Bridges the one direction Base UI does not offer: it closes a single
@@ -558,55 +563,39 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
               </span>
             ) : null}
 
-            {isMultiple ? (
-              /*
-               * The joined value is `width: 0; min-width: 100%`, and both halves
-               * are needed. An ellipsis clips what is drawn, but the text still
-               * counts in the trigger's intrinsic width, so a trigger sized to
-               * its content would grow with every value chosen. A width of zero
-               * takes it out of that measurement, and a percentage `min-width`
-               * resolves to nothing while the width is being measured and to
-               * the whole cell once it has been, so the value still fills the
-               * trigger — a full-width one included. The samples beside it are
-               * what the cell is measured by.
-               */
-              <span className="mp-select__value min-w-0 flex-1">
-                {samples?.map((sample, index) => (
-                  <span
-                    key={index}
-                    aria-hidden="true"
-                    className="invisible block h-0 overflow-hidden whitespace-nowrap"
-                  >
-                    {sample}
-                  </span>
-                ))}
-                <Select.Value
-                  className={[
-                    'block w-0 min-w-full truncate text-start',
-                    'data-placeholder:text-mp-on-surface-variant',
-                    disabled ? 'data-placeholder:text-mp-on-surface/38' : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+            {/*
+             * The value is `width: 0; min-width: 100%`, and both halves are
+             * needed. An ellipsis clips what is drawn, but the text still counts
+             * in the trigger's intrinsic width, so a trigger sized to its
+             * content would follow its value — and a multiple one would grow
+             * with every value chosen. A width of zero takes it out of that
+             * measurement, and a percentage `min-width` resolves to nothing
+             * while the width is being measured and to the whole cell once it
+             * has been, so the value still fills the trigger, a full-width one
+             * included. The samples beside it are what the cell is measured by.
+             */}
+            <span className="mp-select__value min-w-0 flex-1">
+              {samples?.map((sample, index) => (
+                <span
+                  key={index}
+                  aria-hidden="true"
+                  className="invisible block h-0 overflow-hidden whitespace-nowrap"
                 >
+                  {sample}
+                </span>
+              ))}
+              {isMultiple ? (
+                <Select.Value className={VALUE + (disabled ? ` ${VALUE_DISABLED}` : '')}>
                   {renderChosen}
                 </Select.Value>
-              </span>
-            ) : (
-              <Select.Value
-                className={[
-                  'min-w-0 flex-1 truncate text-start',
-                  // The placeholder is muted the same way a text field's is, so
-                  // an empty select and an empty field read as equally empty.
-                  'data-placeholder:text-mp-on-surface-variant',
-                  disabled ? 'data-placeholder:text-mp-on-surface/38' : ''
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                // Withheld while a floating label is resting in the same place.
-                placeholder={hinted ? placeholder : undefined}
-              />
-            )}
+              ) : (
+                <Select.Value
+                  className={VALUE + (disabled ? ` ${VALUE_DISABLED}` : '')}
+                  // Withheld while a floating label is resting in the same place.
+                  placeholder={hinted ? placeholder : undefined}
+                />
+              )}
+            </span>
 
             <Select.Icon
               className={[
@@ -757,6 +746,15 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
  * when it is focused, and the class names rather than inline colours are what
  * reach the popup in its portal.
  */
+
+/**
+ * The value in the trigger. The placeholder is muted the same way a text
+ * field's is, so an empty select and an empty field read as equally empty.
+ */
+const VALUE =
+  'block w-0 min-w-full truncate text-start data-placeholder:text-mp-on-surface-variant';
+
+const VALUE_DISABLED = 'data-placeholder:text-mp-on-surface/38';
 
 const CHECKBOX = [
   'mp-select__checkbox box-border flex size-[18px] shrink-0 items-center justify-center',

@@ -171,11 +171,14 @@ describe('MPSelect', () => {
     });
 
     it('keeps a floated label longer than the field to one line, cut short inside the outline', async () => {
-      // A field as wide as its value, under a label several times longer.
+      // A field as wide as its value, under a label several times longer. A
+      // label that can rest on the value's line counts in the field's width,
+      // so this one is pinned in the notch from the start.
       await render(
         <MPSelect
           items={[{ value: 'en', label: 'English' }]}
           label="Language of the built-in labels"
+          floatingLabel={false}
           value="en"
         />
       );
@@ -368,13 +371,13 @@ describe('MPSelect', () => {
     it('withholds the placeholder until the label is out of its way', async () => {
       const screen = await render(<ControlledSelect />);
 
-      expect(screen.getByRole('combobox').element().textContent).not.toContain('Pick one');
+      expect(shown()).not.toContain('Pick one');
 
       await open(screen);
 
       // Once the label has risen past the line it shares with the placeholder,
       // which takes it a few frames.
-      await expect.element(screen.getByRole('combobox')).toHaveTextContent('Pick one');
+      await expect.poll(shown).toContain('Pick one');
     });
   });
 
@@ -1132,6 +1135,36 @@ describe('MPSelect', () => {
         expect(node?.value?.value).toBe('Banana, Apple');
       }
     );
+  });
+
+  describe('the width of a single trigger', () => {
+    const GASES = [
+      { value: 'ar', label: 'Argon' },
+      { value: 'co2', label: 'Carbon dioxide' }
+    ];
+
+    it('holds the width of its longest option whatever is chosen', async () => {
+      const screen = await render(<MPSelect items={GASES} label="Gas" value="ar" />);
+      const widthOf = () => screen.getByRole('combobox').element().getBoundingClientRect().width;
+      const short = widthOf();
+
+      await screen.rerender(<MPSelect items={GASES} label="Gas" value="co2" />);
+
+      expect(widthOf()).toBe(short);
+
+      await screen.rerender(<MPSelect items={GASES} label="Gas" value={null} />);
+
+      expect(widthOf()).toBe(short);
+      expect(shown()).toBe('');
+    });
+
+    it('leaves room for a resting label longer than every option', async () => {
+      await render(<MPSelect items={GASES} label="Gas used to fill the chamber" value={null} />);
+
+      const label = document.querySelector<HTMLElement>('.mp-select label')!;
+
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    });
   });
 
   /*
