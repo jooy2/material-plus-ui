@@ -3,7 +3,9 @@
  *
  * Six controls in this library draw a small shape to say "this one" — a
  * checkbox's tick, a radio's dot, the tick beside a chosen row in a select, in a
- * combobox, and in a menu's two kinds of item. They are the same event, so they
+ * combobox, and in a menu's two kinds of item. A select can also draw a
+ * checkbox or a radio on every row, and those marks are the standalone
+ * controls' own. They are the same event, so they
  * have to be the same motion: a tick that grows into a `MPSelect` and one that
  * is stamped into an `MPMenu` beside it read as two libraries, and that is
  * exactly what the library had before this file.
@@ -77,5 +79,19 @@ export const DOT_MOTION = [
 export const MARK_MOTION_KEPT = [
   MARK_TRANSITION,
   'scale-60 opacity-0',
+  'data-selected:scale-100 data-selected:opacity-100'
+].join(' ');
+
+/**
+ * A disc on a part that is kept mounted: `DOT_MOTION`'s arrival, drawn off
+ * `data-selected` for the reason `MARK_MOTION_KEPT` is.
+ *
+ * It is the dot of the radio `MPSelect` draws on every row with
+ * `indicator="radio"`, which has to answer a choice made while the list stays
+ * open with the motion a standalone `MPRadio` uses.
+ */
+export const DOT_MOTION_KEPT = [
+  MARK_TRANSITION,
+  'scale-0 opacity-0',
   'data-selected:scale-100 data-selected:opacity-100'
 ].join(' ');

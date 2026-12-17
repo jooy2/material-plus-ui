@@ -7,7 +7,7 @@ import { MPFieldLabel, MPFieldOutline, useFloatingLabel } from '../../internal/F
 import { MPStateLayer } from '../../internal/StateLayer';
 import { MPSupportingText } from '../../internal/SupportingText';
 import { CONTROL_ICON, PROSE_TEXT, hasContent } from '../../internal/scale';
-import { MARK_MOTION_KEPT } from '../../internal/mark';
+import { DOT_MOTION_KEPT, MARK_MOTION_KEPT } from '../../internal/mark';
 import { FADE, PORTAL_LAYER } from '../../internal/surface';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
 import type { MPControlEventProps, MPSize, MPSlots, MPStyleProps } from '../../types';
@@ -33,6 +33,77 @@ export interface MPSelectOption {
 }
 
 /**
+ * How a chosen row is marked.
+ *
+ * - `check` — a tick on the chosen rows only, and the chosen row's fill.
+ * - `checkbox` — a checkbox on every row, empty until the row is chosen. Only
+ *   with `multiple`.
+ * - `radio` — a radio on every row, empty until the row is chosen. Only without
+ *   `multiple`.
+ */
+export type MPSelectIndicator = 'check' | 'checkbox' | 'radio';
+
+/** One value, or an array of them, depending on `multiple`. */
+type Selection<Multiple extends boolean | undefined> = Multiple extends true
+  ? MPSelectValue[]
+  : MPSelectValue | null;
+
+/**
+ * The same, as a caller hands it in. A `readonly` array is accepted because the
+ * select never writes to it, and a caller holding one should not have to copy
+ * it first.
+ */
+type SelectionInput<Multiple extends boolean | undefined> = Multiple extends true
+  ? readonly MPSelectValue[]
+  : MPSelectValue;
+
+/**
+ * The indicators a mode may draw. A checkbox says "any number of these" and a
+ * radio says "exactly one", so each belongs to one mode only, and the other one
+ * would tell the reader the opposite of what the list does.
+ */
+type IndicatorFor<Multiple extends boolean | undefined> = Multiple extends true
+  ? 'check' | 'checkbox'
+  : 'check' | 'radio';
+
+/** A stable empty selection, so a select holding nothing hands Base UI one array. */
+const NOTHING: readonly MPSelectValue[] = [];
+
+/** A multiple select's value as a list, whatever a caller handed in. */
+const toList = (held: unknown): readonly MPSelectValue[] => {
+  if (Array.isArray(held)) {
+    return held as readonly MPSelectValue[];
+  }
+
+  return held === null || held === undefined ? NOTHING : [held as MPSelectValue];
+};
+
+/**
+ * The indicator a row draws. Anything other than `check` becomes the control
+ * that matches the mode, so a checkbox asked of a single select draws a radio
+ * rather than the wrong promise.
+ */
+const resolveIndicator = (
+  requested: MPSelectIndicator | undefined,
+  multiple: boolean
+): MPSelectIndicator => {
+  if (requested === 'check' || (requested === undefined && !multiple)) {
+    return 'check';
+  }
+
+  return multiple ? 'checkbox' : 'radio';
+};
+
+/** Whether a selection holds anything at all. */
+const isFilled = (held: readonly MPSelectValue[] | MPSelectValue | null): boolean => {
+  if (Array.isArray(held)) {
+    return held.length > 0;
+  }
+
+  return held !== null && held !== '';
+};
+
+/**
  * The trigger's own geometry, which is a text field's to the pixel.
  *
  * The same table `MPTextField` keeps, minus the parts a control with no caret has
@@ -50,7 +121,8 @@ const TRIGGER: Record<MPSize, { padding: string; height: string }> = {
   xl: { padding: 'px-5', height: 'h-18' }
 };
 
-export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLButtonElement> {
+export interface MPSelectProps<Multiple extends boolean | undefined = false>
+  extends MPStyleProps, MPControlEventProps<HTMLButtonElement> {
   /**
    * The options, as data. There is no `<MPSelect.Option>` to compose: what a
    * caller has is almost always an array already, and the list has to be
@@ -71,7 +143,16 @@ export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLBut
    */
   items: readonly MPSelectOption[];
   /**
-   * The chosen value. Use with `onValueChange` for a controlled select.
+   * Whether the select holds a set of values rather than one. `value`,
+   * `defaultValue` and `onValueChange` then speak in arrays, a row toggles
+   * rather than replaces, and the trigger reads the chosen labels joined by
+   * `", "` in the order they were chosen.
+   * @default false
+   */
+  multiple?: Multiple;
+  /**
+   * The chosen value. Use with `onValueChange` for a controlled select. With
+   * `multiple` it is an array, and `null` is read as `[]`.
    *
    * **Nothing chosen is `null`**, and it is worth saying out loud because the
    * near miss is quiet. A value with no matching entry in `items` has no label
@@ -80,12 +161,50 @@ export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLBut
    * that is real and whose row has not arrived yet — the alternative is a field
    * that says nothing about a value it is holding and will submit — but it is
    * not the answer anybody wants for a sentinel.
+   *
+   * A multiple select keeps such a value in the array and leaves it out of the
+   * trigger: a list of names with a raw identifier among them reads as a
+   * mistake, where one raw value standing alone at least says what it is.
    */
-  value?: MPSelectValue | null;
-  /** The value chosen at the start, for an uncontrolled select. `null` is none. */
-  defaultValue?: MPSelectValue | null;
-  /** Called with the newly chosen value — a value, not an event. */
-  onValueChange?: (value: MPSelectValue | null) => void;
+  value?: SelectionInput<Multiple> | null;
+  /**
+   * The value chosen at the start, for an uncontrolled select. `null` is none,
+   * and with `multiple` it is an array.
+   */
+  defaultValue?: SelectionInput<Multiple> | null;
+  /**
+   * Called with the newly chosen value — a value, not an event. With `multiple`
+   * it is the whole new array, in the order the values were chosen: a value
+   * added goes to the end, and one taken out leaves the rest where they were.
+   */
+  onValueChange?: (value: Selection<Multiple>) => void;
+  /**
+   * How a chosen row is marked.
+   *
+   * - `check` — a tick on the chosen rows and the chosen row's fill. The
+   *   default without `multiple`.
+   * - `checkbox` — a checkbox on every row. The default with `multiple`, and
+   *   only allowed there.
+   * - `radio` — a radio on every row. Only allowed without `multiple`.
+   *
+   * A checkbox and a radio say before anything is pressed whether the list takes
+   * one answer or several, so each belongs to its own mode. The type refuses the
+   * other one, and a value that gets past it anyway draws the control that
+   * matches the mode.
+   */
+  indicator?: IndicatorFor<Multiple>;
+  /**
+   * Whether choosing a row closes the list and hands the focus back to the
+   * trigger. Off, the list stays open and the value still changes at once;
+   * Escape, Tab, a press outside or on the trigger still close it.
+   * @default !multiple
+   */
+  closeOnSelect?: boolean;
+  /**
+   * Called when the list opens or closes. A choice that leaves the list open
+   * because of `closeOnSelect` does not call it.
+   */
+  onOpenChange?: (open: boolean) => void;
   /**
    * Shown in the trigger while nothing is chosen.
    *
@@ -121,13 +240,22 @@ export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLBut
   errorMessage?: React.ReactNode;
   /** Content placed before the value — an `MPIcon`, usually. */
   startIcon?: React.ReactNode;
-  /** Marks the select required, both to assistive technology and to the label. */
+  /**
+   * Marks the select required, both to assistive technology and to the label.
+   * With `multiple` it asks for at least one value.
+   */
   required?: boolean;
   /** Greys the select out and stops it opening. */
   disabled?: boolean;
-  /** Shows the value without allowing it to be changed, and stays focusable. */
+  /**
+   * Shows the value without allowing it to be changed, and stays focusable. The
+   * list still opens, so the options can be read.
+   */
   readOnly?: boolean;
-  /** Name of the form control. */
+  /**
+   * Name of the form control. With `multiple` the form gets one entry per value
+   * under it, so `FormData.getAll(name)` returns every chosen value.
+   */
   name?: string;
   /**
    * The id put on the trigger and pointed at by the label. Generated when it is
@@ -156,7 +284,21 @@ export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLBut
 }
 
 /**
- * A Material Design select.
+ * `MPSelect` as a caller sees it: generic over `multiple`, so passing it is what
+ * makes `value` an array and `indicator` a checkbox rather than a radio.
+ * `forwardRef` drops a component's type parameters, which is why the export is
+ * cast back to this.
+ */
+type MPSelectComponent = <Multiple extends boolean | undefined = false>(
+  props: MPSelectProps<Multiple> & React.RefAttributes<HTMLButtonElement>
+) => React.ReactElement | null;
+
+/** The props inside the component, where `multiple` may be either. */
+type SelectProps = MPSelectProps<boolean | undefined>;
+
+/**
+ * A Material Design select: one value chosen from a list, or with `multiple`, a
+ * set of them.
  *
  * The trigger is `MPTextField`'s shell wearing a chevron, and that is the point:
  * a form where the dropdown is a different height, radius or outline weight from
@@ -175,12 +317,16 @@ export interface MPSelectProps extends MPStyleProps, MPControlEventProps<HTMLBut
  * focus trap, typeahead, and the hidden input that makes the whole thing submit
  * with a form.
  */
-export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(function MPSelect(
+export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(function MPSelect(
   {
     items,
+    multiple = false,
     value,
     defaultValue,
     onValueChange,
+    indicator: indicatorProp,
+    closeOnSelect: closeOnSelectProp,
+    onOpenChange,
     onKeyDown,
     onKeyUp,
     onFocus,
@@ -214,6 +360,23 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
   const generatedId = React.useId();
   const fieldId = id ?? generatedId;
 
+  const isMultiple = multiple === true;
+  const indicator = resolveIndicator(indicatorProp, isMultiple);
+  const closeOnSelect = closeOnSelectProp ?? !isMultiple;
+  const actionsRef = React.useRef<Select.Root.Actions | null>(null);
+
+  /*
+   * A multiple select hands Base UI an array and nothing else: `null` and a
+   * missing value become the one shared empty array, so a select that holds
+   * nothing is not handed a new array on every render — which Base UI would
+   * take for a change of value each time.
+   */
+  const baseValue = React.useMemo(
+    () => (isMultiple && value !== undefined ? toList(value) : value),
+    [isMultiple, value]
+  );
+  const baseDefault = isMultiple ? toList(defaultValue) : defaultValue;
+
   /*
    * Two states the select did not need until the label started moving.
    *
@@ -224,12 +387,14 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
    * list appears and the label would fall back down over a select that is
    * plainly being answered.
    */
-  const [chosen, setChosen] = React.useState<MPSelectValue | null>(defaultValue ?? null);
+  const [chosen, setChosen] = React.useState<readonly MPSelectValue[] | MPSelectValue | null>(
+    () => (baseDefault ?? null) as readonly MPSelectValue[] | MPSelectValue | null
+  );
   const [open, setOpen] = React.useState(false);
-  const current = value === undefined ? chosen : value;
+  const current = baseValue === undefined ? chosen : baseValue;
   const { shrunk, hinted, focusProps } = useFloatingLabel({
     floating: floatingLabel && hasContent(label),
-    filled: current !== null && current !== '',
+    filled: isFilled(current as readonly MPSelectValue[] | MPSelectValue | null),
     pinned: open || !!startIcon
   });
 
@@ -240,6 +405,89 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
     () => items.map((item) => ({ label: item.label ?? String(item.value), value: item.value })),
     [items]
   );
+
+  // The first option holding each value, for the joined text of a multiple
+  // select. A value no option holds is not in here, which is what leaves it out.
+  const labelOf = React.useMemo(() => {
+    const labels = new Map<MPSelectValue, React.ReactNode>();
+
+    for (const item of items) {
+      if (!labels.has(item.value)) {
+        labels.set(item.value, item.label ?? String(item.value));
+      }
+    }
+
+    return labels;
+  }, [items]);
+
+  /**
+   * What a multiple trigger reads: the chosen labels joined by `", "`, in the
+   * order they were chosen, or the placeholder while there are none.
+   *
+   * Base UI only draws the placeholder when the value is left to it, and a
+   * value given a function of its own is not, so the placeholder is drawn here
+   * too, withheld while a floating label rests in its place.
+   */
+  const renderChosen = (held: unknown) => {
+    const list = toList(held);
+
+    if (list.length === 0) {
+      return hinted ? placeholder : null;
+    }
+
+    return list
+      .filter((each) => labelOf.has(each))
+      .map((each, index) => (
+        <React.Fragment key={`${index}:${String(each)}`}>
+          {index > 0 ? ', ' : null}
+          {labelOf.get(each)}
+        </React.Fragment>
+      ));
+  };
+
+  /*
+   * Every label the trigger could hold one at a time, and the placeholder,
+   * laid out unseen to give a multiple trigger its width. The joined value
+   * counts for nothing there — see `mp-select__value` below — so without these
+   * a trigger that is not full width would shrink to its chevron.
+   */
+  const samples =
+    isMultiple && !fullWidth
+      ? [...items.map((item) => item.label ?? String(item.value)), placeholder].filter(hasContent)
+      : null;
+
+  /**
+   * Bridges the one direction Base UI does not offer: it closes a single
+   * select on every choice, and here a choice may leave the list open. The
+   * close is cancelled, and since nothing about the list changed, nobody is
+   * told about it.
+   */
+  const onBaseOpenChange = (nextOpen: boolean, details: Select.Root.ChangeEventDetails) => {
+    if (!nextOpen && !closeOnSelect && details.reason === 'item-press') {
+      details.cancel();
+
+      return;
+    }
+
+    setOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
+
+  /**
+   * And the other direction: a multiple select never closes on a choice in
+   * Base UI, so one asked to is closed here, through the root's own close,
+   * which hands the focus back to the trigger as Escape does.
+   */
+  const onBaseValueChange = (next: unknown, details: Select.Root.ChangeEventDetails) => {
+    const normalized = isMultiple ? [...toList(next)] : ((next ?? null) as MPSelectValue | null);
+
+    setChosen(normalized);
+    onValueChange?.(normalized);
+
+    if (isMultiple && closeOnSelect && details.reason === 'item-press') {
+      actionsRef.current?.close();
+    }
+  };
 
   return (
     <Field.Root
@@ -260,13 +508,12 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
         id={fieldId}
         name={name}
         items={baseItems}
-        value={value}
-        defaultValue={defaultValue}
-        onValueChange={(next) => {
-          setChosen((next ?? null) as MPSelectValue | null);
-          onValueChange?.((next ?? null) as MPSelectValue | null);
-        }}
-        onOpenChange={setOpen}
+        multiple={isMultiple}
+        value={baseValue}
+        defaultValue={baseDefault}
+        onValueChange={onBaseValueChange}
+        onOpenChange={onBaseOpenChange}
+        actionsRef={actionsRef}
         disabled={disabled}
         readOnly={readOnly}
         required={required}
@@ -311,19 +558,55 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
               </span>
             ) : null}
 
-            <Select.Value
-              className={[
-                'min-w-0 flex-1 truncate text-start',
-                // The placeholder is muted the same way a text field's is, so an
-                // empty select and an empty field read as equally empty.
-                'data-placeholder:text-mp-on-surface-variant',
-                disabled ? 'data-placeholder:text-mp-on-surface/38' : ''
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              // Withheld while a floating label is resting in the same place.
-              placeholder={hinted ? placeholder : undefined}
-            />
+            {isMultiple ? (
+              /*
+               * The joined value is `width: 0; min-width: 100%`, and both halves
+               * are needed. An ellipsis clips what is drawn, but the text still
+               * counts in the trigger's intrinsic width, so a trigger sized to
+               * its content would grow with every value chosen. A width of zero
+               * takes it out of that measurement, and a percentage `min-width`
+               * resolves to nothing while the width is being measured and to
+               * the whole cell once it has been, so the value still fills the
+               * trigger — a full-width one included. The samples beside it are
+               * what the cell is measured by.
+               */
+              <span className="mp-select__value min-w-0 flex-1">
+                {samples?.map((sample, index) => (
+                  <span
+                    key={index}
+                    aria-hidden="true"
+                    className="invisible block h-0 overflow-hidden whitespace-nowrap"
+                  >
+                    {sample}
+                  </span>
+                ))}
+                <Select.Value
+                  className={[
+                    'block w-0 min-w-full truncate text-start',
+                    'data-placeholder:text-mp-on-surface-variant',
+                    disabled ? 'data-placeholder:text-mp-on-surface/38' : ''
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {renderChosen}
+                </Select.Value>
+              </span>
+            ) : (
+              <Select.Value
+                className={[
+                  'min-w-0 flex-1 truncate text-start',
+                  // The placeholder is muted the same way a text field's is, so
+                  // an empty select and an empty field read as equally empty.
+                  'data-placeholder:text-mp-on-surface-variant',
+                  disabled ? 'data-placeholder:text-mp-on-surface/38' : ''
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                // Withheld while a floating label is resting in the same place.
+                placeholder={hinted ? placeholder : undefined}
+              />
+            )}
 
             <Select.Icon
               className={[
@@ -383,10 +666,15 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
                       'gap-3 py-2 pe-3 ps-2 select-none outline-none',
                       'transition-[background-color,color]',
                       'duration-(--mp-sys-motion-duration-short4)',
-                      'data-selected:text-mp-on-secondary-container',
-                      'data-selected:bg-mp-secondary-container',
+                      // The fill is the tick's companion. A row that draws a
+                      // checkbox or a radio lets the control carry the state
+                      // and leaves its text as it was.
+                      indicator === 'check' ? 'data-selected:text-mp-on-secondary-container' : '',
+                      indicator === 'check' ? 'data-selected:bg-mp-secondary-container' : '',
                       'data-disabled:text-mp-on-surface/38 data-disabled:cursor-default'
-                    ].join(' ')}
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                   >
                     {/* The highlight is a state layer rather than a background,
                         which is the same row `MPMenu` draws and for two reasons.
@@ -422,12 +710,18 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
                         list where the selection *moves* is the half of the event
                         the eye is following. `internal/mark.ts` has the rest. */}
                     <span className="flex size-5 shrink-0 items-center justify-center">
-                      <Select.ItemIndicator
-                        keepMounted
-                        className={`mp-select__mark ${MARK_MOTION_KEPT}`}
-                      >
-                        <MPIcon icon={CheckIcon} size={18} />
-                      </Select.ItemIndicator>
+                      {indicator === 'checkbox' ? (
+                        <ItemCheckbox />
+                      ) : indicator === 'radio' ? (
+                        <ItemRadio />
+                      ) : (
+                        <Select.ItemIndicator
+                          keepMounted
+                          className={`mp-select__mark ${MARK_MOTION_KEPT}`}
+                        >
+                          <MPIcon icon={CheckIcon} size={18} />
+                        </Select.ItemIndicator>
+                      )}
                     </span>
                     <Select.ItemText className="min-w-0 flex-1 truncate">
                       {item.label ?? String(item.value)}
@@ -447,4 +741,71 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, MPSelectProps>(funct
       />
     </Field.Root>
   );
-});
+}) as MPSelectComponent;
+
+/*
+ * The checkbox and the radio a row draws are pictures of the option's state,
+ * not controls. The option is the one thing in the row that can be pressed or
+ * focused, so these are `aria-hidden` with no role and no handler: a real
+ * checkbox inside an option would nest one control in another and be announced
+ * twice.
+ *
+ * They are `MPCheckbox`'s box and `MPRadio`'s ring at the default size, in the
+ * column the tick already stands in, and both stay mounted on every row so that
+ * only the mark moves — on the timing `internal/mark.ts` gives every mark in
+ * the library. The fill is `primary`, the colour the trigger's outline takes
+ * when it is focused, and the class names rather than inline colours are what
+ * reach the popup in its portal.
+ */
+
+const CHECKBOX = [
+  'mp-select__checkbox box-border flex size-[18px] shrink-0 items-center justify-center',
+  'rounded-[calc(var(--mp-sys-shape-corner-extra-small)/2)] border-2',
+  'transition-[background-color,border-color] duration-(--mp-sys-motion-duration-short4)',
+  'border-mp-on-surface-variant',
+  'group-data-selected:bg-mp-primary group-data-selected:text-mp-on-primary',
+  'group-data-selected:border-transparent',
+  'group-data-disabled:border-mp-on-surface/38',
+  'group-data-disabled:group-data-selected:border-transparent',
+  'group-data-disabled:group-data-selected:bg-mp-on-surface/38',
+  'group-data-disabled:group-data-selected:text-mp-surface'
+].join(' ');
+
+const RADIO = [
+  'mp-select__radio box-border flex size-5 shrink-0 items-center justify-center',
+  'rounded-full border-2',
+  'transition-[border-color] duration-(--mp-sys-motion-duration-short4)',
+  'border-mp-on-surface-variant group-data-selected:border-mp-primary',
+  'group-data-disabled:border-mp-on-surface/38',
+  'group-data-disabled:group-data-selected:border-mp-on-surface/38'
+].join(' ');
+
+/*
+ * A forced-colours mode drops background colours, and the dot is nothing but
+ * one, so a chosen radio would read as an empty ring. It keeps its colour there
+ * and takes the system's own colour for a selection. The checkbox's tick is a
+ * stroke in the current colour and survives on its own.
+ */
+const DOT = [
+  'mp-select__mark size-2.5 rounded-full',
+  'bg-mp-primary group-data-disabled:bg-mp-on-surface/38',
+  'forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]',
+  'forced-colors:group-data-disabled:bg-[GrayText]',
+  DOT_MOTION_KEPT
+].join(' ');
+
+const ItemCheckbox = () => (
+  <span aria-hidden="true" className={CHECKBOX}>
+    <Select.ItemIndicator keepMounted className={`mp-select__mark flex ${MARK_MOTION_KEPT}`}>
+      <MPIcon icon={CheckIcon} size={16} strokeWidth={3} />
+    </Select.ItemIndicator>
+  </span>
+);
+
+// The dot is the indicator itself, and `children={null}` is what keeps it
+// empty: given no children, Base UI fills an indicator with a ✔️ of its own.
+const ItemRadio = () => (
+  <span aria-hidden="true" className={RADIO}>
+    <Select.ItemIndicator keepMounted className={DOT} children={null} />
+  </span>
+);

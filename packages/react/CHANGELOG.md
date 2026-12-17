@@ -2,6 +2,14 @@
 
 ## vNext (2026--)
 
+### Added
+
+- **`MPSelect` takes `multiple`, for a set of values instead of one.** `value`, `defaultValue` and `onValueChange` are then arrays, in the order the values were chosen, and their types follow `multiple`. A press on a row, or Enter or Space on it, toggles it and leaves the list open. The trigger reads the chosen labels joined by `, ` and keeps the width of its longest option, ending the labels in an ellipsis rather than growing. A form gets one entry under `name` for each value, and `required` asks for at least one.
+
+- **`MPSelect` takes `indicator`, for how a chosen row is marked.** `'check'` is the tick and fill it has always drawn, and `'checkbox'` and `'radio'` put the library's own checkbox or radio on every row. `'checkbox'` is the default with `multiple` and only allowed there, and `'radio'` is only allowed without it. The `MPSelectIndicator` type names the three.
+
+- **`MPSelect` takes `closeOnSelect` and `onOpenChange`.** `closeOnSelect` defaults to `!multiple`, so a single select still closes on a choice unless it is `false`, and a multiple one closes after every toggle when it is `true`. `onOpenChange` is called as the list opens and closes, and not for a choice that leaves it open.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.
