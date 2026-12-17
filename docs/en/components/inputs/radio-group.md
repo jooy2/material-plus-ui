@@ -119,6 +119,7 @@ On the group it disables every option at once; on an option it disables that one
 - The label is a sibling element pointed at by `aria-labelledby` rather than a `<legend>` inside the group. Base UI documents both; only this one survives `orientation="horizontal"`, where a legend would become a flex item in the row of options and sit beside the first one instead of above it.
 - Each option is named by its own label, wired by `id`.
 - `readOnly` shows the choice without allowing a change, and the set stays in the tab order.
+- In a forced-colours mode, such as a Windows contrast theme, the chosen dot is drawn in the system's colour for a selection, and a disabled one in its grey. The dot is a background, which that mode would otherwise replace with the page's own.
 
 :::
 
