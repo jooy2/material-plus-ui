@@ -419,19 +419,19 @@ class _MPSelectState extends State<MPSelect> {
 
   /// The row the list opens on: the chosen one, or for an [MPSelect.multiple]
   /// the first chosen one in list order, whatever order the set was chosen in.
-  /// `-1` when there is none that can be taken.
+  ///
+  /// A chosen row that is disabled is opened on too, as the React select does,
+  /// so the list opens where its value is. Nothing can be taken from it, and
+  /// the arrow keys pass over it once they move. `-1` when nothing the list
+  /// holds is chosen.
   int get _opening {
     if (!widget.multiple) {
-      final int chosen = _chosen;
-
-      return chosen >= 0 && !widget.items[chosen].disabled ? chosen : -1;
+      return _chosen;
     }
 
     final Set<MPSelectValue> held = _values.toSet();
 
-    return widget.items.indexWhere(
-      (MPSelectOption option) => !option.disabled && held.contains(option.value),
-    );
+    return widget.items.indexWhere((MPSelectOption option) => held.contains(option.value));
   }
 
   @override
@@ -477,7 +477,8 @@ class _MPSelectState extends State<MPSelect> {
 
     setState(() {
       _open = true;
-      // Opens on the chosen row, or on the first one that can be taken.
+      // Opens on the chosen row, or on the first one that can be taken when
+      // nothing is chosen.
       _highlighted = opening >= 0 ? opening : _next(-1, 1);
     });
     _reveal.reveal(_scroll, _highlighted, widget.items.length);

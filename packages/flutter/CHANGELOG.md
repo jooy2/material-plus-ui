@@ -18,6 +18,10 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **`MPSelect` takes `indicator`, for how a chosen row is marked.** `MPSelectIndicator.check` is the tick and fill it has always drawn, and `checkbox` and `radio` draw a checkbox or a radio on every row, as `MPCheckbox` and `MPRadio` draw them. `checkbox` is the default of `MPSelect.multiple` and only allowed there, and `radio` only on `MPSelect`; a debug build asserts against the other.
 - **`MPSelect` takes `closeOnSelect` and `onOpenChange`.** `closeOnSelect` defaults to `true` on `MPSelect` and `false` on `MPSelect.multiple`. `onOpenChange` is called as the list opens and closes, and not for a choice that leaves it open.
 
+### Changed
+
+- **An `MPSelect` opens on its chosen row when that row is disabled.** It opened on the first row that could be taken, which could be far from the value. It now opens where the value is, as the React select does; nothing can be taken from that row, and the arrow keys pass over it once they move.
+
 ### Fixed
 
 - **A required `MPOtpField` counts its code by characters.** It counted UTF-16 code units, so with `charset: MPOtpFieldCharset.any` a code holding a character written with a combining mark, such as an é made of e and a combining acute accent, passed the check before every slot was filled. The check now counts a character to a slot, as the slots and the length limit do.

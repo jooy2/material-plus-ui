@@ -504,6 +504,28 @@ void main() {
   });
 
   group('the keyboard', () {
+    testWidgets('opens on a chosen disabled row, takes nothing from it, and walks off it', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(host(const _Parent(initial: 'fr-75'), overlay: true));
+      await _open(tester);
+
+      expect(_row(tester, 'Paris').lit, isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+
+      expect(_option('Paris'), findsOneWidget);
+      expect(find.text('model: fr-75'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+
+      // Past the end of the list and round to its first row.
+      expect(_row(tester, 'Seoul').lit, isTrue);
+      expect(_row(tester, 'Paris').lit, isFalse);
+    });
+
     testWidgets('opens on an arrow and walks past a disabled row', (WidgetTester tester) async {
       final FocusNode node = FocusNode();
       addTearDown(node.dispose);
