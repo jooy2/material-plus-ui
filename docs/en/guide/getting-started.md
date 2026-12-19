@@ -507,7 +507,7 @@ Gzipped, from a real bundler, with React and `@base-ui/react` held external — 
 | Ten components        | 14.7 kB    | 13.0 kB           |
 | Every export there is | 139.5 kB   | 23.9 kB           |
 
-The last row leaves out one thing on purpose: `MPCodeBlock`'s grammars are 49.6 kB more, fetched only when a block colours something and never at all on a page that has none. `npm run measure` prints it as a separate figure for that reason.
+The last row leaves out one thing on purpose: `MPCodeBlock`'s grammars are 57.2 kB more, fetched only when a block colours something and never at all on a page that has none. `npm run measure` prints it as a separate figure for that reason.
 
 Two things to read off it. The first column is marginal: a component you did not import is not in it, which is what `sideEffects`, the build's `@__PURE__` annotations and a message table per namespace are all for. The second column is not marginal — a stylesheet is a file you either imported or did not — so it assumes the list of sheets matches what the page renders.
 
