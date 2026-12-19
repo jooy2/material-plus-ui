@@ -1,0 +1,1 @@
+function e(i){var t;const n=(t=i.effect)==null?void 0:t.getTiming();return(n==null?void 0:n.duration)!==1/0&&(n==null?void 0:n.iterations)!==1/0}function o(i,n){return i.getAnimations(n).filter(e)}export{o as g,e as i};

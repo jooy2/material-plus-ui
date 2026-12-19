@@ -1,0 +1,1 @@
+import{r as d}from"./index.CKsxLMuf.js";import{c}from"./useRenderElement.Bje06ShR.js";function a(n,o){const r=c(n.render);if(d.isValidElement(r)){const e=r.props;if(Object.hasOwn(e,"id"))return e.id??""}return n.id??o}function p(n,o,r){const e=a(n,o),i=e===o?void 0:e,s=d.useCallback(t=>r==null?void 0:r(t?i:void 0),[i,r]);return[e,s]}export{a as r,p as u};
