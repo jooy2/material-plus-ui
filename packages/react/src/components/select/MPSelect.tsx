@@ -385,6 +385,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
   const indicator = resolveIndicator(indicatorProp, isMultiple);
   const closeOnSelect = closeOnSelectProp ?? !isMultiple;
   const actionsRef = React.useRef<Select.Root.Actions | null>(null);
+  const popupRef = React.useRef<HTMLDivElement | null>(null);
 
   /*
    * A multiple select hands Base UI an array and nothing else: `null` and a
@@ -525,8 +526,8 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
    * moves it: a row that takes focus becomes the highlighted one. Base UI's own
    * handler is then skipped, and the key is stopped here, as Base UI stops it.
    */
-  const onListKeyDown = (event: BaseUIEvent<React.KeyboardEvent<HTMLDivElement>>) => {
-    const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')];
+  const walkList = (event: BaseUIEvent<React.KeyboardEvent<HTMLElement>>) => {
+    const rows = [...(popupRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])];
     const count = items.length;
 
     // Rows that are not one to one with the items, such as a list still being
@@ -535,7 +536,10 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
       return;
     }
 
-    const from = rows.findIndex((row) => row.hasAttribute('data-highlighted'));
+    // From the lit row, or the chosen one while none is lit: a key can come
+    // before the list has lit the row it opens on.
+    const lit = rows.findIndex((row) => row.hasAttribute('data-highlighted'));
+    const from = lit < 0 ? rows.findIndex((row) => row.hasAttribute('data-selected')) : lit;
     let to: number;
 
     switch (event.key) {
@@ -562,6 +566,20 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
     if (to >= 0) {
       rows[to].focus({ preventScroll: true });
       rows[to].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  };
+
+  /**
+   * The same walk for a key the trigger still gets while the list is open. The
+   * focus follows a press into the list a moment after the list is drawn, and
+   * a key pressed in between is the trigger's, where Base UI would light the
+   * first or the last row whether or not it can be taken.
+   */
+  const onTriggerKeyDown = (event: BaseUIEvent<React.KeyboardEvent<HTMLButtonElement>>) => {
+    onKeyDown?.(event);
+
+    if (open && !event.baseUIHandlerPrevented) {
+      walkList(event);
     }
   };
 
@@ -605,7 +623,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
             // The caller's, on the trigger — the element that has the focus and
             // takes the keystrokes — rather than on the field around it. Base UI
             // still answers the keys it owns, unless one of these prevents it.
-            onKeyDown={onKeyDown}
+            onKeyDown={onTriggerKeyDown}
             onKeyUp={onKeyUp}
             onFocus={onFocus}
             onBlur={onBlur}
@@ -698,6 +716,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
         <Select.Portal>
           <Select.Positioner className={PORTAL_LAYER} sideOffset={4} alignItemWithTrigger={false}>
             <Select.Popup
+              ref={popupRef}
               className={[
                 'mp-select__popup rounded-mp-xs shadow-mp-2 bg-mp-surface-container p-2',
                 'text-mp-on-surface min-w-[var(--anchor-width)] outline-none',
@@ -707,7 +726,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
               ]
                 .filter(Boolean)
                 .join(' ')}
-              onKeyDown={onListKeyDown}
+              onKeyDown={walkList}
             >
               <Select.List className="max-h-[min(20rem,var(--available-height))] overflow-y-auto overscroll-contain">
                 {items.map((item, index) => (

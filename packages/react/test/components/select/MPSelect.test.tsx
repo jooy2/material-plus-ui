@@ -391,6 +391,59 @@ describe('MPSelect', () => {
       await expect.poll(lit).toBe('Coral');
     });
 
+    it('walks the same way from the trigger, before the focus has reached the list', async () => {
+      // The list is drawn a moment before the focus moves into it, and a key
+      // pressed in between goes to the trigger.
+      for (const [key, row] of [
+        ['{ArrowDown}', 'Blue'],
+        ['{ArrowUp}', 'Coral'],
+        ['{Home}', 'Blue'],
+        ['{End}', 'Coral']
+      ]) {
+        const screen = await render(<MPSelect items={SHADES} label="Shade" />);
+
+        await open(screen);
+        (screen.getByRole('combobox').element() as HTMLElement).focus();
+        await userEvent.keyboard(key);
+        await expect.poll(lit, { message: key }).toBe(row);
+        expect(document.activeElement).toBe(rowOf(screen, row));
+
+        await screen.unmount();
+      }
+    });
+
+    it('starts from the chosen row there, which is the row the list opens on', async () => {
+      const screen = await render(<MPSelect items={SHADES} label="Shade" defaultValue="blue" />);
+
+      await open(screen);
+      await expect.poll(lit).toBe('Blue');
+
+      // Back on the trigger, whether or not the engine still has the row lit,
+      // the next one down is Coral.
+      (screen.getByRole('combobox').element() as HTMLElement).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect.poll(lit).toBe('Coral');
+    });
+
+    it('leaves a key the caller has prevented alone, on the trigger of an open list', async () => {
+      const onKeyDown = vi.fn((event) => event.preventBaseUIHandler());
+      const screen = await render(<MPSelect items={SHADES} label="Shade" onKeyDown={onKeyDown} />);
+
+      await open(screen);
+
+      // Sent to the trigger itself, since the focus may reach the list first.
+      const taken = !screen
+        .getByRole('combobox')
+        .element()
+        .dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+        );
+
+      expect(onKeyDown).toHaveBeenCalledOnce();
+      expect(taken).toBe(false);
+      expect(lit()).toBeNull();
+    });
+
     it('walks off a chosen disabled row, and does not come back to it', async () => {
       // The list opens on the chosen row even when it is disabled, so it is
       // where its value is. Once an arrow moves, the row is passed over.
