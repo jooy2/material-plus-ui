@@ -98,8 +98,6 @@ const MAX_WIDTH: Record<MPSize, string> = {
   xl: 'max-w-xl'
 };
 
-/** The wedge, at roughly a third of the sheet's corner per step. */
-
 /**
  * A card that opens when the pointer rests on something, holding a preview of
  * what is on the other side of it.

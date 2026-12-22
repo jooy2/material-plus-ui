@@ -29,15 +29,13 @@ export type MPTreeViewLines = 'none' | 'simple' | 'folder';
 export type MPTreeViewValue = string | number;
 
 /**
- * What an `MPTreeItem` inherits from the tree around it.
+ * Which rows are open, which are chosen, and which one holds the tab stop.
  *
- * The same arrangement `MPList` and `MPAccordion` use, and for one more reason
- * than they have: a tree is one widget with one tab stop, so which branch is
+ * Held by the tree and read by every `MPTreeItem` in it: a tree is one widget with one tab stop, so which branch is
  * open, which row is chosen and which row the tab key lands on are all
  * properties of the *tree* rather than of any row in it. A row that owned its
  * own open state could not be shut by pressing ArrowLeft on the row below it.
  */
-/** Which rows are open, which are chosen, and which one holds the tab stop. */
 interface TreeState {
   expanded: ReadonlySet<string>;
   selected: ReadonlySet<string>;

@@ -381,10 +381,7 @@ export const MPAppLogo = React.forwardRef<HTMLElement, MPAppLogoProps>(function 
        * The `rel` a new tab needs, unless the caller named one.
        *
        * `target="_blank"` hands the opened page a `window.opener` back into this
-       * one, and the referrer travels with it. Five other components already
-       * worked this out through `linkRel`; this one took an `<a>`'s whole prop
-       * set and did not, which is exactly the fourth-forgets case that function
-       * was written for.
+       * one, and the referrer travels with it.
        */
       rel: linkRel(target, rel),
       'data-mp-size': size,

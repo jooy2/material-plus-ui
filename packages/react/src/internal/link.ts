@@ -1,11 +1,10 @@
 /**
  * The two questions a component has to ask about a URL it did not write.
  *
- * Four components render an `<a>` whose `target` a caller can set, and three of
- * them had worked out the same `rel` independently — which is three chances for
- * the fourth to forget, and the fourth did. One of them also renders a URL that
- * arrives from somewhere else entirely, which is a different question with a
- * worse failure.
+ * Every component that renders an `<a>` whose `target` a caller can set needs
+ * the same `rel`, and one that works it out for itself is one that can forget
+ * to. `MPChatBubble` also renders a URL that arrives from somewhere else
+ * entirely, which is a different question with a worse failure.
  *
  * Nothing here is exported from `src/index.ts`. It is the library talking to
  * itself, in the sense `internal/` always means.

@@ -24,9 +24,6 @@ import type { MPColor, MPOrientation, MPSize } from '../../types';
  * claim as "done", and a sequence that cannot say which step is current is a
  * list. Each gets its own axis — a filled bullet, a filled bullet with a halo
  * around it, an empty one — rather than three shades of the same thing.
- */
-/**
- * How far a step has got.
  *
  * The same three `MPStepper` uses, and the same table draws them — see
  * `internal/step.ts` for why a timeline and a stepper are one picture drawn by

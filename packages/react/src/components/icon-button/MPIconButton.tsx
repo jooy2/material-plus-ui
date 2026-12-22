@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { MPButton, type MPButtonProps } from '../button/MPButton';
 import { MPButtonGroupContext } from '../../internal/button-group';
+import type { MPVariant } from '../../types';
 
 export interface MPIconButtonProps extends Omit<
   MPButtonProps,
@@ -26,6 +27,11 @@ export interface MPIconButtonProps extends Omit<
    * that gets filtered out of a console.
    */
   label: string;
+  /**
+   * How much of a surface the button paints.
+   * @default 'text'
+   */
+  variant?: MPVariant;
 }
 
 /**

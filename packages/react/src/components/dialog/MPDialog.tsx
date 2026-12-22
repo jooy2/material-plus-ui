@@ -19,9 +19,10 @@ import type { MPColor, MPControlEventProps, MPSize, MPSlots } from '../../types'
  * There is no `variant`: the five weights answer "how much of a surface does this
  * paint against the page around it", and a modal has already taken the page.
  * There is no `elevation` prop either — see the note on the sheet below.
- */
-/**
- * A dialog's sheet, which is where an event handler lands.
+ *
+ * ## Where an event handler lands
+ *
+ * On the sheet.
  *
  * The same rule the eight controls follow, applied to the one component that had
  * no element a caller could reach at all: a class describes the whole dialog and

@@ -115,7 +115,6 @@ export interface MPColorPickerProps extends MPStyleProps {
   /** Whether it starts open. @default false */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Overrides for the accessible names, one at a time. */
   /**
    * Which language the picker's own names are written in — the rails, the
    * square, the × and the word the trigger shows before a colour has been

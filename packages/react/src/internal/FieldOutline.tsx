@@ -7,13 +7,13 @@ import type { MPSize } from '../types';
 /**
  * The notched outline, and the label that sits in the notch.
  *
- * Three controls in this library wear the same shell — `MPTextField`,
- * `MPSelect` and `MPNumberField` — and that is not a coincidence to be
- * factored out later. Material's outlined text field *is* the shape a form
+ * Every control in this library with a box to type or choose in wears the same
+ * shell — `MPTextField`, `MPSelect`, `MPNumberField`, `MPCombobox` and the
+ * pickers — and that is not a coincidence to be factored out later. Material's outlined text field *is* the shape a form
  * control takes; a form where the quantity box and the dropdown are a different
  * height, radius or outline weight from the fields around them is a form that
  * looks assembled rather than designed. So the shell is one component, and the
- * three controls differ only in what they put inside it.
+ * controls differ only in what they put inside it.
  *
  * Both halves are exported separately because they are not siblings in the
  * layout. The outline is absolutely positioned behind the control's row; the

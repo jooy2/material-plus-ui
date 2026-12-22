@@ -152,9 +152,8 @@ export interface MPSwitchProps {
  * value that gets submitted with a form, a switch takes effect the moment it
  * moves. If there is a Save button underneath, it should have been a checkbox.
  *
- * The thumb is the one thing in this library that actually travels, so this is
- * also the only place the spec's `standard` easing is read — quick to leave, slow
- * to arrive, which is what makes a 200ms move read as something being pushed
+ * The thumb is a control's own part that actually travels, so it moves on the
+ * spec's `standard` easing — quick to leave, slow to arrive, which is what makes a 200ms move read as something being pushed
  * rather than as something being teleported and then apologised for.
  */
 export const MPSwitch = React.forwardRef<HTMLElement, MPSwitchProps>(function MPSwitch(

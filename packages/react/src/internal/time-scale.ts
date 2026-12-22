@@ -10,8 +10,8 @@ import { dateTimeFormatter } from './intl';
  * that. Time is not decimal below the year — sixty, sixty, twenty-four, seven,
  * twelve — so its steps are written down rather than derived.
  *
- * A file of its own because only the timeline needs it. The other seven charts
- * would carry a calendar for nothing.
+ * A file of its own because only the timeline needs it. The other charts would
+ * carry a calendar for nothing.
  */
 
 /** The units a time axis is allowed to step in. */

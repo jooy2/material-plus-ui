@@ -1,10 +1,10 @@
 /**
  * The surfaces, and the two questions they answer.
  *
- * The first is what everything that floats above the page has in common. Nine
- * components portal something to the end of `<body>` — the dialog, the drawer,
- * the overlay, the menu, the popover, the snackbar, the select's list, the
- * combobox's list and the colour picker's panel — and the three strings below
+ * The first is what everything that floats above the page has in common. The
+ * dialog, the drawer, the overlay, the menu, the popover, the snackbar, a
+ * select's list, a picker's panel and the rest of them portal something to the
+ * end of `<body>`, and the three strings below
  * are the parts of that which must not differ between them. A dialog opened
  * over an overlay would otherwise show a seam where two scrims of slightly
  * different alpha overlap, and a menu that faded on a different curve from the
@@ -125,8 +125,8 @@ export const SHEET_MOTION = [
  * had to undo.
  *
  * It lives in `internal/` for the reason `scale.ts` gives about the size ladder:
- * nine components read it, and a promise kept by nine separate tables is a
- * promise that gets broken the first time one of them is edited alone.
+ * several components read it, and a promise kept by a table in each of them is
+ * a promise that gets broken the first time one is edited alone.
  */
 export const CONTAINER_SURFACE: Record<MPVariant, string> = {
   filled: 'bg-mp-surface-container-highest',

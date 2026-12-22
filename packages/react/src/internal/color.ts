@@ -4,8 +4,7 @@
  * `MPColorPicker` is the only component in the library that has to *compute* a
  * colour rather than name one, and the whole of what it needs is here: three
  * representations, the conversions between them, one parser and one formatter.
- * It is a hundred lines of arithmetic, which is the entire reason the package
- * still has one runtime dependency.
+ * It is a hundred lines of arithmetic, which is not worth a runtime dependency.
  *
  * Two decisions worth knowing before reading:
  *

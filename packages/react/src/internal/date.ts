@@ -1,8 +1,8 @@
 /**
  * The arithmetic and the naming the four pickers share.
  *
- * No date library under it, deliberately. This package has one runtime
- * dependency and it is an icon set; a component library that quietly adds
+ * No date library under it, deliberately. This package has two runtime
+ * dependencies, an icon set and a highlighter; a component library that quietly adds
  * `date-fns` — or worse, picks a side in the dayjs/luxon/Temporal argument on
  * its consumer's behalf — has made a decision that was not its to make.
  * Everything here is either `Date` arithmetic, which is a dozen lines, or

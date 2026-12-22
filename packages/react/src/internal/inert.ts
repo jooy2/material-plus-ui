@@ -1,9 +1,9 @@
 /**
  * `inert`, spelled the way the running React understands it.
  *
- * Two components cover content that has to stop being reachable while it is
- * covered — [MPSpoiler](../components/spoiler/MPSpoiler.tsx) and
- * [MPPill](../components/pill/MPPill.tsx) — and both of them promise something
+ * Some components keep content in the page that has to stop being reachable —
+ * [MPSpoiler](../components/spoiler/MPSpoiler.tsx) and
+ * [MPPill](../components/pill/MPPill.tsx) cover theirs — and they promise something
  * `aria-hidden` cannot: a subtree that is not tabbable, not readable by a
  * screen reader, and not selectable by a drag across the page. A spoiler that
  * can be defeated by Ctrl-A is not a spoiler.

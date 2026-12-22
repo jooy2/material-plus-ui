@@ -288,7 +288,7 @@ export interface MPChartSeries {
  * One span on a timeline — a stretch with two ends.
  *
  * Its own type rather than an `end` bolted onto `MPChartPoint`, because a
- * second position on the axis is a field the other seven charts would carry and
+ * second position on the axis is a field the other charts would carry and
  * never read. The trade this file makes is that a name means one thing
  * everywhere, and a point that sometimes has an end and usually does not is the
  * opposite of that.
@@ -1064,7 +1064,9 @@ export interface MPAnimateProps {
   easing?: MPEasing;
   /**
    * How many times it runs.
-   * @default 1
+   * @default 1, and `'infinite'` on the ones that go on until something stops
+   * them: `MPAnimateBlink`, `MPAnimateFloat`, `MPAnimateHeadline`,
+   * `MPAnimateLighting` and `MPAnimateMarquee`
    */
   repeat?: MPAnimateRepeat;
   /** Runs every other pass backwards, so a repeat returns instead of jumping. */
@@ -1076,7 +1078,7 @@ export interface MPAnimateProps {
   paused?: boolean;
   /**
    * What starts it.
-   * @default 'mount'
+   * @default 'mount', and `'manual'` on `MPAnimateShake`
    */
   trigger?: MPAnimateTrigger;
   /** Runs it, when `trigger` is `manual`. Each `false` → `true` starts it over. */
@@ -1096,23 +1098,6 @@ export interface MPAnimateProps {
 }
 
 /**
- * Spreading one effect across a set rather than playing it on the box.
- *
- * Three props rather than an `MPAnimateStagger` component, and that is the
- * whole design: a list settling in is not a different effect from a fade, it is
- * the same fade told when to start. A wrapper component would be a second
- * spelling of something the effects already do, and a caller would have to
- * choose between "fade" and "fade one at a time" at the import.
- *
- * They belong to the effects that are **one `@keyframes` on the element
- * itself**, which is these six. `MPAnimateMarquee` duplicates its children,
- * `MPAnimateHeadline` swaps between them and `MPAnimateTyping` counts their
- * characters; none of the three can hand an arbitrary child an animation, and
- * `MPAnimateLighting` puts its movement on a pseudo-element that a child has
- * no equivalent of. `MPAnimateAppear` is this with `stagger` already on and a
- * default of 80ms, and runs on the same code.
- */
-/**
  * What drives an effect: a clock, or the reader's own scrolling.
  *
  * `auto` is `document.timeline` — the animation runs for its `duration` once
@@ -1131,7 +1116,7 @@ export type MPAnimateTimeline = 'auto' | 'view';
  *
  * Two props rather than a component, for the reason the stagger ones are: this
  * is not a different effect, it is the same effect on a different clock. Every
- * one of the six gets it, and a component that has to know what its children
+ * one of them gets it, and a component that has to know what its children
  * *are* gets none of it.
  */
 export interface MPAnimateTimelineProps {
@@ -1164,6 +1149,23 @@ export interface MPAnimateTimelineProps {
   range?: string;
 }
 
+/**
+ * Spreading one effect across a set rather than playing it on the box.
+ *
+ * Three props rather than an `MPAnimateStagger` component, and that is the
+ * whole design: a list settling in is not a different effect from a fade, it is
+ * the same fade told when to start. A wrapper component would be a second
+ * spelling of something the effects already do, and a caller would have to
+ * choose between "fade" and "fade one at a time" at the import.
+ *
+ * They belong to the effects that are **one `@keyframes` on the element
+ * itself**. `MPAnimateMarquee` duplicates its children,
+ * `MPAnimateHeadline` swaps between them and `MPAnimateTyping` counts their
+ * characters; none of the three can hand an arbitrary child an animation, and
+ * `MPAnimateLighting` puts its movement on a pseudo-element that a child has
+ * no equivalent of. `MPAnimateAppear` is this with `stagger` already on and a
+ * default of 80ms, and runs on the same code.
+ */
 export interface MPAnimateStaggerProps {
   /**
    * How long after one child the next one starts, in milliseconds.

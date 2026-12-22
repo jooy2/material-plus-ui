@@ -2,7 +2,7 @@
  * The machinery every `MPAnimate*` component runs on.
  *
  * It lives in `internal/` for the reason `menu.ts` and `button-group.ts` do:
- * eleven components need it and none of them should have to import another.
+ * every one of them needs it and none should have to import another.
  *
  * ## The shape of it
  *
@@ -32,8 +32,8 @@
  *
  * ## One effect, or one effect per child
  *
- * `stagger` is the same six effects written onto the children instead of onto
- * the box, and it is three props rather than an `MPAnimateStagger` component:
+ * `stagger` is the same effect written onto the children instead of onto the
+ * box, and it is three props rather than an `MPAnimateStagger` component:
  * a list settling in is not a different effect from a fade, it is the same fade
  * told when to start. The per-child half is `staggerChildren`, which
  * `MPAnimateAppear` was built out of first and now shares — two copies would be

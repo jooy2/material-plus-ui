@@ -54,11 +54,11 @@ export function useDisplaySamples(
 }
 
 /**
- * The shell all four pickers wear: a field-shaped trigger with a popup hanging
- * off it.
+ * The shell the four pickers and `MPTreeSelect` wear: a field-shaped trigger
+ * with a popup hanging off it.
  *
  * It is here rather than in one of the components for the reason the calendar
- * is: four components need it, and none of them should have to import another.
+ * is: five components need it, and none of them should have to import another.
  * What it draws is deliberately not new — the trigger is `MPFieldOutline` and
  * `MPFieldLabel`, which is the same notched shell an `MPTextField`, an
  * `MPSelect` and an `MPColorPicker` are drawn on, to the pixel. A form where the

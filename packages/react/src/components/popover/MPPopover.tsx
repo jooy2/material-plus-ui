@@ -154,8 +154,6 @@ const MAX_WIDTH: Record<MPSize, string> = {
   xl: 'max-w-lg'
 };
 
-/** The wedge, at roughly a third of the sheet's corner per step. */
-
 /**
  * Closes the popover it is inside.
  *

@@ -403,40 +403,6 @@ const RESIZE_HANDLE = [
   'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-solid outline-none'
 ].join(' ');
 
-/**
- * A grid of data with the four things a reader does to one: put it in order,
- * cut it down, step through it and take some of it away.
- *
- * ```tsx
- * <MPDataTable headers={columns} items={rows} sortable searchable paged />
- * ```
- *
- * It is a separate component from [MPTable](table) rather than a mode of it.
- * `MPTable` is the presentational half: it
- * draws what it is given, in the order it is given, and a page that only shows a
- * grid should not carry a comparator, a CSV writer and a page clamp to do it.
- * What the two do share is the geometry — `internal/table.ts` holds the cells'
- * room and the type they are set in — so a data table never sits a pixel off the
- * plain table beside it.
- *
- * ## What it does to the rows, and in what order
- *
- * Search, then `filter`, then sort, then the page. The order is the only one
- * that makes each step mean what it says: sorting before searching would order
- * rows nobody is going to see, and paging before either would cut a page out of
- * a list the reader has not asked for yet. `render`'s `index` counts along the
- * sorted, searched order across every page, so it is a running row number rather
- * than a position on the screen.
- *
- * ## Who holds the keyboard
- *
- * A row that answers a press has to answer a keyboard, and a table of two
- * hundred rows that each did would be two hundred tab stops. So there is exactly
- * one route into a row and `checkboxes` is what picks it: with ticks, the tick
- * is the control and the row is not in the tab order; without them, the row is.
- * `onRowClick` on its own always puts the row in the tab order, because then
- * there is nothing else to press.
- */
 /** A row's rule and its tint, which no row draws differently. */
 const RULE_STYLE: React.CSSProperties = {
   borderTop: '1px solid var(--_mp-color-outline-variant)',
@@ -581,6 +547,40 @@ function DataTableRowInner<Row>({
 
 const DataTableRow = React.memo(DataTableRowInner) as typeof DataTableRowInner;
 
+/**
+ * A grid of data with the four things a reader does to one: put it in order,
+ * cut it down, step through it and take some of it away.
+ *
+ * ```tsx
+ * <MPDataTable headers={columns} items={rows} sortable searchable paged />
+ * ```
+ *
+ * It is a separate component from [MPTable](table) rather than a mode of it.
+ * `MPTable` is the presentational half: it
+ * draws what it is given, in the order it is given, and a page that only shows a
+ * grid should not carry a comparator, a CSV writer and a page clamp to do it.
+ * What the two do share is the geometry — `internal/table.ts` holds the cells'
+ * room and the type they are set in — so a data table never sits a pixel off the
+ * plain table beside it.
+ *
+ * ## What it does to the rows, and in what order
+ *
+ * Search, then `filter`, then sort, then the page. The order is the only one
+ * that makes each step mean what it says: sorting before searching would order
+ * rows nobody is going to see, and paging before either would cut a page out of
+ * a list the reader has not asked for yet. `render`'s `index` counts along the
+ * sorted, searched order across every page, so it is a running row number rather
+ * than a position on the screen.
+ *
+ * ## Who holds the keyboard
+ *
+ * A row that answers a press has to answer a keyboard, and a table of two
+ * hundred rows that each did would be two hundred tab stops. So there is exactly
+ * one route into a row and `checkboxes` is what picks it: with ticks, the tick
+ * is the control and the row is not in the tab order; without them, the row is.
+ * `onRowClick` on its own always puts the row in the tab order, because then
+ * there is nothing else to press.
+ */
 export function MPDataTable<Row>({
   headers,
   items,
