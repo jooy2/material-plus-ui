@@ -74,8 +74,30 @@ export function formatRow(component: string): PropRow {
   });
 }
 
+/** The two whose legend does not list series. */
+const LEGENDS: Record<string, Partial<PropRow>> = {
+  MPPieChart: {
+    description: {
+      ko: '범례. 계열이 아니라 조각을 나열합니다. 각 항목은 진짜 버튼이라 눌러서 조각을 숨기고 올려서 나머지를 흐립니다. `visible`이 `null`이면 조각이 둘 이상일 때 그립니다',
+      en: 'The legend, which lists the slices rather than the series. Each entry is a real button: press one to hide its slice, hover one to dim the rest. With `visible` left `null` it is drawn from two slices up'
+    }
+  },
+  MPHeatmapChart: {
+    description: {
+      ko: '범례. 여기서는 색 눈금 자체이고, 다섯 단계를 차례로 놓고 양 끝 값을 씁니다. 누를 항목이 없고 언제나 아래에 있으므로 `visible`만 읽습니다',
+      en: 'The legend, which here is the ramp itself: its five steps in order, with the value at each end. There is no entry to press and it always sits at the bottom, so only `visible` is read'
+    }
+  }
+};
+
 /** `legend`, an options object whose `visible` stands in for `true` and `false`. */
 export function legendRow(component: string): PropRow {
+  const own = LEGENDS[component];
+
+  if (own) {
+    return from(component, 'legend', { type: 'MPChartLegend?', ...own });
+  }
+
   return from(component, 'legend', {
     type: 'MPChartLegend?',
     description: {

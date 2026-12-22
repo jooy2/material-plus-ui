@@ -55,6 +55,8 @@ In Dart that is `yAxis: const MPChartAxis(min: 0)`.
 
 :::
 
+A pinned end is kept as given. A `min` above its `max` is read the other way round, and an end that is not a finite number is read as not given.
+
 ## A gap is a gap
 
 A `null` is a point nothing was measured at, and the line breaks there. It is not joined across, because a straight run through values nobody has is the one kind of invented data a reader never questions: it looks exactly like the rest of the line.
@@ -194,13 +196,13 @@ The plot is one focus stop. Left and right walk the columns, Home and End jump t
 
 ::: fw react
 
-Every chart renders the data as a table, clipped rather than drawn, and points `aria-describedby` at it. A reader who cannot see the plot gets the data itself rather than a summary of it, and a reader who can is not made to scroll past a table they did not ask for.
+Every chart renders the data as a table, clipped rather than drawn, and points `aria-describedby` at it. A reader who cannot see the plot gets the data itself rather than a summary of it, and a reader who can is not made to scroll past a table they did not ask for. An axis' `label` is in it too: the category axis' heads the first column, and the value axis', which is usually the unit, is written after each series, as in "Revenue (USD)".
 
 :::
 
 ::: fw flutter
 
-Flutter has no element to describe a node with, so the table travels as the plot's semantic **value**: each category, then each series' name and its value there — "Jan: Organic 4,200, Referral 3,100. Feb: …". A gap is read as "No data", which is what the table's cell says on the web. A reader who cannot see the plot gets the data itself rather than a summary of it, and a reader who can sees nothing extra.
+Flutter has no element to describe a node with, so the table travels as the plot's semantic **value**: each category, then each series' name and its value there — "Jan: Organic 4,200, Referral 3,100. Feb: …". An axis' `label` is read too: the category axis' before the first row, and the value axis', which is usually the unit, after each series, as in "Revenue (USD)". A gap is read as "No data", which is what the table's cell says on the web. A reader who cannot see the plot gets the data itself rather than a summary of it, and a reader who can sees nothing extra.
 
 :::
 

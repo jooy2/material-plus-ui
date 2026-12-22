@@ -863,8 +863,8 @@ const chartPlot: PropRow[] = [
     name: 'yAxis',
     type: 'MPChartAxis',
     description: {
-      ko: '값 축. `min`, `max`, `tickCount`, `label`, `grid`, `hidden`, `thickness`, `tickFormat`, `tickLabels`, `references`를 받습니다',
-      en: 'The value axis. Takes `min`, `max`, `tickCount`, `label`, `grid`, `hidden`, `thickness`, `tickFormat`, `tickLabels` and `references`'
+      ko: '값 축. `min`, `max`, `tickCount`, `label`, `grid`, `hidden`, `thickness`, `tickFormat`, `tickLabels`, `references`를 받습니다. `label`은 화면 낭독기에도 계열 이름 뒤에 붙어 읽힙니다',
+      en: 'The value axis. Takes `min`, `max`, `tickCount`, `label`, `grid`, `hidden`, `thickness`, `tickFormat`, `tickLabels` and `references`. Its `label` is also read out to a screen reader, after the name of each series'
     }
   }
 ];
@@ -874,7 +874,6 @@ const chartPlot: PropRow[] = [
  * plot, split here the way `internal/ChartChrome.tsx` is split from
  * `internal/ChartFrame.tsx`.
  */
-/** Lifted out so a chart with no legend can drop it by identity, not by name. */
 const chartLabelColorRow: PropRow = {
   name: 'labelColor',
   type: "'ink' | 'series'",
@@ -885,6 +884,7 @@ const chartLabelColorRow: PropRow = {
   }
 };
 
+/** Lifted out so a chart with no legend can drop it by identity, not by name. */
 const chartLegendRow: PropRow = {
   name: 'legend',
   type: 'boolean | MPChartLegend',
@@ -3446,7 +3446,18 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Writes each slice’s **share** on it — the share and not the value, because a share is what a pie is a picture of and the value is one hover away. A label that does not fit is dropped rather than clipped'
       }
     },
-    ...chartChrome
+    ...chartChrome.map((row) =>
+      row === chartLegendRow
+        ? {
+            ...row,
+            default: 'from two slices up',
+            description: {
+              ko: '범례. 계열이 아니라 조각을 나열합니다. 각 항목은 진짜 버튼이라 눌러서 조각을 숨기고 올려서 나머지를 흐립니다',
+              en: 'The legend, which lists the slices rather than the series. Each entry is a real button: press one to hide its slice, hover one to dim the rest'
+            }
+          }
+        : row
+    )
   ],
 
   MPGaugeChart: [
@@ -3601,7 +3612,20 @@ const componentTables: Record<string, PropRow[]> = {
     },
     // No `labelColor`: every piece of text here sits on a ramp step, where what
     // matters is reading against the fill underneath.
-    ...chartChrome.filter((row) => row !== chartLabelColorRow)
+    ...chartChrome
+      .filter((row) => row !== chartLabelColorRow)
+      .map((row) =>
+        row === chartLegendRow
+          ? {
+              ...row,
+              default: 'true',
+              description: {
+                ko: '범례. 여기서는 색 눈금 자체이고, 다섯 단계를 차례로 놓고 양 끝 값을 씁니다. 누를 항목이 없고 언제나 아래에 있으므로 `side`는 읽지 않습니다',
+                en: 'The legend, which here is the ramp itself: its five steps in order, with the value at each end. There is no entry to press and it always sits at the bottom, so `side` is not read'
+              }
+            }
+          : row
+      )
   ],
 
   MPTimelineChart: [
