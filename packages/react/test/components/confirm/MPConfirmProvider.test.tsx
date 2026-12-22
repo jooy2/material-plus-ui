@@ -388,6 +388,36 @@ describe('useMPConfirm', () => {
     });
   });
 
+  describe('when the provider goes away', () => {
+    it('answers the open question `no` rather than leaving it hanging', async () => {
+      // The caller is still awaiting when the route holding the provider is
+      // left, and a promise nobody settles keeps everything it closed over.
+      const answered = vi.fn();
+
+      function Ask() {
+        const { confirm } = useMPConfirm();
+
+        return (
+          <button type="button" onClick={() => confirm({ title: 'Delete this?' }).then(answered)}>
+            ask
+          </button>
+        );
+      }
+
+      const screen = await render(
+        <MPConfirmProvider>
+          <Ask />
+        </MPConfirmProvider>
+      );
+
+      await screen.getByRole('button', { name: 'ask' }).click();
+      await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+      await screen.unmount();
+
+      await vi.waitFor(() => expect(answered).toHaveBeenCalledWith(false));
+    });
+  });
+
   describe('without a provider', () => {
     it('throws rather than handing back a promise that never settles', async () => {
       // The hardest possible way to be told about a missing provider would be a

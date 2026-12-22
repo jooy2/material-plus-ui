@@ -139,6 +139,16 @@ export function MPConfirmProvider({ defaults, children }: MPConfirmProviderProps
     []
   );
 
+  // The provider going away is an answer too. Whoever asked is still awaiting,
+  // and there is no longer a dialog to press.
+  React.useEffect(
+    () => () => {
+      settle.current?.(false);
+      settle.current = null;
+    },
+    []
+  );
+
   const value = React.useMemo<MPConfirmResult>(
     () => ({
       confirm: (options: MPConfirmOptions) => raise(options, false),
