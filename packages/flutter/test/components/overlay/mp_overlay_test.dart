@@ -419,6 +419,34 @@ void main() {
 
     expect(fade.opacity.value, 1);
   });
+
+  testWidgets('keeps its content clear of the bars and of a soft keyboard', (
+    WidgetTester tester,
+  ) async {
+    for (final (MPAlign align, EdgeInsets padding, EdgeInsets keyboard)
+        in <(MPAlign, EdgeInsets, EdgeInsets)>[
+          (MPAlign.start, const EdgeInsets.only(top: 50), EdgeInsets.zero),
+          (MPAlign.end, const EdgeInsets.only(bottom: 40), EdgeInsets.zero),
+          (MPAlign.end, EdgeInsets.zero, const EdgeInsets.only(bottom: 250)),
+        ]) {
+      await tester.pumpWidget(
+        host(
+          MPOverlay(open: true, align: align, child: const Text('Saving')),
+          width: 800,
+          height: 600,
+          overlay: true,
+          padding: padding,
+          viewInsets: keyboard,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final Rect content = tester.getRect(find.text('Saving'));
+
+      expect(content.top, greaterThanOrEqualTo(padding.top));
+      expect(content.bottom, lessThanOrEqualTo(600 - padding.bottom - keyboard.bottom));
+    }
+  });
 }
 
 /// An overlay opened and closed from outside, with something on the page to

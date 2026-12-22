@@ -202,28 +202,36 @@ class _MPOverlayState extends State<MPOverlay> {
         MPOverlayTone.solid || MPOverlayTone.clear => 0,
       },
       onDismiss: widget.dismissible ? _dismiss : null,
-      child: Padding(
-        padding: EdgeInsets.all(mpSheetPad[size]!),
-        child: Align(
-          alignment: switch (widget.align) {
-            MPAlign.start => Alignment.topCenter,
-            MPAlign.center => Alignment.center,
-            MPAlign.end => Alignment.bottomCenter,
-          },
-          child: child == null
-              ? const SizedBox.shrink()
-              // A press on the content is not a press outside it, which is the
-              // whole of what an outside press means, including one that lands
-              // between two lines of it. A listener rather than a gesture, so
-              // the content is given no tap on the semantics tree that does
-              // nothing.
-              : Listener(
-                  behavior: HitTestBehavior.opaque,
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: colors.onSurface),
-                    child: child,
+      child: Builder(
+        // Clear of the system's bars and of a soft keyboard, both of which are
+        // drawn over the layer: at either end of the screen the content was
+        // under one of them.
+        builder: (BuildContext context) => Padding(
+          padding:
+              EdgeInsets.all(mpSheetPad[size]!) +
+              MediaQuery.paddingOf(context) +
+              EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: Align(
+            alignment: switch (widget.align) {
+              MPAlign.start => Alignment.topCenter,
+              MPAlign.center => Alignment.center,
+              MPAlign.end => Alignment.bottomCenter,
+            },
+            child: child == null
+                ? const SizedBox.shrink()
+                // A press on the content is not a press outside it, which is the
+                // whole of what an outside press means, including one that lands
+                // between two lines of it. A listener rather than a gesture, so
+                // the content is given no tap on the semantics tree that does
+                // nothing.
+                : Listener(
+                    behavior: HitTestBehavior.opaque,
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: colors.onSurface),
+                      child: child,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

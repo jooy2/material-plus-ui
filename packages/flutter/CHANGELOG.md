@@ -49,6 +49,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPDataTable` does not search and sort its rows again when a row is chosen or a column dragged.** It works them out again when its parent builds it, as before.
 - **A popup opens where a soft keyboard does not cover it.** An `MPSelect`, `MPCombobox`, `MPMenu`, `MPPopover` or picker near the bottom of the screen opened under the keyboard. It counts the room above the keyboard and opens on the other side.
 - **A popup on an anchor inside something scaled picks its side by the size it is drawn at.** It used the size it was laid out at, and could run off the screen.
+- **An `MPOverlay` keeps its content clear of the system's bars and of a soft keyboard.** With `align` at `start` or `end` it was drawn under one of them.
 
 ## 1.14.0 (2026-11-10)
 
