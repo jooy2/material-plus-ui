@@ -18,6 +18,12 @@ on:
   # trigger deployment manually
   workflow_dispatch:
 
+# One deploy at a time, or an older push that builds slower lands on top of a
+# newer one. The one that is running finishes; only the newest waits.
+concurrency:
+  group: publish-documentation
+  cancel-in-progress: false
+
 defaults:
   run:
     working-directory: ./docs
