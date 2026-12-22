@@ -68,6 +68,15 @@ describe('formatFileSize', () => {
     expect(formatFileSize(24_000_000)).toBe('24 MB');
     expect(formatFileSize(3_200_000_000)).toBe('3.2 GB');
   });
+
+  it('rounds before it picks the digits and the unit', () => {
+    expect(formatFileSize(9_940)).toBe('9.9 kB');
+    expect(formatFileSize(9_960)).toBe('10 kB');
+    expect(formatFileSize(999_400)).toBe('999 kB');
+    expect(formatFileSize(999_600)).toBe('1.0 MB');
+    // The last unit has nowhere left to go.
+    expect(formatFileSize(1_234_000_000_000_000)).toBe('1234 TB');
+  });
 });
 
 describe('MPFilePicker', () => {

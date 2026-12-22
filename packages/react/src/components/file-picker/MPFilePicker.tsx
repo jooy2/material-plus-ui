@@ -54,12 +54,17 @@ export function formatFileSize(bytes: number): string {
   let value = bytes / 1000;
   let unit = 0;
 
-  while (value >= 1000 && unit < units.length - 1) {
+  // Asked of the rounded number, because that is the one written down: 999.6 kB
+  // rounds to a thousand of them, which is `1.0 MB`.
+  while (Math.round(value) >= 1000 && unit < units.length - 1) {
     value /= 1000;
     unit += 1;
   }
 
-  return `${value < 10 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  const oneDecimal = value.toFixed(1);
+
+  // And 9.96 rounds to ten, which is written without the decimal.
+  return `${Number(oneDecimal) < 10 ? oneDecimal : Math.round(value)} ${units[unit]}`;
 }
 
 /**
