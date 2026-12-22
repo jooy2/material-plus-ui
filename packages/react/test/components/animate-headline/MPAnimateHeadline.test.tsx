@@ -138,6 +138,28 @@ describe('MPAnimateHeadline', () => {
 
       await expect.poll(() => element.children[1].getAttribute('data-mp-state')).toBe('active');
     });
+
+    it('keeps turning across a parent’s re-renders', async () => {
+      // An inline handler is a new function on every render, and a timer that
+      // restarted for each one would never run out under a busy parent.
+      const turned = vi.fn();
+      const reel = () => (
+        <MPAnimateHeadline interval={60} duration={30} onIndexChange={(next) => turned(next)}>
+          <span>One</span>
+          <span>Two</span>
+        </MPAnimateHeadline>
+      );
+      const screen = await render(reel());
+
+      for (let round = 0; round < 15; round += 1) {
+        await screen.rerender(reel());
+        await new Promise((resolve) => setTimeout(resolve, 15));
+      }
+
+      // Read while the parent is still busy: a restarted timer does run out
+      // once the renders stop.
+      expect(turned).toHaveBeenCalled();
+    });
   });
 
   describe('loop', () => {

@@ -146,6 +146,12 @@ export const MPAnimateHeadline = React.forwardRef<HTMLDivElement, MPAnimateHeadl
       return () => clearTimeout(timer);
     }, [leaving, swapDuration]);
 
+    // Through a ref, because an inline handler is a new function on every render
+    // and the timer below restarts whenever `advance` changes.
+    const notifyRef = React.useRef(onIndexChange);
+
+    notifyRef.current = onIndexChange;
+
     const advance = React.useCallback(() => {
       const next = active + 1;
 
@@ -158,7 +164,7 @@ export const MPAnimateHeadline = React.forwardRef<HTMLDivElement, MPAnimateHeadl
           setUncontrolled(0);
         }
 
-        onIndexChange?.(0);
+        notifyRef.current?.(0);
 
         return;
       }
@@ -167,8 +173,8 @@ export const MPAnimateHeadline = React.forwardRef<HTMLDivElement, MPAnimateHeadl
         setUncontrolled(next);
       }
 
-      onIndexChange?.(next);
-    }, [active, count, loop, index, onIndexChange]);
+      notifyRef.current?.(next);
+    }, [active, count, loop, index]);
 
     /**
      * The reel only turns on its own when it was not handed an `index`. A
