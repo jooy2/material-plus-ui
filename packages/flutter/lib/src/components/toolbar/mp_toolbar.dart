@@ -48,7 +48,8 @@ enum MPToolbarSide {
 /// That role is a promise about keyboard behaviour: one focus stop for the
 /// whole bar, arrow keys between the controls in it. A bar that claims it
 /// without implementing it is worse for a keyboard reader than one that claimed
-/// nothing. A genuine roving-focus set of controls is an `MPButtonGroup`.
+/// nothing. A set of toggles that should be one focus stop is an
+/// `MPToggleGroup`.
 ///
 /// ## It has no `position`
 ///
