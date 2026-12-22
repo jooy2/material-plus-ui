@@ -30,6 +30,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPFilePicker` chooses the unit of a size after rounding it.** 999,600 bytes read 1000 kB, and are 1.0 MB. 9,960 bytes read 10.0 kB, and are 10 kB.
 - **A preset of an `MPDateRangePicker` cannot choose what the calendar refuses.** One whose first or last day is outside `minDate` and `maxDate`, or turned down by `shouldDisableDate`, is disabled.
 - **Now in an `MPTimePicker` and an `MPDateTimePicker` gives a time the columns have.** With a step of 15 minutes, 10:07 was chosen and no row of the minutes was marked. It goes back to the last row, 10:00. The button is off when `shouldDisableTime` refuses any column of that time, where only the seconds were asked about.
+- **A chart draws whatever `min` and `max` its value axis is given.** A `min` above its `max`, one of them pinned past everything measured, or one that is not a finite number threw. The first two ends change places, a pinned end keeps its place with a band beside it, and the last is read as not given.
 
 ## 1.14.0 (2026-11-10)
 

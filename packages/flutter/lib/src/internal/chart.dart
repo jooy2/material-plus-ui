@@ -675,6 +675,11 @@ class ValueScale {
 /// 5,000, so the tallest mark stops short of the ceiling. Zero stays in range
 /// unless the caller says otherwise, because a bar's length is proportional to
 /// its value only from a zero baseline.
+///
+/// [min] and [max] are the caller's, so they are read rather than trusted. A
+/// [min] above its [max] is the two written the wrong way round, one that is
+/// not a finite number is one that was not given, and an end pinned past
+/// everything measured keeps its place while the other opens a band beside it.
 ValueScale valueScale(
   ChartExtent? extent, {
   double? min,
@@ -683,33 +688,48 @@ ValueScale valueScale(
   bool includeZero = true,
 }) {
   final int count = tickCount ?? 5;
-  double low = min ?? extent?.min ?? 0;
-  double high = max ?? extent?.max ?? 1;
+  final double? floor = min != null && min.isFinite ? min : null;
+  final double? ceiling = max != null && max.isFinite ? max : null;
+  final bool pinned = floor != null && ceiling != null;
+  double low = floor ?? extent?.min ?? 0;
+  double high = ceiling ?? extent?.max ?? 1;
 
-  if (includeZero && min == null) {
+  if (includeZero && floor == null) {
     low = math.min(low, 0);
   }
 
-  if (includeZero && max == null) {
+  if (includeZero && ceiling == null) {
     high = math.max(high, 0);
   }
 
-  // A flat series has no extent to divide by. Open a band around it rather
-  // than drawing every mark off the top of the plot.
-  if (high == low) {
-    final double pad = high.abs() > 0 ? high.abs() * 0.5 : 1;
-
-    low -= pad;
-    high += pad;
+  if (pinned && high < low) {
+    (low, high) = (high, low);
   }
 
-  final bool pinned = min != null && max != null;
+  // A flat series has no extent to divide by, and neither has one that lies
+  // past the only end that was pinned. Open a band rather than drawing every
+  // mark off the top of the plot, and leave a pinned end alone.
+  if (high <= low) {
+    double bandAt(double value) => value.abs() > 0 ? value.abs() * 0.5 : 1;
+
+    if (floor != null && ceiling == null) {
+      high = low + bandAt(low);
+    } else if (ceiling != null && floor == null) {
+      low = high - bandAt(high);
+    } else {
+      final double pad = bandAt(high);
+
+      low -= pad;
+      high += pad;
+    }
+  }
+
   final double step = pinned
       ? dividingStep(high - low, count)
       : niceStep((high - low) / math.max(1, count));
 
-  final double start = min != null ? low : (low / step).floor() * step;
-  final double end = max != null ? high : (high / step).ceil() * step;
+  final double start = floor != null ? low : (low / step).floor() * step;
+  final double end = ceiling != null ? high : (high / step).ceil() * step;
   final List<double> ticks = <double>[];
 
   // The epsilon is the same floating-point guard: `0.1 * 3` is
