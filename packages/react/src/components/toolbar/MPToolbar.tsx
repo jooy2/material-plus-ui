@@ -115,8 +115,9 @@ const DIVIDER: Record<MPToolbarSide, string> = {
  * nothing at all.
  *
  * What a page header wants is `render={<header />}`, which is a landmark and is
- * true. What a genuine roving-focus toolbar wants is `MPButtonGroup`, which is
- * one.
+ * true. A set of toggles that should be one tab stop is `MPToggleGroup`. A bar
+ * that is a toolbar throughout is Base UI's `Toolbar.Root` with this one as its
+ * `render`: the role and the keys are Base UI's, and the bar stays as it is.
  *
  * ## What it is not
  *

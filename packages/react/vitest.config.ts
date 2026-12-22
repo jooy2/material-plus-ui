@@ -147,7 +147,7 @@ export default defineConfig({
     }
   },
   optimizeDeps: {
-    // Every Base UI entry point a component imports, named up front. Vite
+    // Every Base UI entry point a component or a test imports, named up front. Vite
     // pre-bundles CommonJS on discovery, and a discovery that happens *during* a
     // test run reloads the page mid-test — which Vitest reports as a fetch
     // failure for the test file rather than as anything to do with dependencies.
@@ -186,6 +186,7 @@ export default defineConfig({
       '@base-ui/react/toast',
       '@base-ui/react/toggle',
       '@base-ui/react/toggle-group',
+      '@base-ui/react/toolbar',
       '@base-ui/react/tooltip',
       '@base-ui/react/use-render'
     ]

@@ -1,6 +1,8 @@
+import { Toolbar } from '@base-ui/react/toolbar';
 import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { MPToolbar } from 'material-plus-ui';
+import { MPButton, MPToolbar } from 'material-plus-ui';
 
 const bar = () => document.querySelector('.mp-toolbar') as HTMLElement;
 const slot = (name: 'start' | 'main' | 'end') =>
@@ -76,6 +78,33 @@ describe('MPToolbar', () => {
     await render(<MPToolbar>Middle</MPToolbar>);
 
     expect(bar()).not.toHaveAttribute('role');
+  });
+
+  it('is a toolbar with one tab stop when Base UI draws its own as this one', async () => {
+    // What the documentation sends a bar that needs the role to, so it has to work.
+    const screen = await render(
+      <>
+        <Toolbar.Root
+          aria-label="Editing"
+          render={<MPToolbar end={<Toolbar.Button render={<MPButton>Share</MPButton>} />} />}
+        >
+          <Toolbar.Button render={<MPButton>Undo</MPButton>} />
+          <Toolbar.Button render={<MPButton>Redo</MPButton>} />
+        </Toolbar.Root>
+        <button type="button">after</button>
+      </>
+    );
+
+    expect(screen.getByRole('toolbar', { name: 'Editing' }).element()).toBe(bar());
+
+    await userEvent.keyboard('{Tab}');
+    await expect.element(screen.getByRole('button', { name: 'Undo' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(screen.getByRole('button', { name: 'Redo' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect.element(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
+    await userEvent.keyboard('{Tab}');
+    await expect.element(screen.getByRole('button', { name: 'after' })).toHaveFocus();
   });
 
   it('renders as whatever it was told to, which is how a header becomes one', async () => {

@@ -63,14 +63,24 @@ MPToolbar(
 ::: fw react
 
 - 페이지의 헤더가 원하는 것은 `render={<header />}`입니다. 랜드마크이고, 사실입니다.
-- 진짜 roving focus 툴바가 원하는 것은 [MPButtonGroup](../inputs/button-group)이고, 그것이 바로 그것입니다.
+- 토글 묶음에는 [MPToggleGroup](../inputs/toggle#mptogglegroup)을 쓰세요. 묶음 전체가 탭 스톱 하나이고 그 안은 화살표 키로 옮겨 다닙니다. [MPButtonGroup](../inputs/button-group)은 그렇지 않습니다. 버튼 하나하나가 각자의 탭 스톱입니다.
+- 바 전체가 툴바로 동작해야 하면 Base UI의 `Toolbar.Root`에 이 바를 `render`로 넘기고, 컨트롤마다 `Toolbar.Button`으로 감싸세요. role과 키보드 동작은 Base UI가 맡고 바의 모양은 그대로입니다.
+
+```tsx
+import { Toolbar } from '@base-ui/react/toolbar';
+
+<Toolbar.Root aria-label="Editing" render={<MPToolbar />}>
+  <Toolbar.Button render={<MPButton variant="text">Undo</MPButton>} />
+  <Toolbar.Button render={<MPButton variant="text">Redo</MPButton>} />
+</Toolbar.Root>;
+```
 
 :::
 
 ::: fw flutter
 
 - 바는 포커스 지점도, 자기 시맨틱 노드도 따로 만들지 않습니다. 화면 낭독기가 하나의 이름 있는 묶음으로 들어야 할 때는 `semanticLabel`을 주세요.
-- 진짜 roving focus 툴바가 원하는 것은 [MPButtonGroup](../inputs/button-group)이고, 그것이 바로 그것입니다.
+- 토글 묶음에는 [MPToggleGroup](../inputs/toggle#mptogglegroup)을 쓰세요. 묶음 전체가 포커스 지점 하나이고 그 안은 화살표 키로 옮겨 다닙니다. [MPButtonGroup](../inputs/button-group)은 그렇지 않습니다. 버튼 하나하나가 각자의 포커스 지점입니다.
 
 :::
 

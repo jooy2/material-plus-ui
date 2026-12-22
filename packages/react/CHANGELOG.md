@@ -28,6 +28,8 @@
 
 - **`modal="trap-focus"` is described as it works.** The descriptions of `MPDialog` and `MPOverlay` said the page behind stayed scrollable and clickable. It scrolls, and the scrim still covers it, so a press lands on the scrim.
 
+- **`MPToolbar` no longer names `MPButtonGroup` as a toolbar with one tab stop.** Each button of that group is a tab stop of its own. The page now names `MPToggleGroup` for a set of toggles, and shows how to draw Base UI's `Toolbar.Root` as an `MPToolbar`.
+
 ### Fixed
 
 - **An `MPRadio` keeps its dot in a forced-colours mode.** The dot is a background, which a mode such as a Windows contrast theme replaces with the page's own, so a chosen radio looked like an empty one. It is now drawn in the system's colour for a selection, and a disabled one in its grey.

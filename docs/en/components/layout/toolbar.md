@@ -63,14 +63,24 @@ That role is a promise about keyboard behaviour: one tab stop for the whole bar,
 ::: fw react
 
 - A page's header wants `render={<header />}`, which is a landmark and is true.
-- A genuine roving-focus toolbar wants [MPButtonGroup](../inputs/button-group), which is one.
+- A set of toggles wants [MPToggleGroup](../inputs/toggle#mptogglegroup), which is one tab stop with the arrow keys moving inside it. An [MPButtonGroup](../inputs/button-group) is not: each of its buttons is a tab stop of its own.
+- A bar that is a toolbar throughout wants Base UI's `Toolbar.Root` with this one as its `render`, and a `Toolbar.Button` around each control. The role and the keys are then Base UI's, and the bar looks the same:
+
+```tsx
+import { Toolbar } from '@base-ui/react/toolbar';
+
+<Toolbar.Root aria-label="Editing" render={<MPToolbar />}>
+  <Toolbar.Button render={<MPButton variant="text">Undo</MPButton>} />
+  <Toolbar.Button render={<MPButton variant="text">Redo</MPButton>} />
+</Toolbar.Root>;
+```
 
 :::
 
 ::: fw flutter
 
 - The bar adds no focus stop and no node of its own. Give it a `semanticLabel` when a screen reader needs to hear it as one named group.
-- A genuine roving-focus toolbar wants [MPButtonGroup](../inputs/button-group), which is one.
+- A set of toggles wants [MPToggleGroup](../inputs/toggle#mptogglegroup), which is one focus stop with the arrow keys moving inside it. An [MPButtonGroup](../inputs/button-group) is not: each of its buttons is a stop of its own.
 
 :::
 
