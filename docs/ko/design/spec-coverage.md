@@ -31,7 +31,7 @@ order: 5
 | 하위 트리 하나만 다른 소스 색이나 스킴으로, CSS만으로 | ✓ 안쪽에 하나 더 둔 `MPTheme` |
 | 하위 트리 단위의 `rounded`, `sharp` 모서리 프리셋 | ✓ `MPTheme`에 주는 `MPShapes.rounded`, `MPShapes.sharp` |
 
-명세에 없는 컴포넌트 표의 `MPFlex`, `MPPortal`, `MPVisuallyHidden`은 React 전용입니다. Flutter의 `Row`, `Column`, `Wrap`, `OverlayPortal`, `Semantics`가 이미 그 답입니다.
+명세에 없는 컴포넌트 표의 `MPFlex`, `MPPortal`, `MPVisuallyHidden`은 React 전용입니다. Flutter의 `Row`, `Column`, `Wrap`, `OverlayPortal`, `Semantics`가 이미 그 답입니다. 메뉴 표의 `MPContextMenu`도 React 전용이고, Flutter 앱은 대신 `onLongPress`나 `onSecondaryTap`에서 `MPMenu`를 엽니다.
 
 :::
 

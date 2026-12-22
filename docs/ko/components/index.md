@@ -12,13 +12,14 @@ aside: false
 
 아래 갤러리는 **React** 빌드입니다. 라이브 미리보기 백여 개가 한 페이지에 있고 Flutter 미리보기는 하나하나가 엔진이라서, 각 컴포넌트의 Flutter 쪽은 그 컴포넌트 페이지에 있습니다.
 
-목록은 두 패키지가 같습니다. DOM에만 있는 문제를 푸는 컴포넌트 세 개만 React 전용이고, Flutter에는 각각에 해당하는 답이 이미 있습니다.
+목록은 두 패키지가 같고, 컴포넌트 네 개만 React 전용입니다. 셋은 DOM에만 있는 문제를 풉니다. 나머지 하나인 `MPContextMenu`는 오른쪽 클릭으로 열리는데, 그 동작의 뜻이 Flutter가 도는 플랫폼마다 다릅니다. Flutter에는 각각에 해당하는 답이 이미 있습니다.
 
-| React 전용                                      | Flutter에서는              |
-| ----------------------------------------------- | -------------------------- |
-| [`MPFlex`](./layout/flex)                       | `Row`, `Column`, `Wrap`    |
-| [`MPPortal`](./layout/portal)                   | `Overlay`, `OverlayPortal` |
-| [`MPVisuallyHidden`](./display/visually-hidden) | `Semantics`                |
+| React 전용 | Flutter에서는 |
+| --- | --- |
+| [`MPFlex`](./layout/flex) | `Row`, `Column`, `Wrap` |
+| [`MPPortal`](./layout/portal) | `Overlay`, `OverlayPortal` |
+| [`MPVisuallyHidden`](./display/visually-hidden) | `Semantics` |
+| [`MPContextMenu`](./inputs/menu#mpcontextmenu) | `onLongPress`나 `onSecondaryTap`에서 여는 `MPMenu` |
 
 각 컴포넌트 페이지에 어느 패키지를 다루는지 적혀 있습니다.
 

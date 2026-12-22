@@ -12,13 +12,14 @@ aside: false
 
 The gallery below is the **React** build. It is one page of well over a hundred live previews, and each Flutter preview is a whole engine, so the Flutter half of every component is on its own page instead.
 
-The list is the same in both packages apart from three components that solve problems only the DOM has. They are React-only, and Flutter already has the answer to each:
+The list is the same in both packages apart from four components, which are React-only. Three solve problems only the DOM has. The fourth, `MPContextMenu`, opens on a right click, and no right-click gesture means the same thing on every platform Flutter runs on. Flutter already has the answer to each:
 
-| React-only                                      | In Flutter                    |
-| ----------------------------------------------- | ----------------------------- |
-| [`MPFlex`](./layout/flex)                       | `Row`, `Column` and `Wrap`    |
-| [`MPPortal`](./layout/portal)                   | `Overlay` and `OverlayPortal` |
-| [`MPVisuallyHidden`](./display/visually-hidden) | `Semantics`                   |
+| React-only | In Flutter |
+| --- | --- |
+| [`MPFlex`](./layout/flex) | `Row`, `Column` and `Wrap` |
+| [`MPPortal`](./layout/portal) | `Overlay` and `OverlayPortal` |
+| [`MPVisuallyHidden`](./display/visually-hidden) | `Semantics` |
+| [`MPContextMenu`](./inputs/menu#mpcontextmenu) | `MPMenu` opened from `onLongPress` or `onSecondaryTap` |
 
 Each component's page says which packages it covers.
 

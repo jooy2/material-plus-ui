@@ -31,7 +31,7 @@ Four rows of the foundation tables describe CSS, and Flutter answers them anothe
 | A different source colour or scheme for one subtree, in CSS | ✓ A nested `MPTheme` |
 | `rounded` and `sharp` corner presets for a subtree | ✓ `MPShapes.rounded` and `MPShapes.sharp`, given to `MPTheme` |
 
-`MPFlex`, `MPPortal` and `MPVisuallyHidden`, in the tables of components the specification does not name, are React-only. Flutter's `Row`, `Column`, `Wrap`, `OverlayPortal` and `Semantics` already answer them.
+`MPFlex`, `MPPortal` and `MPVisuallyHidden`, in the tables of components the specification does not name, are React-only. Flutter's `Row`, `Column`, `Wrap`, `OverlayPortal` and `Semantics` already answer them. `MPContextMenu`, in the table of menus, is React-only too, and a Flutter app opens an `MPMenu` from `onLongPress` or `onSecondaryTap` instead.
 
 :::
 
