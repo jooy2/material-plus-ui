@@ -922,7 +922,7 @@ export const MPImage = React.forwardRef<HTMLImageElement, MPImageProps>(function
           'w-full',
           'outline-mp-secondary cursor-zoom-in appearance-none border-0 bg-transparent p-0',
           'focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default',
-          'outline-none'
+          'focus-visible:outline-solid outline-none'
         ]
           .filter(Boolean)
           .join(' ')}

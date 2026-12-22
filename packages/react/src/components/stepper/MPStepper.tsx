@@ -550,7 +550,7 @@ export const MPStep = React.forwardRef<HTMLLIElement, MPStepProps>(function MPSt
             'group relative flex w-full min-w-0 appearance-none border-0 bg-transparent p-0 text-start',
             pressable ? 'cursor-pointer' : 'cursor-default',
             'outline-mp-secondary rounded-mp-xs focus-visible:outline-2 focus-visible:outline-offset-2',
-            'outline-none'
+            'focus-visible:outline-solid outline-none'
           ].join(' ')}
           onClick={pressable ? () => stepper?.onSelect?.(index) : undefined}
         >

@@ -230,7 +230,10 @@ export const MPNavigationMenuLink = React.forwardRef<HTMLAnchorElement, MPNaviga
         rel={linkRel(target, rel)}
         className={[
           'mp-navigation-menu__link group text-mp-on-surface rounded-mp-xs relative flex',
-          'min-w-0 cursor-pointer items-start bg-transparent py-2 no-underline outline-none',
+          'min-w-0 cursor-pointer items-start bg-transparent py-2 no-underline',
+          // Inside the row, since the panel's edge is right beside it.
+          'outline-mp-secondary focus-visible:outline-2 focus-visible:-outline-offset-2',
+          'focus-visible:outline-solid outline-none',
           CONTROL_GAP[size],
           CONTROL_PAD_X[size],
           className ?? ''
