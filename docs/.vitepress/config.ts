@@ -222,6 +222,9 @@ function pageOf(filePath: string): string {
 const BLOCK_TAG =
   /<\/?(?:address|article|aside|blockquote|br|dd|div|dl|dt|figcaption|figure|footer|h[1-6]|header|hr|li|main|nav|ol|p|pre|section|table|tbody|td|tfoot|th|thead|tr|ul)\b[^>]*>/gi;
 
+/** The entities a page writes, as the characters they stand for. */
+const ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', amp: '&' };
+
 function plainText(source: string): string {
   return source
     .replace(BLOCK_TAG, ' ')
@@ -229,6 +232,7 @@ function plainText(source: string): string {
     .replace(/!\[[^\]]*]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)]\([^)]*\)/g, '$1')
     .replace(/[`*_]/g, '')
+    .replace(/&(lt|gt|quot|amp);/g, (_, name: string) => ENTITIES[name])
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -288,7 +292,7 @@ function summaryOf(filePath: string): string | undefined {
   for (const block of source.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').split(/\n\s*\n/)) {
     const trimmed = block.trim();
 
-    if (!trimmed || /^[#<`:|>-]/.test(trimmed)) {
+    if (!trimmed || /^(?:[#<:|>-]|```)/.test(trimmed)) {
       continue;
     }
 
@@ -350,6 +354,9 @@ function transformHead({ pageData, siteData, title, description }: TransformCont
   const ogLocale = (of: string) => langTagOf(siteData, of).replace('-', '_');
 
   const head: HeadConfig[] = [
+    // VitePress writes its own without escaping it, so a quote or a tag in a
+    // page's summary would end the attribute early. One in the head replaces it.
+    ['meta', { name: 'description', content: description }],
     ['link', { rel: 'canonical', href: url }],
     ['meta', { property: 'og:url', content: url }],
     ['meta', { property: 'og:title', content: title }],
@@ -1181,7 +1188,6 @@ function llmsTxt(lang: string): string {
   ].join('\n');
 }
 
-/** `/llms.txt` for the default locale, `/{lang}/llms.txt` for every other one. */
 /**
  * Pages that used to answer at another address.
  *
@@ -1428,6 +1434,7 @@ async function writeMovedPages(outDir: string): Promise<void> {
   );
 }
 
+/** `/llms.txt` for the default locale, `/{lang}/llms.txt` for every other one. */
 async function writeLlmsTxt(outDir: string): Promise<void> {
   await Promise.all(
     supportLocales.map(async (lang) => {
