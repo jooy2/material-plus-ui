@@ -333,6 +333,13 @@ class _MPColorPickerState extends State<MPColorPicker> {
     // the same colour written twice, and a string comparison would re-seed the
     // model from a value it had just produced.
     if (formatColor(parsed.hsv, widget.alpha ? parsed.alpha : 1, widget.format) == _written) {
+      // The panel is already there, and the text box may not be: it was emptied
+      // by a clear, and this is the same colour coming back. What it holds
+      // otherwise is the reader's own spelling, which stays.
+      if (parseColor(_text.text) == null && !_textFocus.hasFocus) {
+        _text.text = current;
+      }
+
       return;
     }
 
@@ -383,6 +390,13 @@ class _MPColorPickerState extends State<MPColorPicker> {
 
     _form.changed();
     widget.onChanged?.call('');
+
+    // A clear the owner turned down leaves the colour, and the text box with it.
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted && _text.text.isEmpty && !_empty) {
+        _text.text = _current;
+      }
+    });
   }
 
   void _onTyped(String next) {

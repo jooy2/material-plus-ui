@@ -47,6 +47,8 @@ class _Controlled extends StatefulWidget {
 class _ControlledState extends State<_Controlled> {
   late String value = widget.initial;
 
+  void put(String next) => setState(() => value = next);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -566,6 +568,47 @@ void main() {
       await tester.pump();
 
       expect(find.text('model: '), findsOneWidget);
+    });
+
+    testWidgets('writes the colour it was cleared of back when it is chosen again', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          const _Controlled(clearable: true, swatches: <String>['#ff0000', '#00ff00']),
+          overlay: true,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Clear'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MPFieldShell));
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, '');
+
+      tester.state<_ControlledState>(find.byType(_Controlled)).put('#ff0000');
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, '#ff0000');
+    });
+
+    testWidgets('keeps the colour in its text box when the owner turns a clear down', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          MPColorPicker(
+            label: const Text('Colour'),
+            value: '#ff0000',
+            clearable: true,
+            onChanged: (String next) {},
+          ),
+          overlay: true,
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Clear'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(MPFieldShell));
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, '#ff0000');
     });
   });
 
