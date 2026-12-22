@@ -13,7 +13,7 @@
  * number stays a number, and anything else becomes a gap. What that buys is a
  * chart that draws what arrived and keeps drawing as the rest of it does.
  */
-import type { MPChartDatum, MPChartSeries } from '../../types';
+import type { MPChartDatum, MPChartSeries, MPColor } from '../../types';
 import { asText } from '../internal/common';
 
 /** One value, or a gap where the data has something else to say. */
@@ -23,6 +23,17 @@ const toDatum = (value: unknown): MPChartDatum =>
 /** A list of values, from whatever the binding resolved to. */
 export const toData = (value: unknown): MPChartDatum[] =>
   Array.isArray(value) ? value.map(toDatum) : [];
+
+const COLORS: readonly MPColor[] = ['primary', 'secondary', 'tertiary', 'error'];
+
+/**
+ * A family of the palette, or the chart's own next one.
+ *
+ * The schema holds a series written into the message to these. One that arrives
+ * through a binding is read out of the data model, which nothing has checked, and
+ * the name goes into the name of a custom property.
+ */
+const toColor = (value: unknown): MPColor | undefined => COLORS.find((one) => one === value);
 
 /** The series, from whatever the binding resolved to. */
 export const toSeries = (value: unknown): MPChartSeries[] => {
@@ -36,7 +47,7 @@ export const toSeries = (value: unknown): MPChartSeries[] => {
     return {
       name: asText(series.name),
       data: toData(series.data),
-      color: asText(series.color) as MPChartSeries['color']
+      color: toColor(series.color)
     };
   });
 };

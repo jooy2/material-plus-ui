@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { toSeries } from '../../src/a2ui/extended/chart';
 import { asText, formatIsoValue, mediaUrl, parseIsoValue } from '../../src/a2ui/internal/common';
 
 /**
@@ -126,5 +127,15 @@ describe('mediaUrl', () => {
 
     expect(mediaUrl({ '@path': '/url' })).toBeUndefined();
     expect(mediaUrl(undefined)).toBeUndefined();
+  });
+});
+
+describe('toSeries', () => {
+  it('takes a colour of the palette and drops anything else', () => {
+    const colours = ['tertiary', 'constructor', 'red; background: url(//x)', 7].map(
+      (color) => toSeries([{ name: 'A', data: [1], color }])[0].color
+    );
+
+    expect(colours).toEqual(['tertiary', undefined, undefined, undefined]);
   });
 });
