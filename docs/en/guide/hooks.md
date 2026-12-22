@@ -24,6 +24,7 @@ Hooks are React-only. A hook is how a React component subscribes to something, a
 | `useMPOnScreen` | `trigger: MPAnimateTrigger.visible` on an `MPAnimate*` widget does its own watching. For anything else, Flutter has no visibility callback built in, and a package such as `visibility_detector` adds one |
 | `useMPLocale` | `MPLocaleProvider.maybeOf(context)`, or `MPConfigProvider.maybeOf(context)?.locale` |
 | `useMPSnackbar` | `MPSnackbarProvider.of(context)` |
+| `useMPConfirm` | `MPConfirmProvider.of(context)` |
 
 The rest of this page, demos included, is about the React package.
 
@@ -44,8 +45,9 @@ That is the whole of why they are exported. A page that wants one more decision 
 | [`useMPOnScreen`](#usemponscreen) | Whether an element is on screen |
 | [`useMPLocale`](../design/localization.md#_3-nothing-at-all) | The language in force at this point in the tree |
 | [`useMPSnackbar`](../components/feedback/snackbar.md) | Raises snackbars from anywhere under the provider |
+| [`useMPConfirm`](../components/hooks/confirm.md) | Asks a question from anywhere under the provider, and waits for the answer |
 
-The last two live with the provider they read, the way a hook that reads a context should. The rest have no component of their own.
+The last three live with the provider they read, the way a hook that reads a context should. The rest have no component of their own.
 
 The first five were machinery the components were already running. The last four are the general form of something the library does several times over and could not export as it stood: `useMPWindowClass` watches four media queries and `useMPMediaQuery` is one, `MPTabs` measures its own bar and `useMPElementSize` is that measurement, `trigger="visible"` watches an element cross the viewport and `useMPOnScreen` is the watching without the animation.
 

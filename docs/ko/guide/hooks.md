@@ -24,6 +24,7 @@ order: 2
 | `useMPOnScreen` | `MPAnimate*` 위젯의 `trigger: MPAnimateTrigger.visible`이 스스로 지켜봅니다. 그 밖의 용도라면 Flutter에는 화면 표시 콜백이 기본으로 없고, `visibility_detector` 같은 패키지가 그것을 더합니다 |
 | `useMPLocale` | `MPLocaleProvider.maybeOf(context)`, 또는 `MPConfigProvider.maybeOf(context)?.locale` |
 | `useMPSnackbar` | `MPSnackbarProvider.of(context)` |
+| `useMPConfirm` | `MPConfirmProvider.of(context)` |
 
 데모를 포함한 이 페이지의 나머지는 React 패키지에 관한 것입니다.
 
@@ -44,8 +45,9 @@ order: 2
 | [`useMPOnScreen`](#usemponscreen) | 엘리먼트가 화면에 있는지 |
 | [`useMPLocale`](../design/localization.md#_3-아무것도-지정하지-않음) | 트리의 이 지점에서 유효한 언어 |
 | [`useMPSnackbar`](../components/feedback/snackbar.md) | 프로바이더 아래 어디서든 스낵바 띄우기 |
+| [`useMPConfirm`](../components/hooks/confirm.md) | 프로바이더 아래 어디서든 질문하고 답을 기다리기 |
 
-뒤의 둘은 자기가 읽는 프로바이더 옆에 있습니다 — 컨텍스트를 읽는 훅이 있어야 할 자리입니다. 나머지는 자기 컴포넌트가 없습니다.
+뒤의 셋은 자기가 읽는 프로바이더 옆에 있습니다 — 컨텍스트를 읽는 훅이 있어야 할 자리입니다. 나머지는 자기 컴포넌트가 없습니다.
 
 앞의 다섯은 컴포넌트가 이미 돌리고 있던 기계였습니다. 뒤의 넷은 라이브러리가 여러 번 하고 있으면서 그대로는 공개할 수 없었던 것의 일반형입니다. `useMPWindowClass`는 미디어 쿼리 넷을 지켜보고 `useMPMediaQuery`는 하나를 지켜봅니다. `MPTabs`는 자기 바를 재고 `useMPElementSize`가 그 측정입니다. `trigger="visible"`은 엘리먼트가 뷰포트를 넘는 것을 지켜보고, `useMPOnScreen`은 애니메이션을 뺀 그 지켜봄입니다.
 

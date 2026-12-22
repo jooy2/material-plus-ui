@@ -274,7 +274,7 @@ It has no `trigger`, no `repeat` and no scroll timeline, and the absence is the 
 
 The prop exists alongside the wrapper because wrapping is the wrong shape twice. A component that lays its children into boxes of its own — `MPStack` — puts them somewhere nothing outside can reach. And wrapping every card of a grid costs a second element per card, which a `display: contents` wrapper cannot avoid: an element that generates no box has nothing to animate.
 
-**It costs about 1.2 kB gzipped on any component that takes it**, whether or not a caller ever passes one, because the effect tables are object literals and a bundler cannot tree-shake a key. That is why the prop is on the eight components that display something and on none of the controls — and it is written here rather than left to be found on a bundle report.
+**It costs about 1.2 kB gzipped on any component that takes it**, whether or not a caller ever passes one, because the effect tables are object literals and a bundler cannot tree-shake a key. That is why the prop is on the nine components that display something and on none of the controls — and it is written here rather than left to be found on a bundle report.
 
 **`prefers-reduced-motion` is honoured throughout**, by the components and by the stylesheet. Nothing here needs a prop for it.
 
