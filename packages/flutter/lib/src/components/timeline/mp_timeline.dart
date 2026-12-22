@@ -4,6 +4,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import 'package:material_plus_ui/src/components/config/mp_config_provider.dart';
+import 'package:material_plus_ui/src/internal/list_semantics.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 import 'package:material_plus_ui/src/theme/theme.dart';
@@ -158,20 +159,21 @@ class MPTimeline extends StatelessWidget {
         ),
     ];
 
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return MPListSemantics(
       child: horizontal
           ? IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[for (final Widget step in steps) Expanded(child: step)],
+                children: <Widget>[
+                  for (final Widget step in steps)
+                    Expanded(child: MPListItemSemantics(child: step)),
+                ],
               ),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: steps,
+              children: <Widget>[for (final Widget step in steps) MPListItemSemantics(child: step)],
             ),
     );
   }

@@ -37,6 +37,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **The text box of an `MPColorPicker` follows its colour.** It stayed empty when the colour that had been cleared was chosen again, and when the owner turned the clear down.
 - **A picker's popup and an `MPTour`'s card say what they are.** Both were announced as a dialog with no name. A popup takes its field's `semanticLabel`, or its `label`, and a card its step's title.
 - **An `MPTour` cuts its hole round a target inside something scaled.** The hole was the size the target was laid out at.
+- **An `MPList`, `MPTimeline`, `MPBreadcrumb` and `MPAnchor` are lists to a screen reader, with a row for each item.** The last two are navigation landmarks as well. They were groups with no role, where the React components have all of these from their elements.
 
 ## 1.14.0 (2026-11-10)
 

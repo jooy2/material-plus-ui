@@ -1,6 +1,7 @@
 /// The trail of pages above the one being read.
 library;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:material_plus_ui/src/components/config/mp_config_provider.dart';
@@ -8,6 +9,7 @@ import 'package:material_plus_ui/src/internal/focus_ring.dart';
 import 'package:material_plus_ui/src/internal/i18n.dart';
 import 'package:material_plus_ui/src/internal/icons.dart';
 import 'package:material_plus_ui/src/internal/interaction.dart';
+import 'package:material_plus_ui/src/internal/list_semantics.dart';
 import 'package:material_plus_ui/src/internal/messages.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
@@ -202,36 +204,41 @@ class _MPBreadcrumbState extends State<MPBreadcrumb> {
       final Widget? step = shown[index];
 
       trail.add(
-        step == null
-            ? _Fold(
-                expandable: widget.expandable,
-                label: widget.expandLabel ?? messages['expand']!,
-                glyph: prose.fontSize! * 1.1,
-                accent: colors.accent(color),
-                colors: colors,
-                radius: BorderRadius.circular(theme.shapes.extraSmall),
-                onPressed: () => setState(() => _unfolded = true),
-              )
-            : _BreadcrumbScope(
-                size: size,
-                color: color,
-                last: !claimed && index == shown.length - 1,
-                child: step,
-              ),
+        MPListItemSemantics(
+          child: step == null
+              ? _Fold(
+                  expandable: widget.expandable,
+                  label: widget.expandLabel ?? messages['expand']!,
+                  glyph: prose.fontSize! * 1.1,
+                  accent: colors.accent(color),
+                  colors: colors,
+                  radius: BorderRadius.circular(theme.shapes.extraSmall),
+                  onPressed: () => setState(() => _unfolded = true),
+                )
+              : _BreadcrumbScope(
+                  size: size,
+                  color: color,
+                  last: !claimed && index == shown.length - 1,
+                  child: step,
+                ),
+        ),
       );
     }
 
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: widget.semanticLabel ?? messages['label']!,
       child: DefaultTextStyle.merge(
         style: prose,
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: _trailGap[size]!,
-          runSpacing: _trailGap[size]!,
-          children: trail,
+        child: MPListSemantics(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: _trailGap[size]!,
+            runSpacing: _trailGap[size]!,
+            children: trail,
+          ),
         ),
       ),
     );

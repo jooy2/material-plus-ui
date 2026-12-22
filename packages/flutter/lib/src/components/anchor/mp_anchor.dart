@@ -9,6 +9,7 @@ import 'package:material_plus_ui/src/components/config/mp_config_provider.dart';
 import 'package:material_plus_ui/src/internal/focus_ring.dart';
 import 'package:material_plus_ui/src/internal/i18n.dart';
 import 'package:material_plus_ui/src/internal/interaction.dart';
+import 'package:material_plus_ui/src/internal/list_semantics.dart';
 import 'package:material_plus_ui/src/internal/messages.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
@@ -403,30 +404,35 @@ class _MPAnchorState extends State<MPAnchor> {
         widget.semanticLabel ??
         mpMessagesOf(context, mpAnchorMessages, locale: widget.locale)['label']!;
 
-    final Widget rows = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        for (final MPAnchorItem item in widget.items)
-          _Row(
-            key: ObjectKey(item.target),
-            item: item,
-            lit: item.target == active,
-            rail: widget.rail,
-            accent: colors.accent(color).color,
-            colors: colors,
-            text: mpControlText(theme.typescale, size).style(),
-            padY: _padYOf(size, density),
-            indent: item.depth * _indent[size]!,
-            radius: BorderRadius.circular(theme.shapes.extraSmall),
-            onPressed: () => _press(item),
-          ),
-      ],
+    final Widget rows = MPListSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          for (final MPAnchorItem item in widget.items)
+            MPListItemSemantics(
+              key: ObjectKey(item.target),
+              child: _Row(
+                item: item,
+                lit: item.target == active,
+                rail: widget.rail,
+                accent: colors.accent(color).color,
+                colors: colors,
+                text: mpControlText(theme.typescale, size).style(),
+                padY: _padYOf(size, density),
+                indent: item.depth * _indent[size]!,
+                radius: BorderRadius.circular(theme.shapes.extraSmall),
+                onPressed: () => _press(item),
+              ),
+            ),
+        ],
+      ),
     );
 
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: name,
       child: widget.rail
           ? Stack(
@@ -462,7 +468,6 @@ class _Row extends StatelessWidget {
     required this.indent,
     required this.radius,
     required this.onPressed,
-    super.key,
   });
 
   final MPAnchorItem item;

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_plus_ui/src/components/config/mp_config_provider.dart';
 import 'package:material_plus_ui/src/internal/focus_ring.dart';
 import 'package:material_plus_ui/src/internal/interaction.dart';
+import 'package:material_plus_ui/src/internal/list_semantics.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
 import 'package:material_plus_ui/src/internal/surface.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
@@ -95,9 +96,9 @@ class MPList extends StatelessWidget {
           dividers && index > 0
               ? DecoratedBox(
                   decoration: BoxDecoration(border: Border(top: rule)),
-                  child: children[index],
+                  child: MPListItemSemantics(child: children[index]),
                 )
-              : children[index],
+              : MPListItemSemantics(child: children[index]),
       ],
     );
 
@@ -113,9 +114,7 @@ class MPList extends StatelessWidget {
       color: color ?? config?.color ?? MPColor.primary,
       density: density ?? config?.density ?? 0,
       dividers: dividers,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
+      child: MPListSemantics(
         child: DecoratedBox(
           decoration: paint.decoration(radius),
           child: Padding(
