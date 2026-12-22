@@ -191,6 +191,48 @@ const errorMessage: PropRow = {
   }
 };
 
+/**
+ * The name of a control with nothing beside it to read. One row for all of
+ * them, as `label` beside it is worded per component and this one is not.
+ */
+const ariaLabel: PropRow = {
+  name: 'aria-label',
+  type: 'string',
+  description: {
+    ko: '보이는 `label`이 없는 컨트롤의 접근 가능한 이름. 둘레의 화면이 이미 용도를 보여 주는 경우에 씁니다',
+    en: 'The accessible name, for a control with no visible `label`, where what is around it already shows what it is for'
+  }
+};
+
+/** `aria-label` on a layer, which has a `title` for the same purpose. */
+const layerLabel: PropRow = {
+  ...ariaLabel,
+  description: {
+    ko: '`title`이 없는 레이어의 접근 가능한 이름',
+    en: 'The accessible name, for one with no `title`'
+  }
+};
+
+/** `locale` on a component that says a word or two of its own. */
+const wordsLocale: PropRow = {
+  name: 'locale',
+  type: 'string',
+  description: {
+    ko: '컴포넌트가 스스로 말하는 단어의 언어(BCP 47 태그). 생략하면 가장 가까운 `MPLocaleProvider`, 그다음 영어입니다',
+    en: 'A BCP 47 tag for the words the component says on its own. Falls back to the nearest `MPLocaleProvider`, then to English'
+  }
+};
+
+/** `rel` on a row that is a link. */
+const linkRel: PropRow = {
+  name: 'rel',
+  type: 'string',
+  description: {
+    ko: '링크의 `rel`. 주지 않으면 `target="_blank"`일 때 `noopener noreferrer`를 붙입니다',
+    en: 'The `rel` of the link. Left out, `target="_blank"` gets `noopener noreferrer`'
+  }
+};
+
 /* ---------------------------------------------------------------------------
  * Motion
  *
@@ -319,6 +361,14 @@ const motion: PropRow[] = [
   animateOnce,
   animateThreshold
 ];
+
+/** Rows with some of what they say replaced, for an effect with its own defaults. */
+function patched(rows: PropRow[], patches: Record<string, Partial<PropRow>>): PropRow[] {
+  return rows.map((row) => ({ ...row, ...patches[row.name] }));
+}
+
+/** `repeat` on the effects that go on until something stops them. */
+const endless: Partial<PropRow> = { default: "'infinite'" };
 
 /**
  * The three that spread one effect across a set instead of playing it on the
@@ -690,6 +740,7 @@ const EVENTS_LAND_ON: Record<string, Text> = {
     en: 'the trigger button that opens the popup'
   },
   MPTimePicker: { ko: '시계를 여는 트리거 버튼', en: 'the trigger button that opens the clock' },
+  MPTreeSelect: { ko: '나무를 여는 트리거 버튼', en: 'the trigger button that opens the tree' },
   /*
    * The one entry that is not a control. A dialog's sheet is where a keystroke
    * inside the dialog arrives by bubbling, and the trigger that opened it and
@@ -965,8 +1016,8 @@ const chartBase: PropRow[] = [...chartPlot, ...chartChrome];
 
 /**
  * The tables that describe something with no element behind it, and so take
- * neither prop: two providers that render only their children, and three plain
- * objects that are entries in somebody else's array.
+ * neither prop: the providers and the portal, which render only their children,
+ * and the plain objects that are entries in somebody else's array.
  */
 const NO_ELEMENT = new Set([
   'MPConfigProvider',
@@ -976,8 +1027,15 @@ const NO_ELEMENT = new Set([
   'MPSnackbarProvider',
   'MPSnackbarOptions',
   'MPTableColumn',
+  'MPDataTableColumn',
+  'MPDataListItem',
+  'MPTourStep',
+  'MPPortal',
   'MPComboboxOption'
 ]);
+
+/** The one that takes a class for its popup and no inline style. */
+const NO_STYLE = new Set(['MPPopconfirm']);
 
 const componentTables: Record<string, PropRow[]> = {
   MPHoverCard: [
@@ -1365,7 +1423,16 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '컨트롤에 붙고 라벨이 가리키는 id. 생략하면 자동 생성됩니다',
         en: 'The id put on the control and pointed at by the label. Generated when it is left out'
       }
-    }
+    },
+    {
+      name: 'passwordLabels',
+      type: '{ showPassword?: string; hidePassword?: string }',
+      description: {
+        ko: '비밀번호를 보이고 숨기는 버튼의 이름을 바꿉니다',
+        en: 'Overrides the two names the reveal toggle is announced by'
+      }
+    },
+    wordsLocale
   ],
 
   MPButton: [
@@ -1449,7 +1516,8 @@ const componentTables: Record<string, PropRow[]> = {
     },
     size,
     fullWidth,
-    disabled
+    disabled,
+    wordsLocale
   ],
 
   MPButtonGroup: [
@@ -1641,7 +1709,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`className`이 닿지 못하는 부분에 클래스를 겁니다. 목록은 `<body>` 끝에 그려지고 옵션은 `items`에서 나오므로 둘 다 호출부에서 손댈 방법이 달리 없습니다',
         en: 'A class name for the parts `className` cannot reach: the popup renders at the end of `<body>` and the options come from `items`, so neither has an element of yours to carry a class'
       }
-    }
+    },
+    ariaLabel
   ],
 
   MPNumberField: [
@@ -1807,7 +1876,8 @@ const componentTables: Record<string, PropRow[]> = {
       }
     },
     name,
-    id
+    id,
+    ariaLabel
   ],
 
   MPCheckbox: [
@@ -1865,7 +1935,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'The value submitted when the box is ticked'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPRadioGroup: [
@@ -1922,7 +1993,8 @@ const componentTables: Record<string, PropRow[]> = {
     required,
     disabled,
     readOnly,
-    name
+    name,
+    ariaLabel
   ],
 
   MPRadio: [
@@ -1954,7 +2026,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Unavailable, but still listed — the option exists, it just cannot be taken'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPSwitch: [
@@ -2022,7 +2095,8 @@ const componentTables: Record<string, PropRow[]> = {
     disabled,
     readOnly,
     name,
-    id
+    id,
+    ariaLabel
   ],
 
   MPSlider: [
@@ -2123,7 +2197,16 @@ const componentTables: Record<string, PropRow[]> = {
     size,
     color,
     disabled,
-    name
+    name,
+    ariaLabel,
+    {
+      name: 'locale',
+      type: 'string',
+      description: {
+        ko: '읽기값의 숫자를 쓰는 로케일. 생략하면 가장 가까운 `MPLocaleProvider`, 그다음 런타임의 것입니다',
+        en: "The locale the readout's number is written in. Falls back to the nearest `MPLocaleProvider`, then to the runtime's"
+      }
+    }
   ],
 
   MPScrollArea: [
@@ -2409,7 +2492,8 @@ const componentTables: Record<string, PropRow[]> = {
       }
     },
     fullWidth,
-    disabled
+    disabled,
+    ariaLabel
   ],
 
   MPFilePicker: [
@@ -2551,7 +2635,9 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'id',
       type: 'string',
       description: { ko: '브라우즈 버튼에 붙는 id', en: 'The id put on the browse button' }
-    }
+    },
+    ariaLabel,
+    wordsLocale
   ],
 
   MPVisuallyHidden: [
@@ -2910,6 +2996,15 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '`className`이 닿지 못하는 부분에 클래스를 겁니다',
         en: 'A class name for the parts `className` cannot reach'
+      }
+    },
+    {
+      name: 'exportEscapeFormulas',
+      type: 'boolean',
+      default: 'true',
+      description: {
+        ko: '내보낸 CSV에서 수식으로 읽힐 칸 앞에 작은따옴표를 붙입니다. 스프레드시트가 남이 입력한 값을 실행하지 않게 하려는 것입니다. 사람이 아니라 프로그램이 읽을 파일이면 끄세요',
+        en: 'Puts an apostrophe before an exported cell a spreadsheet would run as a formula, since the rows hold what other people typed. Turn it off for a file that a program reads rather than a person'
       }
     }
   ],
@@ -3704,7 +3799,6 @@ const componentTables: Record<string, PropRow[]> = {
     {
       name: 'items',
       type: 'MPTreeSelectItem[]',
-      required: true,
       description: {
         ko: '나무. `{ value, label, searchLabel?, startIcon?, disabled?, selectable?, children? }`의 중첩 배열입니다. `MPSelect`와 같은 이유로 컴포지션이 아니라 데이터입니다 — 닫힌 트리거도 고른 노드의 *라벨*을 보여줘야 합니다',
         en: 'The tree, as nested `{ value, label, searchLabel?, startIcon?, disabled?, selectable?, children? }`. Data rather than composed children for the reason `MPSelect`’s options are: a closed trigger has to show the chosen node’s *label*'
@@ -3880,7 +3974,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`className`이 닿지 못하는 부분에 클래스를 겁니다. 팝업은 `<body>` 끝에 그려지고 행들은 `items`에서 나오므로 둘 다 호출부에서 손댈 방법이 달리 없습니다',
         en: 'A class name for the parts `className` cannot reach: the popup renders at the end of `<body>` and the rows come from `items`, so neither has an element of yours to carry a class'
       }
-    }
+    },
+    ariaLabel
   ],
 
   MPTreeView: [
@@ -4065,6 +4160,14 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '행이 눌릴 때, 열리거나 골라지기 전에 호출됩니다',
         en: 'Fires when the row is pressed, before it opens or is chosen'
       }
+    },
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 클래스는 그대로 전달됩니다',
+        en: "Renders something else, such as a router's `Link`. The `href` and the classes still go to it"
+      }
     }
   ],
 
@@ -4124,7 +4227,15 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Renders a different element without changing the type scale'
       }
     },
-    transition
+    transition,
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '글',
+        en: 'The text'
+      }
+    }
   ],
 
   MPDivider: [
@@ -4244,6 +4355,15 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`<a>` 대신 라우터의 `Link` 같은 것으로 렌더링합니다',
         en: 'Renders something other than an `<a>` — a router’s own `Link`, most of the time'
       }
+    },
+    wordsLocale,
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '링크의 글',
+        en: 'What the link says'
+      }
     }
   ],
 
@@ -4297,7 +4417,15 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'The mark before the quote. Omit for the house glyph, `false` to drop it, a node to replace it'
       }
     },
-    transition
+    transition,
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '인용한 글',
+        en: 'What was said'
+      }
+    }
   ],
 
   MPAvatar: [
@@ -4380,7 +4508,16 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'The fallback, drawn instead of the initials — an icon, a logo, a single emoji'
       }
     },
-    transition
+    transition,
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '그림을 스크립트로 받지 않고 `<img>`를 처음부터 마크업에 둡니다. 서버가 보낸 페이지에도 있고 `loading="lazy"`가 동작하며, 받을 때까지 이니셜이 보입니다. `@base-ui/react` 1.8부터 됩니다',
+        en: 'Puts the `<img>` in the markup from the start instead of fetching the picture in script. It is then in what a server sends, `loading="lazy"` works, and the initials show until it has loaded. Needs `@base-ui/react` 1.8'
+      }
+    }
   ],
 
   MPBadge: [
@@ -4530,7 +4667,8 @@ const componentTables: Record<string, PropRow[]> = {
     },
     disabled,
     { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } },
-    transition
+    transition,
+    wordsLocale
   ],
 
   MPSkeleton: [
@@ -4706,6 +4844,14 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`<ul>` 아닌 것으로 — 순서가 중요하면 `render={<ol />}`',
         en: 'Renders something other than a `<ul>` — `render={<ol />}` where the order is the point'
       }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '`MPListItem`들',
+        en: 'The `MPListItem`s'
+      }
     }
   ],
 
@@ -4879,7 +5025,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '사용 중단 예정. 보이는 효과가 없고, 이 prop을 넘기는 코드가 계속 컴파일되도록 남겨 둔 것입니다. 행은 색을 입히지 않습니다 — 줄무늬와 호버는 한 단계 차이 나는 중립 면이고, 행을 물들이는 표는 데이터를 물들이는 표입니다. 다음 메이저 버전에서 제거됩니다',
         en: 'Deprecated. Has no visible effect, and is kept so code that passes it still compiles. Rows are never tinted — a stripe and a hover are neutral surfaces one step apart, because a table that tints its rows colours its data. It is due to be removed in the next major version'
       }
-    }
+    },
+    wordsLocale
   ],
 
   MPTableColumn: [
@@ -5367,6 +5514,14 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`<ol>` 아닌 것으로 렌더링합니다',
         en: 'Renders something other than an `<ol>`'
       }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '`MPTimelineItem`들',
+        en: 'The `MPTimelineItem`s'
+      }
     }
   ],
 
@@ -5487,6 +5642,15 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '트레일을 schema.org `BreadcrumbList` 마이크로데이터로 게시합니다. 켜면 `maxItems`가 꺼집니다',
         en: 'Publishes the trail as schema.org `BreadcrumbList` microdata. Turning it on turns `maxItems` off'
       }
+    },
+    wordsLocale,
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '`MPBreadcrumbItem`들',
+        en: 'The `MPBreadcrumbItem`s'
+      }
     }
   ],
 
@@ -5523,7 +5687,15 @@ const componentTables: Record<string, PropRow[]> = {
       }
     },
     disabled,
-    { name: 'children', type: NODE, description: { ko: '단계의 라벨', en: 'The step’s label' } }
+    { name: 'children', type: NODE, description: { ko: '단계의 라벨', en: 'The step’s label' } },
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 클래스는 그대로 전달됩니다',
+        en: "Renders something else, such as a router's `Link`. The `href` and the classes still go to it"
+      }
+    }
   ],
 
   MPShortcut: [
@@ -5989,7 +6161,9 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`backdrop`은 시트 뒤의 스크림입니다. 시트의 자식이 아니라 형제라서 루트에 건 선택자가 닿지 않습니다. `body`는 `children`을 담고 스크롤되는 부분입니다. 여백, 스크롤, 가장자리에 남기는 공간이 이 요소의 것입니다',
         en: '`backdrop` is the scrim behind the sheet. A sibling of it rather than a child, so no selector against the root finds it. `body` is the part that scrolls and holds `children`, and its padding, its scrolling and the room it keeps at its edges are its own'
       }
-    }
+    },
+    layerLabel,
+    wordsLocale
   ],
 
   MPOverlay: [
@@ -6073,7 +6247,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '스크림 위에 놓이는 것 — 스피너, 한 줄, 작은 카드',
         en: 'What sits on top — a spinner, a line of text, a small card'
       }
-    }
+    },
+    wordsLocale
   ],
 
   MPProgressLinear: [
@@ -6139,7 +6314,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: "Thickness of the track. `md` is MD3's own 4dp, and nothing else on a bar has a size"
       }
     },
-    color
+    color,
+    wordsLocale
   ],
 
   MPProgressCircular: [
@@ -6199,7 +6375,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: "Diameter of the ring. `md` is MD3's own 48dp, and every rung sits inside the control height of the same name — so a spinner dropped into a button or a table row never makes it taller"
       }
     },
-    color
+    color,
+    wordsLocale
   ],
 
   MPProgressBox: [
@@ -6262,7 +6439,8 @@ const componentTables: Record<string, PropRow[]> = {
       description: { ko: '값을 보여줄 때의 표기', en: 'How the value is written when it is shown' }
     },
     { ...size, description: { ko: '조각 하나의 크기', en: 'Size of one segment' } },
-    color
+    color,
+    wordsLocale
   ],
 
   MPSnackbarProvider: [
@@ -6336,7 +6514,8 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'children',
       type: NODE,
       description: { ko: '앱. 한 번만 감싸면 됩니다', en: 'The application. Wrap it once' }
-    }
+    },
+    wordsLocale
   ],
 
   MPSnackbarOptions: [
@@ -6650,7 +6829,9 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`item`은 후보 목록의 각 행입니다. `items`에서 그려지고 `<body>` 끝에 렌더되므로 달리 닿을 길이 없습니다',
         en: '`item` is every row of matches. Drawn from `items` and rendered at the end of `<body>`, so there is no other way in'
       }
-    }
+    },
+    ariaLabel,
+    wordsLocale
   ],
 
   MPComboboxOption: [
@@ -6801,7 +6982,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '마운트할 때 첫 칸에 캐럿을 둡니다',
         en: 'Puts the caret in the first slot on mount'
       }
-    }
+    },
+    ariaLabel
   ],
 
   MPMeter: [
@@ -6872,7 +7054,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: 'threshold에 닿기 전까지 바가 지니는 계열',
         en: 'The family the bar carries before any threshold is reached'
       }
-    }
+    },
+    wordsLocale
   ],
 
   MPMenu: [
@@ -7079,7 +7262,16 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'What typeahead matches against, when the label is not a plain string'
       }
     },
-    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } }
+    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } },
+    linkRel,
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 클래스는 그대로 전달됩니다',
+        en: "Renders something else, such as a router's `Link`. The `href` and the classes still go to it"
+      }
+    }
   ],
 
   MPMenuCheckboxItem: [
@@ -7138,7 +7330,23 @@ const componentTables: Record<string, PropRow[]> = {
       default: 'false',
       description: { ko: '고를 수 없습니다', en: 'Unavailable' }
     },
-    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } }
+    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } },
+    {
+      name: 'label',
+      type: 'string',
+      description: {
+        ko: '행의 글자. 라벨이 글이 아닐 때 타이핑으로 찾는 데 쓰입니다',
+        en: 'The text of the row for type-ahead, when the label is not plain text'
+      }
+    },
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '행을 다른 엘리먼트로 렌더링합니다',
+        en: 'Renders the row as something else'
+      }
+    }
   ],
 
   MPMenuRadioItem: [
@@ -7179,7 +7387,23 @@ const componentTables: Record<string, PropRow[]> = {
       default: 'false',
       description: { ko: '고를 수 없습니다', en: 'Unavailable' }
     },
-    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } }
+    { name: 'children', type: NODE, description: { ko: '라벨', en: 'The label' } },
+    {
+      name: 'label',
+      type: 'string',
+      description: {
+        ko: '행의 글자. 라벨이 글이 아닐 때 타이핑으로 찾는 데 쓰입니다',
+        en: 'The text of the row for type-ahead, when the label is not plain text'
+      }
+    },
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '행을 다른 엘리먼트로 렌더링합니다',
+        en: 'Renders the row as something else'
+      }
+    }
   ],
 
   MPMenuSubmenu: [
@@ -7419,7 +7643,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Overrides for the words themselves. They win over the translation, and anything not named stays translated — the seven strings the picker has to invent because a colour square has nowhere to take a name from'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPAnchor: [
@@ -7660,6 +7885,24 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`submit`이 아니라 `button`입니다. 폼 안의 무관한 버튼이 폼을 제출하게 두지 않기 위해서입니다',
         en: '`button`, not `submit` — otherwise every unrelated button inside a form becomes one that submits it'
       }
+    },
+    wordsLocale,
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '`<button>` 대신 다른 것을 렌더링합니다. 버튼이 아닌 엘리먼트라면 `nativeButton={false}`도 함께 주세요',
+        en: 'Renders something other than a `<button>`. Pass `nativeButton={false}` as well when it is not one'
+      }
+    },
+    {
+      name: 'nativeButton',
+      type: 'boolean',
+      default: 'true',
+      description: {
+        ko: '`render`가 실제 `<button>`을 그리는지',
+        en: 'Whether what `render` draws is a real `<button>`'
+      }
     }
   ],
 
@@ -7793,7 +8036,16 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '타일이 읽는 강조 색 계열',
         en: 'Which accent family the tile reads'
       }
-    }
+    },
+    {
+      name: 'target',
+      type: 'string',
+      description: {
+        ko: '링크가 열리는 곳. `href`와 함께 씁니다',
+        en: 'Where the link opens. Used with `href`'
+      }
+    },
+    linkRel
   ],
 
   MPAspectRatio: [
@@ -7837,6 +8089,14 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '`<div>` 대신 다른 것을 렌더링합니다 — `render={<figure />}`',
         en: 'Renders something other than a `<div>`: `render={<figure />}`'
+      }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '비율에 맞춰 놓일 내용',
+        en: 'What is held to the ratio'
       }
     }
   ],
@@ -7889,6 +8149,14 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '같은 모양으로, 핸들을 놓을 때 한 번. 화살표 키는 그 자체로 하나의 제스처이므로 이쪽도 함께 호출됩니다',
         en: 'Fires once, with the same shape, when the handle is let go. An arrow key is a whole gesture on its own, so it fires with that too'
       }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '`MPPane`들',
+        en: 'The `MPPane`s'
+      }
     }
   ],
 
@@ -7913,6 +8181,14 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '얼마나 크게까지 끌 수 있는지. 생략하면 제한이 없습니다',
         en: 'How large it may be dragged. Unbounded when left out'
+      }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '패널의 내용',
+        en: "The pane's content"
       }
     }
   ],
@@ -8007,6 +8283,15 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'children',
       type: NODE,
       description: { ko: '`MPAccordionItem`들', en: 'The `MPAccordionItem`s' }
+    },
+    {
+      name: 'headingLevel',
+      type: '1 | 2 | 3 | 4 | 5 | 6',
+      default: '3',
+      description: {
+        ko: '각 헤더가 놓이는 제목의 단계. 페이지의 제목 순서에 맞춥니다',
+        en: 'Which heading level each header is written at, to fit the outline of the page'
+      }
     }
   ],
 
@@ -8516,6 +8801,14 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '단어 자체에 대한 덮어쓰기. 번역보다 우선하고, 지정하지 않은 나머지는 번역된 채로 남습니다',
         en: 'Overrides for the words themselves. They win over the translation, and anything not named stays translated'
+      }
+    },
+    {
+      name: 'renderLink',
+      type: 'RenderProp',
+      description: {
+        ko: '`getPageHref`가 만든 링크를 라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 `rel`은 그대로 전달됩니다',
+        en: 'Renders the links `getPageHref` makes as something else, such as a router’s `Link`. The `href` and the `rel` still go to it'
       }
     }
   ],
@@ -9244,7 +9537,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '현재 표시점과 화살표가 읽는 강조 색 계열. 프레임은 다른 컨테이너와 마찬가지로 중립으로 남습니다',
         en: 'Which accent family the current mark and the arrows read. The frame stays neutral, as every container does'
       }
-    }
+    },
+    wordsLocale
   ],
 
   MPChatBubble: [
@@ -9557,6 +9851,14 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'onOpenChange',
       type: '(open: boolean) => void',
       description: { ko: '열림 상태가 바뀔 때', en: 'Called when the open state changes' }
+    },
+    {
+      name: 'children',
+      type: NODE,
+      description: {
+        ko: '제목과 버튼 사이에 놓일 내용',
+        en: 'What goes between the title and the buttons'
+      }
     }
   ],
 
@@ -9720,7 +10022,9 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'children',
       type: NODE,
       description: { ko: '본문', en: 'The body' }
-    }
+    },
+    layerLabel,
+    wordsLocale
   ],
 
   MPSpoiler: [
@@ -10311,6 +10615,17 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '`backdrop`은 패널 뒤의 스크림이고, 모달일 때만 그려집니다. `body`는 `children`을 담고 스크롤되는 부분이며, 모달과 standard 모두에 있습니다',
         en: '`backdrop` is the scrim behind the panel, drawn only on a modal drawer. `body` is the part that scrolls and holds `children`, on a modal drawer and a standard one alike'
       }
+    },
+    layerLabel,
+    wordsLocale,
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '닫혀 있는 동안에도 내용을 문서에 숨겨 둡니다. 좁은 화면에서 사이트의 내비게이션을 맡은 드로어에 씁니다',
+        en: 'Keeps the contents in the document, hidden, while the drawer is closed. For a drawer that is a site’s navigation on a narrow screen'
+      }
     }
   ],
 
@@ -10644,7 +10959,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Identifies the field when a form is submitted, as `YYYY-MM-DD` — the local day, not a UTC instant. `YYYY-MM` or `YYYY` when `precision` asks for less'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPDateRangePicker: [
@@ -10749,7 +11065,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Identifies the field when a form is submitted. Two hidden inputs of the same name, so the two ends arrive as `FormData.getAll(name)`'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPTimePicker: [
@@ -10850,7 +11167,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Identifies the field when a form is submitted, as `HH:MM` (`HH:MM:SS` when the seconds are shown)'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPDateTimePicker: [
@@ -10939,7 +11257,8 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Identifies the field when a form is submitted, as `YYYY-MM-DDTHH:MM`, in local time'
       }
     },
-    id
+    id,
+    ariaLabel
   ],
 
   MPAnimateCounter: [
@@ -11043,26 +11362,25 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'How far it leans at the extremes, in degrees. A tilt is the difference between something floating and something *tumbling*, and anything with text on it wants none of it'
       }
     },
-    ...motion.map((row) =>
-      row.name === 'repeat'
-        ? {
-            ...row,
-            default: "'infinite'",
-            description: {
-              ko: "몇 번 도는지. 표류에는 도착이 없으므로 기본값이 `'infinite'`입니다",
-              en: "How many times it runs. `'infinite'`, because a drift has no arrival to stop at"
-            }
+    ...patched(
+      motion.filter((row) => row.name !== 'alternate'),
+      {
+        duration: {
+          default: '6000',
+          description: {
+            ko: '한 주기의 길이(ms). 머터리얼 토큰이 아닙니다. 모션 사다리는 도착하는 것들을 위한 것이고, 주기는 지속 시간이 아닙니다',
+            en: 'How long one cycle takes, in milliseconds. Not a Material token: the motion ladder is for things that arrive, and a period is not a duration'
           }
-        : row.name === 'duration'
-          ? {
-              ...row,
-              default: '6000',
-              description: {
-                ko: '한 주기의 길이(ms). Material 토큰이 아닙니다 — 모션 사다리는 도착하는 것들을 위한 것이고, 주기는 지속 시간이 아닙니다',
-                en: 'How long one cycle takes, in milliseconds. Not a Material token: the motion ladder is for things that arrive, and a period is not a duration'
-              }
-            }
-          : row
+        },
+        easing: { default: "'standard'" },
+        repeat: {
+          default: "'infinite'",
+          description: {
+            ko: "몇 번 도는지. 표류에는 도착이 없으므로 기본값이 `'infinite'`입니다",
+            en: "How many times it runs. `'infinite'`, because a drift has no arrival to stop at"
+          }
+        }
+      }
     ),
     ...stagger,
     animateRender,
@@ -11210,7 +11528,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '가라앉을 텍스트. 텍스트만 가라앉습니다',
         en: 'The text to settle. Only text is settled'
       }
-    }
+    },
+    animateRender
   ],
 
   MPAnimateShake: [
@@ -11240,9 +11559,16 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Shakes it. Each `false` → `true` rewinds it, so the second wrong answer moves exactly as much as the first'
       }
     },
-    animateDuration,
+    {
+      ...animateDuration,
+      default: '400',
+      description: {
+        ko: '흔들림 전체의 길이(ms). 거절은 어떤 도착의 사다리에도 없으므로 머터리얼 토큰이 아닙니다',
+        en: "How long the whole shake takes, in milliseconds. Not a Material token: a refusal is not on any arrival's ladder"
+      }
+    },
     animateDelay,
-    animateEasing,
+    { ...animateEasing, default: "'standard'" },
     animatePaused,
     animateRender,
     {
@@ -11525,7 +11851,19 @@ const componentTables: Record<string, PropRow[]> = {
       default: 'false',
       description: { ko: '빛을 반대 방향으로 돌립니다', en: 'Runs the light the other way round' }
     },
-    ...motion.filter((row) => row.name !== 'easing'),
+    ...patched(
+      motion.filter((row) => row.name !== 'easing'),
+      {
+        duration: {
+          default: '3000',
+          description: {
+            ko: '빛이 한 바퀴 도는 데 걸리는 시간(ms). 주기이므로 머터리얼 토큰이 아닙니다',
+            en: 'How long the light takes to go round once, in milliseconds. A period, so not a Material token'
+          }
+        },
+        repeat: endless
+      }
+    ),
     animateRender,
     {
       name: 'children',
@@ -11589,7 +11927,21 @@ const componentTables: Record<string, PropRow[]> = {
         en: 'Stops while the pointer is on it. Not decoration: a link that never stops is a link nobody can follow'
       }
     },
-    ...motion,
+    ...patched(motion, {
+      duration: {
+        description: {
+          ko: '한 벌이 지나가는 데 걸리는 시간(ms). 주면 `speed` 대신 이 값을 따르고, 비워 두면 `speed`와 내용의 길이로 정합니다',
+          en: 'How long one copy takes to go past, in milliseconds. Given, it is used instead of `speed`; left unset, `speed` and the length of the content decide'
+        }
+      },
+      easing: {
+        description: {
+          ko: '어떤 머터리얼 이징 곡선을 탈지. 비워 두면 일정한 속도입니다',
+          en: 'Which Material easing curve it runs on. Left unset, the pace is steady'
+        }
+      },
+      repeat: endless
+    }),
     {
       name: 'children',
       type: NODE,
@@ -11653,7 +12005,10 @@ const componentTables: Record<string, PropRow[]> = {
         en: "How far a line travels as it comes up or leaves. `'100%'` is one line's own height"
       }
     },
-    ...motion.filter((row) => row.name !== 'alternate'),
+    ...patched(
+      motion.filter((row) => row.name !== 'alternate'),
+      { repeat: endless }
+    ),
     {
       name: 'children',
       type: NODE,
@@ -11661,7 +12016,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '읽혀야 할 순서대로의 줄들',
         en: 'The lines, in the order they should be read'
       }
-    }
+    },
+    animateRender
   ],
 
   MPAnimateSplit: [
@@ -11753,7 +12109,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '쪼갤 텍스트. 텍스트만 쪼개집니다',
         en: 'The text to split. Only text is split'
       }
-    }
+    },
+    animateRender
   ],
 
   MPAnimateTyping: [
@@ -11821,7 +12178,8 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '칠 텍스트. 텍스트만 쳐집니다 — 엘리먼트는 텍스트만 기여하고 마크업은 기여하지 않습니다',
         en: 'The text to type. Only text is typed — an element contributes its text and nothing about its markup'
       }
-    }
+    },
+    animateRender
   ],
 
   MPConfigProvider: [
@@ -12020,6 +12378,14 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '이 언어를 따를 트리',
         en: 'The tree that follows this language'
+      }
+    },
+    {
+      name: 'serverLocale',
+      type: 'string',
+      description: {
+        ko: '`locale`이 없을 때 서버와 하이드레이션이 날짜와 숫자를 쓰는 태그. 하이드레이션이 끝나면 독자의 기본 로케일로 다시 씁니다. 서버와 브라우저의 표기가 달라 마크업이 버려지는 일을 막습니다',
+        en: 'The tag dates and numbers are written in on the server and during hydration when there is no `locale`. The reader’s own default takes over once the page has hydrated. It keeps the two renders in agreement, which React would otherwise throw the markup away over'
       }
     }
   ],
@@ -12675,6 +13041,15 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '안의 모든 것 — nav, 필터 패널, 목차',
         en: 'Everything in it: a nav, a filter panel, a table of contents'
       }
+    },
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '접혀서 드로어가 된 사이드바가 닫혀 있는 동안에도 내용을 문서에 숨겨 둡니다',
+        en: 'Keeps the contents in the document, hidden, while the sidebar is a closed drawer'
+      }
     }
   ],
 
@@ -12725,6 +13100,19 @@ const componentTables: Record<string, PropRow[]> = {
       description: {
         ko: '버튼의 크기. 나머지 [MPIconButton](../inputs/icon-button) prop도 그대로 통과합니다',
         en: "The button's size. Every other [MPIconButton](../inputs/icon-button) prop passes straight through too"
+      }
+    },
+    {
+      ...color,
+      description: { ko: '어떤 강조 색 계열을 읽을지', en: 'Which accent family to read' }
+    },
+    {
+      name: 'variant',
+      type: "'filled' | 'tonal' | 'elevated' | 'outlined' | 'text'",
+      default: "'text'",
+      description: {
+        ko: '버튼이 칠하는 면의 양',
+        en: 'How much surface the button paints'
       }
     }
   ],
@@ -13362,6 +13750,15 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'children',
       type: NODE,
       description: { ko: '`MPNavigationMenuItem`들', en: 'The `MPNavigationMenuItem`s' }
+    },
+    {
+      name: 'keepMounted',
+      type: 'boolean',
+      default: 'false',
+      description: {
+        ko: '패널이 닫혀 있는 동안에도 그 안의 링크를 페이지에 숨겨 둡니다. 크롤러가 찾아야 하는 목적지가 패널에 있을 때 켭니다',
+        en: 'Keeps the links of a closed panel in the page, hidden. Turn it on when the panels hold destinations a crawler should find'
+      }
     }
   ],
 
@@ -13424,6 +13821,15 @@ const componentTables: Record<string, PropRow[]> = {
         ko: '패널의 내용 — 보통 `MPNavigationMenuLink`들',
         en: "The panel's contents — usually `MPNavigationMenuLink`s"
       }
+    },
+    linkRel,
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 클래스는 그대로 전달됩니다',
+        en: "Renders something else, such as a router's `Link`. The `href` and the classes still go to it"
+      }
     }
   ],
 
@@ -13452,6 +13858,14 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'startIcon',
       type: NODE,
       description: { ko: '제목 앞의 글리프', en: 'A glyph before the title' }
+    },
+    {
+      name: 'render',
+      type: 'RenderProp',
+      description: {
+        ko: '라우터의 `Link`처럼 다른 엘리먼트로 렌더링합니다. `href`와 클래스는 그대로 전달됩니다',
+        en: "Renders something else, such as a router's `Link`. The `href` and the classes still go to it"
+      }
     }
   ],
 
@@ -13760,7 +14174,12 @@ export const propTables: Record<string, PropRow[]> = Object.fromEntries(
 
     return [
       name,
-      [...own, ...events, classNameRow(CLASS_NAME_LANDS_ON[name] ?? OUTERMOST), styleRow]
+      [
+        ...own,
+        ...events,
+        classNameRow(CLASS_NAME_LANDS_ON[name] ?? OUTERMOST),
+        ...(NO_STYLE.has(name) ? [] : [styleRow])
+      ]
     ];
   })
 );

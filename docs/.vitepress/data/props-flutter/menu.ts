@@ -191,6 +191,7 @@ export default {
     disabledRow('MPMenuSubmenu'),
     from('MPMenuSubmenu', 'side', {
       type: 'MPSide?',
+      default: undefined,
       description: {
         ko: '부모 행의 어느 쪽으로 열지. 비워 두면 줄이 끝나는 쪽, 즉 오른쪽이고 RTL에서는 왼쪽입니다. 여는 방향키도 그쪽을 가리킵니다',
         en: 'Which edge of the parent row it opens against. Left `null`, the end of the line: the right, and the left under RTL, where the arrow key that opens it points too'

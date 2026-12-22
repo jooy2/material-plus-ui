@@ -38,6 +38,7 @@ export default {
     }),
     from('MPImage', 'letterbox', {
       type: 'MPImageLetterbox?',
+      default: undefined,
       description: {
         ko: '`fit`이 남긴 자리를 채우는 것. `MPImageLetterbox.blur`는 같은 사진을 흐리게 깔고, `MPImageLetterbox(decoration)`은 색이나 그라데이션을 칠합니다',
         en: 'What fills the room `fit` leaves. `MPImageLetterbox.blur` lays the same picture behind itself, blurred; `MPImageLetterbox(decoration)` paints a colour or a gradient'

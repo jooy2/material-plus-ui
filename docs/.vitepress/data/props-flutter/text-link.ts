@@ -18,6 +18,7 @@ export default {
     },
     from('MPTextLink', 'href', {
       type: 'String?',
+      required: false,
       description: {
         ko: '링크가 가는 주소. 링크가 직접 열지는 않고 보조 기술에 알려 주며, 웹에서는 화면 낭독기용으로 그리는 링크에 들어갑니다',
         en: 'Where the link goes. Not opened by the link itself: it is told to assistive technology, and on the web it is written into the link the engine renders for a screen reader'

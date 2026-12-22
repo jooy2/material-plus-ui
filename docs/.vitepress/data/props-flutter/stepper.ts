@@ -52,7 +52,7 @@ export default {
     from('MPStep', 'optional', { type: `${WIDGET}?` }),
     from('MPStep', 'disabled', { type: 'bool', default: 'false' }),
     from('MPStep', 'connector', { type: 'MPStepConnector', default: 'MPStepConnector.solid' }),
-    from('MPStep', 'color', { type: `${COLOR}?` }),
+    from('MPStep', 'color', { type: `${COLOR}?`, default: undefined }),
     {
       name: 'focusNode',
       type: 'FocusNode?',

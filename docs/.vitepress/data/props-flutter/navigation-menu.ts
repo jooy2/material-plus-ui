@@ -4,6 +4,7 @@ import { colorRow, from, renamed, sizeRow, WIDGET, type PropRow } from './shared
 const goRow = (component: string, name: string): PropRow =>
   renamed(component, name, 'onPressed', {
     type: 'VoidCallback?',
+    required: false,
     description: {
       ko: '이 목적지로 갑니다. `href`가 하던 일이고, 이 패키지에는 라우터가 없으므로 앱의 라우터를 여기서 부릅니다',
       en: "Goes to this destination, the job `href` does in React. There is no router in this package, so this is where the app's own is called"
