@@ -25,6 +25,11 @@ import * as React from 'react';
  * has to be `pointer-events-none` for clicks to reach it — and an element that
  * takes no pointer events is never hovered.
  *
+ * The nearest `group`, and not any above it. A field's root carries the class for
+ * its own parts, and a page may write it on a card, and a pointer over either lit
+ * every button inside. So the wash is held back by any group that is not itself
+ * under the pointer, which the control is not while the pointer is beside it.
+ *
  * `rounded-[inherit]` rather than a radius of its own: the layer is the control's
  * shape, and a pill with a square wash in it is worse than no wash.
  *
@@ -54,7 +59,7 @@ export function MPStateLayer({
         'pointer-events-none absolute opacity-0',
         layer,
         'transition-opacity duration-(--mp-sys-motion-duration-short4)',
-        'group-hover:opacity-8',
+        'group-hover:not-in-[.group:not(:hover)]:opacity-8',
         /*
          * `:active` and not `data-pressed`. Base UI spells the pressed state both
          * ways and they mean opposite things: on a Button `data-pressed` is the
@@ -63,7 +68,7 @@ export function MPStateLayer({
          * permanent 10% wash. `:active` covers Space and Enter as well as the
          * pointer, so nothing is lost.
          */
-        'group-active:opacity-10',
+        'group-active:not-in-[.group:not(:active)]:opacity-10',
         // Keyboard focus only. A layer under every click-focused control would
         // leave the last button pressed looking permanently lit.
         'group-focus-visible:opacity-10',

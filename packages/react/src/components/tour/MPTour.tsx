@@ -582,7 +582,7 @@ export function MPTour({
                       aria-label={common.close}
                       onClick={() => setOpen(false)}
                       className={[
-                        'group/close rounded-mp-full text-mp-on-surface-variant relative -me-1 -mt-1',
+                        'group rounded-mp-full text-mp-on-surface-variant relative -me-1 -mt-1',
                         'flex size-8 shrink-0 cursor-pointer items-center justify-center',
                         'appearance-none border-0 bg-transparent font-[inherit]',
                         'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-1',
@@ -592,7 +592,7 @@ export function MPTour({
                         .filter(Boolean)
                         .join(' ')}
                     >
-                      <MPStateLayer className="group-hover/close:opacity-8 group-focus-visible/close:opacity-10" />
+                      <MPStateLayer />
                       <MPIcon icon={CloseIcon} size={CONTROL_ICON[size]} />
                     </button>
                   ) : null}

@@ -1018,14 +1018,14 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
                   onValueChange?.('');
                 }}
                 className={[
-                  'group/clear rounded-mp-full text-mp-on-surface-variant absolute inset-y-0',
+                  'group rounded-mp-full text-mp-on-surface-variant absolute inset-y-0',
                   'end-1 my-auto flex size-8 cursor-pointer items-center justify-center',
                   'appearance-none border-0 bg-transparent p-0',
                   'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-1',
                   'focus-visible:outline-solid outline-none'
                 ].join(' ')}
               >
-                <MPStateLayer className="group-hover/clear:opacity-8 group-focus-visible/clear:opacity-10" />
+                <MPStateLayer />
                 <MPIcon icon={CloseIcon} size={CONTROL_ICON[size]} />
               </button>
             ) : null}

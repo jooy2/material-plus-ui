@@ -104,6 +104,8 @@
 
 - **The arrow keys at the ends of an `MPTreeView` no longer scroll the page.** A press with Alt, Ctrl or Cmd is left to the browser, so Alt and the left arrow go back a page.
 
+- **A pointer over a field no longer lights the buttons inside it.** The steppers of an `MPNumberField`, the × and the chevron of an `MPCombobox`, the × of a picker and any button in an `MPTextField` drew their hover and press washes for the whole field. The same happened to every control inside an element a page gave Tailwind's `group` class. A wash answers to its own control now.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.
