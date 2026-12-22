@@ -119,7 +119,10 @@ export const MPToggleGroup = React.forwardRef<HTMLDivElement, MPToggleGroupProps
           onValueChange={(next) => onValueChange?.(next)}
           multiple={multiple}
           orientation={orientation}
-          disabled={disabled}
+          // Not handed on as `disabled`: Base UI's group stops every toggle in it,
+          // and here a toggle's own prop wins over the set's. The context above
+          // is what disables them, one at a time.
+          data-disabled={disabled ? '' : undefined}
           loopFocus={loopFocus}
           data-mp-orientation={orientation}
           className={[

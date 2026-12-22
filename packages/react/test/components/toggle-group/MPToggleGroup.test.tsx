@@ -109,6 +109,25 @@ describe('MPToggleGroup', () => {
       }
     });
 
+    it('lets a toggle stay available in a disabled run', async () => {
+      const onValueChange = vi.fn();
+      const screen = await render(
+        <MPToggleGroup disabled onValueChange={onValueChange}>
+          <MPToggle value="bold">Bold</MPToggle>
+          <MPToggle value="italic" disabled={false}>
+            Italic
+          </MPToggle>
+        </MPToggleGroup>
+      );
+
+      expect(screen.getByRole('button', { name: 'Bold' }).element()).toBeDisabled();
+      expect(screen.container.querySelector('.mp-toggle-group')).toHaveAttribute('data-disabled');
+
+      await screen.getByRole('button', { name: 'Italic' }).click();
+
+      expect(onValueChange).toHaveBeenCalledWith(['italic']);
+    });
+
     it('lets a toggle disagree with the run', async () => {
       const screen = await render(
         <MPToggleGroup size="sm">
