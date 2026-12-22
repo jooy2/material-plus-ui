@@ -400,7 +400,7 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
     final (:anchor, :room, :box) = seen;
 
     _anchorWidth = anchor.size.width;
-    _room = widget.fitWidth ? _roomOn(_side, box, room.size) : null;
+    _room = widget.fitWidth ? _roomOn(_side, box, room.size, _scaleOf(anchor, box)) : null;
   }
 
   /// The anchor and the screen as they are laid out now, with where the anchor
@@ -416,7 +416,9 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
     return (
       anchor: anchor,
       room: room,
-      box: anchor.localToGlobal(Offset.zero, ancestor: room) & anchor.size,
+      // As it is drawn, which an anchor inside something scaled is not the size
+      // it was laid out at.
+      box: MatrixUtils.transformRect(anchor.getTransformTo(room), Offset.zero & anchor.size),
     );
   }
 
@@ -460,8 +462,34 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
       popup: popup,
       room: room,
       box: box,
-      placed: _Placed(anchor: box.shift(_scrolled()), popup: popup.size, own: own, room: room.size),
+      placed: _Placed(
+        anchor: box.shift(_scrolled()),
+        popup: popup.size,
+        own: own,
+        room: _clear(room.size),
+      ),
     );
+  }
+
+  /// How many pixels of the screen one of the anchor's own is, which is one
+  /// unless something above it is scaled. The popup is drawn at the same scale,
+  /// since it follows the anchor.
+  static double _scaleOf(RenderBox anchor, Rect box) {
+    return anchor.size.width > 0 && box.width > 0 ? box.width / anchor.size.width : 1;
+  }
+
+  /// The part of a screen of [room] a popup can be seen on: all of it, less what
+  /// a soft keyboard covers.
+  ///
+  /// Read where the overlay is rather than where the anchor is, since a sheet
+  /// that has moved out of the keyboard's way tells what is in it that there is
+  /// none.
+  Size _clear(Size room) {
+    final MediaQuery? screen = Overlay.maybeOf(
+      context,
+    )?.context.getInheritedWidgetOfExactType<MediaQuery>();
+
+    return Size(room.width, math.max(0, room.height - (screen?.data.viewInsets.bottom ?? 0)));
   }
 
   /// The scrollables [anchor] sits in, up to [overlay].
@@ -547,11 +575,12 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
     final (:anchor, :popup, :room, :box, :placed) = seen;
     _placed = placed;
 
-    final size = widget.fitWidth ? Size(placed.own!, popup.size.height) : popup.size;
-    final side = _fit(box, size, room.size);
-    final space = widget.fitWidth ? _roomOn(side, box, room.size) : null;
+    final scale = _scaleOf(anchor, box);
+    final size = (widget.fitWidth ? Size(placed.own!, popup.size.height) : popup.size) * scale;
+    final side = _fit(box, size, placed.room, scale);
+    final space = widget.fitWidth ? _roomOn(side, box, room.size, scale) : null;
     // A popup held to its room already stops at the edge.
-    final slide = widget.fitWidth ? Offset.zero : _slideFor(side, box, size, room.size);
+    final slide = widget.fitWidth ? Offset.zero : _slideFor(side, box, size, placed.room, scale);
 
     if (_hidden ||
         side != _side ||
@@ -582,9 +611,9 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
   }
 
   /// The side that has room, which is the one asked for unless it does not.
-  MPSide _fit(Rect anchor, Size popup, Size room) {
-    final needsY = popup.height + widget.offset;
-    final needsX = popup.width + widget.offset;
+  MPSide _fit(Rect anchor, Size popup, Size room, double scale) {
+    final needsY = popup.height + widget.offset * scale;
+    final needsX = popup.width + widget.offset * scale;
 
     return switch (widget.side) {
       MPSide.top =>
@@ -602,11 +631,15 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
   /// that side to stay on a screen of [room], and nothing for one that is on it.
   ///
   /// It is brought back to [_screenEdge] from the edge it crossed, inside the
-  /// screen's padding. One longer than the screen is put at its start.
-  Offset _slideFor(MPSide side, Rect anchor, Size popup, Size room) {
+  /// screen's padding. One longer than the screen is put at its start. Given in
+  /// the anchor's own pixels, of which [scale] is the size on the screen.
+  Offset _slideFor(MPSide side, Rect anchor, Size popup, Size room, double scale) {
     final (target, follower, standoff) = _anchorsOn(side, Directionality.of(context));
     final Rect at =
-        (anchor.topLeft + target.alongSize(anchor.size) - follower.alongSize(popup) + standoff) &
+        (anchor.topLeft +
+            target.alongSize(anchor.size) -
+            follower.alongSize(popup) +
+            standoff * scale) &
         popup;
     final EdgeInsets safe = MediaQuery.maybePaddingOf(context) ?? EdgeInsets.zero;
 
@@ -626,22 +659,24 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
     }
 
     return switch (side) {
-      MPSide.top ||
-      MPSide.bottom => Offset(into(at.left, at.right, safe.left, room.width - safe.right), 0),
-      MPSide.left ||
-      MPSide.right => Offset(0, into(at.top, at.bottom, safe.top, room.height - safe.bottom)),
-    };
+          MPSide.top ||
+          MPSide.bottom => Offset(into(at.left, at.right, safe.left, room.width - safe.right), 0),
+          MPSide.left ||
+          MPSide.right => Offset(0, into(at.top, at.bottom, safe.top, room.height - safe.bottom)),
+        } /
+        scale;
   }
 
   /// How wide a popup on [side] of [anchor] can be before it runs off a screen
   /// of [room]: from where it hangs to the edge it runs towards, as
-  /// [_anchors] places it.
-  double _roomOn(MPSide side, Rect anchor, Size room) {
+  /// [_anchors] places it. Given in the anchor's own pixels, of which [scale] is
+  /// the size on the screen.
+  double _roomOn(MPSide side, Rect anchor, Size room, double scale) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
 
     final space = switch (side) {
-      MPSide.left => anchor.left - widget.offset,
-      MPSide.right => room.width - anchor.right - widget.offset,
+      MPSide.left => anchor.left - widget.offset * scale,
+      MPSide.right => room.width - anchor.right - widget.offset * scale,
       MPSide.top || MPSide.bottom => switch (widget.align) {
         // Centred on the anchor, it runs both ways, and the nearer edge is the
         // one it reaches first.
@@ -653,7 +688,7 @@ class _MPAnchoredPortalState extends State<MPAnchoredPortal> with SingleTickerPr
       },
     };
 
-    return math.max(space, 0.0);
+    return math.max(space, 0.0) / scale;
   }
 
   /// Where on the anchor the popup hangs from, and where on the popup that point

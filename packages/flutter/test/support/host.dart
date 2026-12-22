@@ -27,6 +27,8 @@ Widget host(
   bool disableAnimations = false,
   bool overlay = false,
   TextDirection textDirection = TextDirection.ltr,
+  EdgeInsets padding = EdgeInsets.zero,
+  EdgeInsets viewInsets = EdgeInsets.zero,
 }) {
   final Widget body = Center(
     child: SizedBox(width: width, height: height, child: child),
@@ -35,7 +37,13 @@ Widget host(
   return Directionality(
     textDirection: textDirection,
     child: MediaQuery(
-      data: MediaQueryData(platformBrightness: brightness, disableAnimations: disableAnimations),
+      data: MediaQueryData(
+        platformBrightness: brightness,
+        disableAnimations: disableAnimations,
+        // What the system's bars take of the screen, and what a soft keyboard does.
+        padding: padding,
+        viewInsets: viewInsets,
+      ),
       // Anything that lifts itself out of the tree — a modal, an overlay — needs
       // somewhere to go, and in a real app that is the navigator's. A test that
       // asks for one gets the bare `Overlay` and nothing else, so the component

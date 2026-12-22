@@ -730,4 +730,58 @@ void main() {
       expect(find.text(_body), findsNothing);
     });
   });
+
+  group('the side it opens on', () {
+    /// A trigger [above] pixels up from the bottom of an 800 by 600 screen.
+    Future<void> open(
+      WidgetTester tester, {
+      required double above,
+      double scale = 1,
+      double keyboard = 0,
+    }) async {
+      await tester.pumpWidget(
+        host(
+          width: 800,
+          height: 600,
+          overlay: true,
+          viewInsets: EdgeInsets.only(bottom: keyboard),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: above),
+              child: Transform.scale(
+                scale: scale,
+                alignment: Alignment.bottomCenter,
+                child: MPPopover(
+                  initialOpen: true,
+                  trigger: _button('Details'),
+                  child: const SizedBox(height: 60, child: Text(_body)),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is below while there is room for it', (WidgetTester tester) async {
+      await open(tester, above: 200);
+      expect(_sheetRect(tester).top, greaterThan(400));
+    });
+
+    testWidgets('is above when a soft keyboard has taken the room below', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, above: 200, keyboard: 180);
+      expect(_sheetRect(tester).bottom, lessThan(400));
+    });
+
+    testWidgets('is above when the popup is drawn larger than the room below', (
+      WidgetTester tester,
+    ) async {
+      await open(tester, above: 200, scale: 2.5);
+      expect(_sheetRect(tester).bottom, lessThan(400));
+    });
+  });
 }

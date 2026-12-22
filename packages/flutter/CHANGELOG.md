@@ -47,6 +47,8 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **A text field inside an `MPScrollArea`, `MPScrollZone`, `MPTable` or `MPDataTable` keeps its own keys.** The arrows, Home and End scrolled the box and never reached the caret.
 - **An `MPDataTable` reports a page only when it changes.** Every letter typed into its search called `onPageChange(1)`, on page one and in a table with no pages as well, so an app fetching a page fetched one for each.
 - **An `MPDataTable` does not search and sort its rows again when a row is chosen or a column dragged.** It works them out again when its parent builds it, as before.
+- **A popup opens where a soft keyboard does not cover it.** An `MPSelect`, `MPCombobox`, `MPMenu`, `MPPopover` or picker near the bottom of the screen opened under the keyboard. It counts the room above the keyboard and opens on the other side.
+- **A popup on an anchor inside something scaled picks its side by the size it is drawn at.** It used the size it was laid out at, and could run off the screen.
 
 ## 1.14.0 (2026-11-10)
 
