@@ -8,6 +8,7 @@ import { TRANSFER } from '../../internal/messages/transfer';
 import { PICKER } from '../../internal/messages/picker';
 import { META_TEXT } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPSlots } from '../../types';
 
 /** One node of the tree the reader is choosing from. */
@@ -275,13 +276,14 @@ export const MPTreeSelect = React.forwardRef<HTMLButtonElement, MPTreeSelectProp
       size: sizeProp,
       color: colorProp,
       readOnly = false,
-      disabled = false,
+      disabled: disabledProp = false,
       classNames,
       ...shell
     },
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const locale = useMPLocale(localeProp);
     const messages = useMPMessages(COMBOBOX, locale);

@@ -25,6 +25,7 @@ import {
   type MPTimeUnit
 } from '../../internal/date';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 
 /**
  * Which column of the clock a row belongs to.
@@ -164,13 +165,14 @@ export const MPTimePicker = React.forwardRef<HTMLButtonElement, MPTimePickerProp
       size: sizeProp,
       color: colorProp,
       readOnly = false,
-      disabled = false,
+      disabled: disabledProp = false,
       startIcon,
       ...shell
     },
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const locale = useMPLocale(localeProp);
     const labels = useMPMessages(PICKER, locale, labelOverrides);

@@ -5,6 +5,7 @@ import { OVERLAY } from '../../internal/messages/overlay';
 import { FADE, PORTAL_LAYER, SCRIM } from '../../internal/surface';
 import { SHEET_PAD } from '../../internal/scale';
 import { useMPSize } from '../../internal/config';
+import { MPFieldsetScope } from '../../internal/fieldset';
 import type { MPAlign, MPSize } from '../../types';
 
 /**
@@ -158,36 +159,38 @@ export function MPOverlay({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className={`${PORTAL_LAYER} fixed inset-0 ${FADE} ${TONE[tone]}`} />
+        <MPFieldsetScope value={false}>
+          <Dialog.Backdrop className={`${PORTAL_LAYER} fixed inset-0 ${FADE} ${TONE[tone]}`} />
 
-        {/* The viewport is what the content is centred in, and it is also what
+          {/* The viewport is what the content is centred in, and it is also what
             makes `dismissible` mean anything: it covers the scrim, so a click
             that misses the content is an outside press rather than a click on
             the overlay itself. */}
-        <Dialog.Viewport
-          className={[
-            PORTAL_LAYER,
-            'fixed inset-0 flex justify-center',
-            ALIGN[align],
-            SHEET_PAD[size]
-          ].join(' ')}
-        >
-          <Dialog.Popup
-            aria-label={label ?? messages.label}
-            data-mp-size={size}
+          <Dialog.Viewport
             className={[
-              'mp-overlay flex max-h-full max-w-full flex-col items-center justify-center',
-              'text-mp-on-surface outline-none',
-              FADE,
-              className ?? ''
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={style}
+              PORTAL_LAYER,
+              'fixed inset-0 flex justify-center',
+              ALIGN[align],
+              SHEET_PAD[size]
+            ].join(' ')}
           >
-            {children}
-          </Dialog.Popup>
-        </Dialog.Viewport>
+            <Dialog.Popup
+              aria-label={label ?? messages.label}
+              data-mp-size={size}
+              className={[
+                'mp-overlay flex max-h-full max-w-full flex-col items-center justify-center',
+                'text-mp-on-surface outline-none',
+                FADE,
+                className ?? ''
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={style}
+            >
+              {children}
+            </Dialog.Popup>
+          </Dialog.Viewport>
+        </MPFieldsetScope>
       </Dialog.Portal>
     </Dialog.Root>
   );

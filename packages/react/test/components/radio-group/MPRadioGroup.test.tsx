@@ -164,6 +164,20 @@ describe('MPRadioGroup', () => {
       }
     });
 
+    it('draws every option disabled, a `disabled={false}` one included', async () => {
+      const screen = await render(
+        <MPRadioGroup label="Delivery" disabled>
+          <MPRadio value="standard" label="Standard" />
+          <MPRadio value="express" label="Express" disabled={false} />
+        </MPRadioGroup>
+      );
+
+      for (const dot of screen.container.querySelectorAll('.mp-radio__dot')) {
+        expect(dot.className).toContain('border-mp-on-surface/38');
+        expect(dot.className).not.toContain('cursor-pointer');
+      }
+    });
+
     it('disables one option without touching the rest', async () => {
       const screen = await render(
         <MPRadioGroup label="Delivery">

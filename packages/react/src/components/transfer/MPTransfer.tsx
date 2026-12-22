@@ -11,6 +11,7 @@ import { TRANSFER } from '../../internal/messages/transfer';
 import { fillMessage } from '../../internal/i18n';
 import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPMessages } from '../../internal/i18n';
 import { hasContent, META_TEXT, SHEET_PAD_X } from '../../internal/scale';
 import { occurrenceKeys } from '../../internal/occurrence';
@@ -339,7 +340,7 @@ export const MPTransfer = React.forwardRef<HTMLDivElement, MPTransferProps>(func
     targetLabel,
     searchable = false,
     height = 220,
-    disabled = false,
+    disabled: disabledProp = false,
     variant = 'outlined',
     size: sizeProp,
     color: colorProp,
@@ -351,6 +352,7 @@ export const MPTransfer = React.forwardRef<HTMLDivElement, MPTransferProps>(func
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const color = useMPColor(colorProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(TRANSFER, locale, labels);

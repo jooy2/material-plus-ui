@@ -15,6 +15,7 @@ import { CONTROL_ICON, PROSE_TEXT, hasContent } from '../../internal/scale';
 import { MARK_MOTION_KEPT } from '../../internal/mark';
 import { FADE, PORTAL_LAYER } from '../../internal/surface';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import { occurrenceKeys } from '../../internal/occurrence';
 import type {
   MPColor,
@@ -393,7 +394,7 @@ export function MPCombobox<Multiple extends boolean | undefined = false>({
   size: sizeProp,
   fullWidth = false,
   required = false,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   name,
   open,
@@ -410,6 +411,7 @@ export function MPCombobox<Multiple extends boolean | undefined = false>({
   style
 }: MPComboboxProps<Multiple>) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const floatingLabel = useMPFloatingLabel(floatingLabelProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(COMMON, locale);

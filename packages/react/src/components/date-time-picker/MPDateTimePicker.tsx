@@ -31,6 +31,7 @@ import {
   type MPTimeUnit
 } from '../../internal/date';
 import { useMPColor, useMPSize, useMPWeekStart } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPWeekday } from '../../types';
 
 export interface MPDateTimePickerProps extends MPPickerShellProps {
@@ -142,13 +143,14 @@ export const MPDateTimePicker = React.forwardRef<HTMLButtonElement, MPDateTimePi
       size: sizeProp,
       color: colorProp,
       readOnly = false,
-      disabled = false,
+      disabled: disabledProp = false,
       startIcon,
       ...shell
     },
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const locale = useMPLocale(localeProp);
     const labels = useMPMessages(PICKER, locale, labelOverrides);

@@ -27,6 +27,7 @@ import {
   type MPDatePrecision
 } from '../../internal/date';
 import { useMPColor, useMPSize, useMPWeekStart } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPWeekday } from '../../types';
 
 /**
@@ -218,13 +219,14 @@ export const MPDatePicker = React.forwardRef<HTMLButtonElement, MPDatePickerProp
       size: sizeProp,
       color: colorProp,
       readOnly = false,
-      disabled = false,
+      disabled: disabledProp = false,
       startIcon,
       ...shell
     },
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const locale = useMPLocale(localeProp);
     const labels = useMPMessages(PICKER, locale, labelOverrides);

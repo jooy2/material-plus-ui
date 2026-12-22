@@ -4,6 +4,7 @@ import { OTPField } from '@base-ui/react/otp-field';
 import { MPSupportingText } from '../../internal/SupportingText';
 import { META_TEXT, STACK_GAP, hasContent } from '../../internal/scale';
 import { useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPSize, MPStyleProps } from '../../types';
 
 /**
@@ -168,7 +169,7 @@ export const MPOtpField = React.forwardRef<HTMLDivElement, MPOtpFieldProps>(func
     errorMessage,
     name,
     required = false,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     autoFocus = false,
     className,
@@ -177,6 +178,7 @@ export const MPOtpField = React.forwardRef<HTMLDivElement, MPOtpFieldProps>(func
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const slots = Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(length)));
   const invalid = hasContent(errorMessage);
   const every = groupSize && groupSize > 0 ? Math.round(groupSize) : 0;

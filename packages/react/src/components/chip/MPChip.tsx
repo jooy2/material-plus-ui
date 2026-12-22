@@ -8,6 +8,7 @@ import { COMMON } from '../../internal/messages/common';
 import { hasContent } from '../../internal/scale';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPSize, MPTransition, MPVariant } from '../../types';
 
 export interface MPChipProps extends Omit<React.ComponentPropsWithoutRef<'span'>, 'color'> {
@@ -294,7 +295,7 @@ export const MPChip = React.forwardRef<HTMLElement, MPChipProps>(function MPChip
     deleteLabel,
     locale: localeProp,
     selected,
-    disabled = false,
+    disabled: disabledProp = false,
     transition,
     className,
     style,
@@ -306,6 +307,7 @@ export const MPChip = React.forwardRef<HTMLElement, MPChipProps>(function MPChip
 ) {
   const entrance = transitionProps(transition);
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const color = useMPColor(colorProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(COMMON, locale);

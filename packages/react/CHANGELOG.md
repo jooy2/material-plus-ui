@@ -22,6 +22,10 @@
 
 - **An `MPRadio` keeps its dot in a forced-colours mode.** The dot is a background, which a mode such as a Windows contrast theme replaces with the page's own, so a chosen radio looked like an empty one. It is now drawn in the system's colour for a selection, and a disabled one in its grey.
 
+- **A disabled `MPFieldset` draws its controls as unavailable, and stops every one of them.** The native `<fieldset disabled>` blocked the form controls inside it and told no component, so a checkbox, a switch, a select or a button in a disabled group ignored a press and was drawn as if it took one. It does not reach an `MPSlider`'s track or an `MPColorPicker`'s square and bars at all, which are not form controls to a browser, and those went on changing the value. Every control now reads the group around it. A link drawn as a button is left alone, as a fieldset leaves one, and so is a dialog, a drawer or a popover declared inside the group.
+
+- **An option of a disabled `MPRadioGroup` looks disabled.** The group stopped its options and only an option's own `disabled` changed how one was drawn, so the whole set kept its accent, its state layer and the pointer cursor.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

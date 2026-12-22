@@ -5,6 +5,7 @@ import { cssLength } from '../../internal/length';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { hasContent } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPCorner, MPPosition, MPSize } from '../../types';
 
 /**
@@ -277,7 +278,7 @@ export const MPFloatingActionButton = React.forwardRef<
     position = 'fixed',
     corner = 'bottom-end',
     offset = 16,
-    disabled = false,
+    disabled: disabledProp = false,
     type = 'button',
     className,
     style,
@@ -287,6 +288,7 @@ export const MPFloatingActionButton = React.forwardRef<
 ) {
   const color = useMPColor(colorProp);
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   return (
     <BaseUIButton
       ref={ref}

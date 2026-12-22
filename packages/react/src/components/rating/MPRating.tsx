@@ -7,6 +7,8 @@ import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { RATING } from '../../internal/messages/rating';
 import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { wholeCount } from '../../internal/count';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPSize } from '../../types';
 
 /** The words the control says on its own behalf. */
@@ -181,7 +183,7 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
     emptyIcon,
     clearable = true,
     readOnly = false,
-    disabled = false,
+    disabled: disabledProp = false,
     name: nameProp,
     required = false,
     size: sizeProp,
@@ -197,6 +199,7 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const color = useMPColor(colorProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(RATING, locale, labels);

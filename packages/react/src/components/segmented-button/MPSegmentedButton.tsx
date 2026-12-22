@@ -5,6 +5,7 @@ import { MPIcon } from '../icon/MPIcon';
 import { CheckIcon } from '../../constants/icons';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPSize, MPStyleProps } from '../../types';
 
 export interface MPSegment {
@@ -156,7 +157,7 @@ export const MPSegmentedButton = React.forwardRef<HTMLDivElement, MPSegmentedBut
       showCheck = true,
       size: sizeProp,
       fullWidth = false,
-      disabled = false,
+      disabled: disabledProp = false,
       'aria-label': ariaLabel,
       className,
       style
@@ -164,6 +165,7 @@ export const MPSegmentedButton = React.forwardRef<HTMLDivElement, MPSegmentedBut
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     return (
       <ToggleGroup
         ref={ref}

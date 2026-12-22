@@ -6,6 +6,7 @@ import { CheckIcon, CloseIcon } from '../../constants/icons';
 import { MPFieldLabel, MPFieldOutline, useFloatingLabel } from '../../internal/FieldOutline';
 import { MPFieldValue } from '../../internal/FieldValue';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPMessages } from '../../internal/i18n';
 import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { COMMON } from '../../internal/messages/common';
@@ -723,7 +724,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
       description,
       errorMessage,
       required = false,
-      disabled = false,
+      disabled: disabledProp = false,
       readOnly = false,
       clearable = false,
       name,
@@ -741,6 +742,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const floatingLabel = useMPFloatingLabel(floatingLabelProp);
     const locale = useMPLocale(localeProp);
     const labels = useMPMessages(COLOR_PICKER, locale, labelOverrides);

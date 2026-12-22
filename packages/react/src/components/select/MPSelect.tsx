@@ -11,6 +11,7 @@ import { CONTROL_ICON, PROSE_TEXT, hasContent } from '../../internal/scale';
 import { DOT_MOTION_KEPT, MARK_MOTION_KEPT } from '../../internal/mark';
 import { FADE, PORTAL_LAYER } from '../../internal/surface';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPControlEventProps, MPSize, MPSlots, MPStyleProps } from '../../types';
 
 /**
@@ -364,7 +365,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
     size: sizeProp,
     fullWidth = false,
     required = false,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     name,
     id,
@@ -375,6 +376,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const floatingLabel = useMPFloatingLabel(floatingLabelProp);
   const invalid = hasContent(errorMessage);
   const scale = TRIGGER[size];

@@ -11,6 +11,7 @@ import { MPStateLayer } from '../../internal/StateLayer';
 import { MPSupportingText } from '../../internal/SupportingText';
 import { CONTROL_ICON, PROSE_TEXT, hasContent } from '../../internal/scale';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPControlEventProps, MPSize, MPStyleProps } from '../../types';
 
 /**
@@ -187,7 +188,7 @@ export function MPNumberField({
   size: sizeProp,
   fullWidth = false,
   required = false,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   name,
   id,
@@ -195,6 +196,7 @@ export function MPNumberField({
   style
 }: MPNumberFieldProps) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const floatingLabel = useMPFloatingLabel(floatingLabelProp);
   /*
    * The steppers' names come from the same `locale` the number does.

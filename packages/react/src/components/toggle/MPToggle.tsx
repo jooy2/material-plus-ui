@@ -12,6 +12,7 @@ import {
   hasContent
 } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPStyleProps, MPVariant } from '../../types';
 
 /**
@@ -162,7 +163,7 @@ export const MPToggle = React.forwardRef<HTMLButtonElement, MPToggleProps>(funct
   const variant = variantProp ?? group?.variant ?? 'outlined';
   const size = useMPSize(sizeProp ?? group?.size);
   const color = useMPColor(colorProp ?? group?.color);
-  const disabled = disabledProp ?? group?.disabled ?? false;
+  const disabled = useMPDisabled(disabledProp ?? group?.disabled);
 
   const iconOnly = !hasContent(children);
 

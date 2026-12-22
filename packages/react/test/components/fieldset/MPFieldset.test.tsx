@@ -1,7 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render } from 'vitest-browser-react';
-import { MPCheckbox, MPFieldset, MPTextField } from 'material-plus-ui';
+import { userEvent } from 'vitest/browser';
+import {
+  MPButton,
+  MPCheckbox,
+  MPColorPicker,
+  MPDialog,
+  MPFieldset,
+  MPRadio,
+  MPRadioGroup,
+  MPSelect,
+  MPSlider,
+  MPSwitch,
+  MPTextField,
+  MPToggle
+} from 'material-plus-ui';
 
 function Street() {
   const [value, setValue] = useState('');
@@ -91,6 +105,83 @@ describe('MPFieldset', () => {
       await expect
         .element(screen.getByRole('checkbox', { name: 'Same as delivery' }))
         .toBeDisabled();
+    });
+
+    it('draws every control inside as unavailable', async () => {
+      const screen = await render(
+        <MPFieldset legend="Delivery" disabled>
+          <MPCheckbox label="Leave at the door" />
+          <MPSwitch label="Text me" />
+          <MPRadioGroup label="Speed">
+            <MPRadio value="fast" label="Fast" />
+          </MPRadioGroup>
+          <MPSelect label="Country" items={[{ value: 'kr', label: 'Korea' }]} />
+          <MPButton>Save</MPButton>
+          <MPToggle value="gift">Gift</MPToggle>
+        </MPFieldset>
+      );
+      const marks = [
+        '.mp-checkbox__tick',
+        '.mp-switch__track',
+        '.mp-radio__dot',
+        '.mp-select button',
+        '.mp-button',
+        '.mp-toggle'
+      ];
+
+      for (const mark of marks) {
+        const element = screen.container.querySelector(mark)!;
+
+        expect(getComputedStyle(element).cursor, mark).toBe('default');
+        // The wash is what says something is available.
+        expect(element.querySelector('.mp-state-layer'), mark).toBeNull();
+      }
+    });
+
+    it('stops the controls a browser does not know as form controls', async () => {
+      // A slider's track and a colour square are `<div>`s, which a native
+      // `<fieldset disabled>` does not reach.
+      const moved = vi.fn();
+      const screen = await render(
+        <MPFieldset legend="Look" disabled>
+          <MPSlider aria-label="Volume" defaultValue={20} onValueChange={moved} />
+          <MPColorPicker inline label="Accent" defaultValue="#ff0000" onValueChange={moved} />
+        </MPFieldset>
+      );
+
+      await userEvent.click(screen.container.querySelector('.mp-slider__track')!, { force: true });
+
+      const hue = screen.getByRole('slider', { name: 'Hue' }).element() as HTMLElement;
+
+      hue.focus();
+      await userEvent.keyboard('{ArrowRight}');
+
+      expect(moved).not.toHaveBeenCalled();
+      expect(hue).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    it('reaches through a fieldset of its own inside it', async () => {
+      const screen = await render(
+        <MPFieldset legend="Outer" disabled>
+          <MPFieldset legend="Inner">
+            <MPCheckbox label="Leave at the door" />
+          </MPFieldset>
+        </MPFieldset>
+      );
+
+      expect(getComputedStyle(screen.container.querySelector('.mp-checkbox__tick')!).cursor).toBe(
+        'default'
+      );
+    });
+
+    it('stops at the edge of a dialog declared inside it', async () => {
+      const screen = await render(
+        <MPFieldset legend="Billing address" disabled>
+          <MPDialog open title="Why is this closed?" actions={<MPButton>Got it</MPButton>} />
+        </MPFieldset>
+      );
+
+      await expect.element(screen.getByRole('button', { name: 'Got it' })).toBeEnabled();
     });
 
     it('leaves them alone otherwise', async () => {

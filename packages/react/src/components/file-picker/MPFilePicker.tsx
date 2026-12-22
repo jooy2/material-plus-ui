@@ -8,6 +8,7 @@ import { FILE_PICKER } from '../../internal/messages/file-picker';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { CONTROL_ICON, META_TEXT, PROSE_TEXT, STACK_GAP, hasContent } from '../../internal/scale';
 import { useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPSize, MPStyleProps } from '../../types';
 
 /** Why a file was turned away. One reason per file, in the order they are checked. */
@@ -236,7 +237,7 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
       size: sizeProp,
       fullWidth = true,
       required = false,
-      disabled = false,
+      disabled: disabledProp = false,
       readOnly = false,
       name,
       id,
@@ -246,6 +247,7 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const locale = useMPLocale(localeProp);
     const messages = useMPMessages(COMMON, locale);
     const words = useMPMessages(FILE_PICKER, locale);

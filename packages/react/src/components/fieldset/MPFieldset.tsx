@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Fieldset } from '@base-ui/react/fieldset';
 import { useMPSize } from '../../internal/config';
+import { MPFieldsetScope, useMPDisabled } from '../../internal/fieldset';
 import { hasContent, META_TEXT, SHEET_GAP, SHEET_TITLE, STACK_GAP } from '../../internal/scale';
 import type { MPSize } from '../../types';
 
@@ -60,6 +61,7 @@ export const MPFieldset = React.forwardRef<HTMLFieldSetElement, MPFieldsetProps>
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const unavailable = useMPDisabled(disabled);
     const named = hasContent(legend) || hasContent(description);
 
     return (
@@ -95,7 +97,9 @@ export const MPFieldset = React.forwardRef<HTMLFieldSetElement, MPFieldsetProps>
           </Fieldset.Legend>
         ) : null}
 
-        {children}
+        {/* The attribute stops the controls; this is what tells them, so they draw
+            it, and what stops the ones that are not form controls to a browser. */}
+        <MPFieldsetScope value={unavailable}>{children}</MPFieldsetScope>
       </Fieldset.Root>
     );
   }

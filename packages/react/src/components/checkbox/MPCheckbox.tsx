@@ -9,6 +9,7 @@ import { MPStateLayer } from '../../internal/StateLayer';
 import { MPSupportingText } from '../../internal/SupportingText';
 import { PROSE_TEXT, hasContent } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPSize } from '../../types';
 
 /**
@@ -123,7 +124,7 @@ export const MPCheckbox = React.forwardRef<HTMLElement, MPCheckboxProps>(functio
     size: sizeProp,
     color: colorProp,
     required = false,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     name,
     value,
@@ -134,6 +135,7 @@ export const MPCheckbox = React.forwardRef<HTMLElement, MPCheckboxProps>(functio
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const color = useMPColor(colorProp);
   const invalid = hasContent(errorMessage);
   // Invalid re-points the accent family at `error`, so the box, its halo and the

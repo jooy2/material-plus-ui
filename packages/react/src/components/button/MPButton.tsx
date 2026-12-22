@@ -20,6 +20,7 @@ import {
   hasContent
 } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPStyleProps, MPVariant } from '../../types';
 
 /**
@@ -221,7 +222,10 @@ export const MPButton = React.forwardRef<HTMLButtonElement, MPButtonProps>(funct
   const variant = variantProp ?? group?.variant ?? 'filled';
   const size = useMPSize(sizeProp ?? group?.size);
   const color = useMPColor(colorProp ?? group?.color);
-  const disabled = disabledProp ?? group?.disabled ?? false;
+  // A disabled `<fieldset>` stops a button and leaves a link alone, so a button
+  // drawn as one does the same.
+  const around = useMPDisabled();
+  const disabled = (disabledProp ?? group?.disabled ?? false) || (around && nativeButton);
 
   /*
    * Square when the button holds exactly one thing, which is what "nothing to

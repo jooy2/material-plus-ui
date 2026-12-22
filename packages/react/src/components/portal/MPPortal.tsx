@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
+import { MPFieldsetScope } from '../../internal/fieldset';
 
 export interface MPPortalProps {
   /**
@@ -111,7 +112,9 @@ export function MPPortal({ container, disabled = false, children }: MPPortalProp
     return <React.Fragment>{children}</React.Fragment>;
   }
 
-  return target ? createPortal(children, target) : null;
+  return target
+    ? createPortal(<MPFieldsetScope value={false}>{children}</MPFieldsetScope>, target)
+    : null;
 }
 
 function resolve(container: MPPortalProps['container']): Element | null {

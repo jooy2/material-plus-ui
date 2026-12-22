@@ -18,6 +18,7 @@ import {
 } from '../../internal/scale';
 import { FADE, PORTAL_LAYER, SCRIM, SHEET_MOTION } from '../../internal/surface';
 import { useMPSize } from '../../internal/config';
+import { MPFieldsetScope } from '../../internal/fieldset';
 import type { MPSide, MPSize, MPSlots } from '../../types';
 
 /**
@@ -555,25 +556,27 @@ export function MPDrawer({
       {trigger ? <Dialog.Trigger render={trigger} /> : null}
 
       <Dialog.Portal keepMounted={keepMounted}>
-        <Dialog.Backdrop
-          className={[`${PORTAL_LAYER} fixed inset-0`, FADE, SCRIM, classNames?.backdrop ?? '']
-            .filter(Boolean)
-            .join(' ')}
-        />
+        <MPFieldsetScope value={false}>
+          <Dialog.Backdrop
+            className={[`${PORTAL_LAYER} fixed inset-0`, FADE, SCRIM, classNames?.backdrop ?? '']
+              .filter(Boolean)
+              .join(' ')}
+          />
 
-        <Dialog.Viewport
-          className={`${PORTAL_LAYER} fixed inset-0 flex [&[hidden]]:hidden ${VIEWPORT[side]}`}
-        >
-          <Dialog.Popup
-            data-mp-size={size}
-            data-mp-side={side}
-            data-mp-mode={mode}
-            className={panel}
-            style={{ ...sizeStyle, ...style }}
+          <Dialog.Viewport
+            className={`${PORTAL_LAYER} fixed inset-0 flex [&[hidden]]:hidden ${VIEWPORT[side]}`}
           >
-            {contents}
-          </Dialog.Popup>
-        </Dialog.Viewport>
+            <Dialog.Popup
+              data-mp-size={size}
+              data-mp-side={side}
+              data-mp-mode={mode}
+              className={panel}
+              style={{ ...sizeStyle, ...style }}
+            >
+              {contents}
+            </Dialog.Popup>
+          </Dialog.Viewport>
+        </MPFieldsetScope>
       </Dialog.Portal>
     </Dialog.Root>
   );

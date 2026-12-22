@@ -4,6 +4,7 @@ import { accentSlots } from '../../internal/accent';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { META_TEXT, hasContent } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import { useMPLocale } from '../../internal/locale';
 import { checkServerLocale, intlLocale } from '../../internal/intl';
 import type { MPColor, MPOrientation, MPSize } from '../../types';
@@ -230,7 +231,7 @@ export const MPSlider = React.forwardRef<HTMLDivElement, MPSliderProps>(function
     orientation = 'horizontal',
     size: sizeProp,
     color: colorProp,
-    disabled = false,
+    disabled: disabledProp = false,
     name,
     'aria-label': ariaLabel,
     className,
@@ -239,6 +240,7 @@ export const MPSlider = React.forwardRef<HTMLDivElement, MPSliderProps>(function
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const color = useMPColor(colorProp);
   const locale = useMPLocale(localeProp);
   const vertical = orientation === 'vertical';

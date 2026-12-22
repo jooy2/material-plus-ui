@@ -8,6 +8,7 @@ import { MPStateLayer } from '../../internal/StateLayer';
 import { MPSupportingText } from '../../internal/SupportingText';
 import { META_TEXT, PROSE_TEXT, hasContent } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPOrientation, MPSize } from '../../types';
 
 /**
@@ -56,12 +57,15 @@ const DOT: Record<MPSize, { ring: string; fill: string; halo: string }> = {
  */
 interface MPRadioGroupContextValue {
   size: MPSize;
+  /** The whole group is unavailable. */
+  disabled: boolean;
   readOnly: boolean;
   invalid: boolean;
 }
 
 const MPRadioGroupContext = React.createContext<MPRadioGroupContextValue>({
   size: 'md',
+  disabled: false,
   readOnly: false,
   invalid: false
 });
@@ -92,10 +96,13 @@ export interface MPRadioProps {
  * the only place they can be set once and mean the same thing for every option.
  */
 export const MPRadio = React.forwardRef<HTMLElement, MPRadioProps>(function MPRadio(
-  { value, label, description, disabled = false, id, className, style },
+  { value, label, description, disabled: disabledProp = false, id, className, style },
   ref
 ) {
   const group = React.useContext(MPRadioGroupContext);
+  // A disabled group stops every option in it, so it is drawn on every one of
+  // them, a `disabled={false}` included.
+  const disabled = useMPDisabled(disabledProp || group.disabled);
   const dot = DOT[group.size];
   const generatedId = React.useId();
   const fieldId = id ?? generatedId;
@@ -298,7 +305,7 @@ export const MPRadioGroup = React.forwardRef<HTMLDivElement, MPRadioGroupProps>(
       size: sizeProp,
       color: colorProp,
       required = false,
-      disabled = false,
+      disabled: disabledProp = false,
       readOnly = false,
       name,
       children,
@@ -308,12 +315,16 @@ export const MPRadioGroup = React.forwardRef<HTMLDivElement, MPRadioGroupProps>(
     ref
   ) {
     const size = useMPSize(sizeProp);
+    const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const invalid = hasContent(errorMessage);
     const family: MPColor = invalid ? 'error' : color;
     const labelId = React.useId();
 
-    const context = React.useMemo(() => ({ size, readOnly, invalid }), [size, readOnly, invalid]);
+    const context = React.useMemo(
+      () => ({ size, disabled, readOnly, invalid }),
+      [size, disabled, readOnly, invalid]
+    );
 
     return (
       <MPRadioGroupContext.Provider value={context}>

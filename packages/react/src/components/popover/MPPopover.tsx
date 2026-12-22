@@ -17,6 +17,7 @@ import {
 } from '../../internal/scale';
 import { FADE, PORTAL_LAYER } from '../../internal/surface';
 import { useMPSize } from '../../internal/config';
+import { MPFieldsetScope } from '../../internal/fieldset';
 import type { MPAlign, MPSide, MPSize } from '../../types';
 
 /**
@@ -236,82 +237,86 @@ export function MPPopover({
       {trigger ? <Popover.Trigger render={trigger} /> : null}
 
       <Popover.Portal>
-        <Popover.Positioner
-          className={PORTAL_LAYER}
-          side={side}
-          align={align}
-          sideOffset={sideOffset}
-          alignOffset={alignOffset}
-        >
-          <Popover.Popup
-            data-mp-size={size}
-            className={[
-              'mp-popover rounded-mp-md relative flex flex-col outline-none',
-              'bg-mp-surface-container text-mp-on-surface shadow-mp-2',
-              'box-border',
-              SHEET_PAD[size],
-              SHEET_GAP[size],
-              PROSE_TEXT[size],
-              width === undefined ? MAX_WIDTH[size] : '',
-              FADE,
-              className ?? ''
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={{
-              // The escape hatch, and it has to be an inline style rather than a
-              // class: Tailwind finds classes by scanning source text, so an
-              // arbitrary `max-w-[720px]` built from a prop generates no rule.
-              ...(width === undefined ? null : { maxWidth: cssLength(width) }),
-              ...style
-            }}
+        <MPFieldsetScope value={false}>
+          <Popover.Positioner
+            className={PORTAL_LAYER}
+            side={side}
+            align={align}
+            sideOffset={sideOffset}
+            alignOffset={alignOffset}
           >
-            {arrow ? (
-              <Popover.Arrow
-                // Base UI positions the wedge and reports which side it ended up
-                // on. It is drawn pointing down once and turned to match — a
-                // rotation of a glyph, which is the one allowance the rule
-                // against moving a surface makes.
-                className={POPUP_ARROW_TURN}
-              >
-                <PopupArrow size={arrowSize} fill="var(--_mp-color-surface-container)" />
-              </Popover.Arrow>
-            ) : null}
+            <Popover.Popup
+              data-mp-size={size}
+              className={[
+                'mp-popover rounded-mp-md relative flex flex-col outline-none',
+                'bg-mp-surface-container text-mp-on-surface shadow-mp-2',
+                'box-border',
+                SHEET_PAD[size],
+                SHEET_GAP[size],
+                PROSE_TEXT[size],
+                width === undefined ? MAX_WIDTH[size] : '',
+                FADE,
+                className ?? ''
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                // The escape hatch, and it has to be an inline style rather than a
+                // class: Tailwind finds classes by scanning source text, so an
+                // arbitrary `max-w-[720px]` built from a prop generates no rule.
+                ...(width === undefined ? null : { maxWidth: cssLength(width) }),
+                ...style
+              }}
+            >
+              {arrow ? (
+                <Popover.Arrow
+                  // Base UI positions the wedge and reports which side it ended up
+                  // on. It is drawn pointing down once and turned to match — a
+                  // rotation of a glyph, which is the one allowance the rule
+                  // against moving a surface makes.
+                  className={POPUP_ARROW_TURN}
+                >
+                  <PopupArrow size={arrowSize} fill="var(--_mp-color-surface-container)" />
+                </Popover.Arrow>
+              ) : null}
 
-            {hasHeader || showClose ? (
-              <div className="flex shrink-0 items-start gap-3">
-                <div className="flex min-w-0 flex-1 flex-col">
-                  {hasContent(title) ? (
-                    <Popover.Title className={`m-0 ${SHEET_TITLE[size]}`}>{title}</Popover.Title>
-                  ) : null}
-                  {hasContent(description) ? (
-                    <Popover.Description className={`text-mp-on-surface-variant m-0 ${META_TEXT}`}>
-                      {description}
-                    </Popover.Description>
+              {hasHeader || showClose ? (
+                <div className="flex shrink-0 items-start gap-3">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    {hasContent(title) ? (
+                      <Popover.Title className={`m-0 ${SHEET_TITLE[size]}`}>{title}</Popover.Title>
+                    ) : null}
+                    {hasContent(description) ? (
+                      <Popover.Description
+                        className={`text-mp-on-surface-variant m-0 ${META_TEXT}`}
+                      >
+                        {description}
+                      </Popover.Description>
+                    ) : null}
+                  </div>
+
+                  {showClose ? (
+                    <Popover.Close
+                      aria-label={closeLabel ?? messages.close}
+                      className={[
+                        'group text-mp-on-surface-variant relative flex size-8 shrink-0',
+                        'rounded-mp-full -m-1 cursor-pointer items-center justify-center',
+                        'appearance-none border-0 bg-transparent',
+                        'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
+                        'focus-visible:outline-solid outline-none'
+                      ].join(' ')}
+                    >
+                      <MPStateLayer />
+                      <MPIcon icon={CloseIcon} size={18} />
+                    </Popover.Close>
                   ) : null}
                 </div>
+              ) : null}
 
-                {showClose ? (
-                  <Popover.Close
-                    aria-label={closeLabel ?? messages.close}
-                    className={[
-                      'group text-mp-on-surface-variant relative flex size-8 shrink-0',
-                      'rounded-mp-full -m-1 cursor-pointer items-center justify-center',
-                      'appearance-none border-0 bg-transparent',
-                      'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
-                      'focus-visible:outline-solid outline-none'
-                    ].join(' ')}
-                  >
-                    <MPStateLayer />
-                    <MPIcon icon={CloseIcon} size={18} />
-                  </Popover.Close>
-                ) : null}
-              </div>
-            ) : null}
-
-            {hasContent(children) ? <div className="min-w-0">{children}</div> : null}
-          </Popover.Popup>
-        </Popover.Positioner>
+              {hasContent(children) ? <div className="min-w-0">{children}</div> : null}
+            </Popover.Popup>
+          </Popover.Positioner>
+        </MPFieldsetScope>
       </Popover.Portal>
     </Popover.Root>
   );

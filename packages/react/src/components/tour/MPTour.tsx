@@ -20,6 +20,7 @@ import {
   hasContent
 } from '../../internal/scale';
 import { MPStateLayer } from '../../internal/StateLayer';
+import { MPFieldsetScope } from '../../internal/fieldset';
 import { FADE, PORTAL_LAYER } from '../../internal/surface';
 import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import type { MPAlign, MPColor, MPSide, MPSize, MPSlots } from '../../types';
@@ -516,139 +517,141 @@ export function MPTour({
       ) : null}
 
       <Popover.Portal>
-        <Popover.Positioner
-          className={PORTAL_LAYER}
-          side={current?.side ?? 'bottom'}
-          align={current?.align ?? 'center'}
-          sideOffset={selector ? 10 : 0}
-          collisionPadding={12}
-          anchor={anchor}
-        >
-          <Popover.Popup
-            data-mp-size={size}
-            className={[
-              'mp-tour rounded-mp-md relative box-border flex flex-col outline-none',
-              'bg-mp-surface-container text-mp-on-surface shadow-mp-3',
-              SHEET_PAD[size],
-              SHEET_GAP[size],
-              PROSE_TEXT[size],
-              MAX_WIDTH[size],
-              FADE,
-              className ?? ''
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            style={{ ...accentSlots(color), ...style }}
+        <MPFieldsetScope value={false}>
+          <Popover.Positioner
+            className={PORTAL_LAYER}
+            side={current?.side ?? 'bottom'}
+            align={current?.align ?? 'center'}
+            sideOffset={selector ? 10 : 0}
+            collisionPadding={12}
+            anchor={anchor}
           >
-            {titled ? (
-              <div className="flex items-start gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  {hasContent(current?.title) ? (
-                    <Popover.Title
-                      className={[
-                        'text-mp-on-surface m-0 font-medium',
-                        SHEET_TITLE[size],
-                        classNames?.title ?? ''
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    >
-                      {current?.title}
-                    </Popover.Title>
-                  ) : null}
-
-                  {hasContent(current?.content) ? (
-                    <Popover.Description
-                      className={[
-                        'text-mp-on-surface-variant m-0 min-w-0',
-                        classNames?.content ?? ''
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    >
-                      {current?.content}
-                    </Popover.Description>
-                  ) : null}
-                </div>
-
-                {dismissible ? (
-                  <button
-                    type="button"
-                    aria-label={common.close}
-                    onClick={() => setOpen(false)}
-                    className={[
-                      'group/close rounded-mp-full text-mp-on-surface-variant relative -me-1 -mt-1',
-                      'flex size-8 shrink-0 cursor-pointer items-center justify-center',
-                      'appearance-none border-0 bg-transparent font-[inherit]',
-                      'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-1',
-                      'focus-visible:outline-solid outline-none',
-                      classNames?.close ?? ''
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <MPStateLayer className="group-hover/close:opacity-8 group-focus-visible/close:opacity-10" />
-                    <MPIcon icon={CloseIcon} size={CONTROL_ICON[size]} />
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-
-            <span className={VISUALLY_HIDDEN} aria-live="polite">
-              {spoken}
-            </span>
-
-            <div
-              className={['flex items-center gap-2', classNames?.footer ?? '']
+            <Popover.Popup
+              data-mp-size={size}
+              className={[
+                'mp-tour rounded-mp-md relative box-border flex flex-col outline-none',
+                'bg-mp-surface-container text-mp-on-surface shadow-mp-3',
+                SHEET_PAD[size],
+                SHEET_GAP[size],
+                PROSE_TEXT[size],
+                MAX_WIDTH[size],
+                FADE,
+                className ?? ''
+              ]
                 .filter(Boolean)
                 .join(' ')}
+              style={{ ...accentSlots(color), ...style }}
             >
-              {/*
+              {titled ? (
+                <div className="flex items-start gap-3">
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    {hasContent(current?.title) ? (
+                      <Popover.Title
+                        className={[
+                          'text-mp-on-surface m-0 font-medium',
+                          SHEET_TITLE[size],
+                          classNames?.title ?? ''
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {current?.title}
+                      </Popover.Title>
+                    ) : null}
+
+                    {hasContent(current?.content) ? (
+                      <Popover.Description
+                        className={[
+                          'text-mp-on-surface-variant m-0 min-w-0',
+                          classNames?.content ?? ''
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {current?.content}
+                      </Popover.Description>
+                    ) : null}
+                  </div>
+
+                  {dismissible ? (
+                    <button
+                      type="button"
+                      aria-label={common.close}
+                      onClick={() => setOpen(false)}
+                      className={[
+                        'group/close rounded-mp-full text-mp-on-surface-variant relative -me-1 -mt-1',
+                        'flex size-8 shrink-0 cursor-pointer items-center justify-center',
+                        'appearance-none border-0 bg-transparent font-[inherit]',
+                        'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-1',
+                        'focus-visible:outline-solid outline-none',
+                        classNames?.close ?? ''
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
+                      <MPStateLayer className="group-hover/close:opacity-8 group-focus-visible/close:opacity-10" />
+                      <MPIcon icon={CloseIcon} size={CONTROL_ICON[size]} />
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <span className={VISUALLY_HIDDEN} aria-live="polite">
+                {spoken}
+              </span>
+
+              <div
+                className={['flex items-center gap-2', classNames?.footer ?? '']
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {/*
                 Where the reader is, drawn rather than only announced: a tour is
                 an interruption, and the first thing anybody wants to know about
                 one is how long it goes on for.
               */}
-              <span className={`text-mp-on-surface-variant shrink-0 tabular-nums ${META_TEXT}`}>
-                {fillMessage(messages.position, {
-                  index: String(index + 1),
-                  total: String(steps.length)
-                })}
-              </span>
+                <span className={`text-mp-on-surface-variant shrink-0 tabular-nums ${META_TEXT}`}>
+                  {fillMessage(messages.position, {
+                    index: String(index + 1),
+                    total: String(steps.length)
+                  })}
+                </span>
 
-              <div className="ms-auto flex items-center gap-1">
-                {skippable && !last ? (
+                <div className="ms-auto flex items-center gap-1">
+                  {skippable && !last ? (
+                    <MPButton
+                      size={buttonSize}
+                      variant="text"
+                      color="secondary"
+                      onClick={() => setOpen(false)}
+                    >
+                      {messages.skip}
+                    </MPButton>
+                  ) : null}
+
+                  {!first ? (
+                    <MPButton
+                      size={buttonSize}
+                      variant="outlined"
+                      color={color}
+                      onClick={() => goTo(index - 1)}
+                    >
+                      {messages.previous}
+                    </MPButton>
+                  ) : null}
+
                   <MPButton
                     size={buttonSize}
-                    variant="text"
-                    color="secondary"
-                    onClick={() => setOpen(false)}
-                  >
-                    {messages.skip}
-                  </MPButton>
-                ) : null}
-
-                {!first ? (
-                  <MPButton
-                    size={buttonSize}
-                    variant="outlined"
                     color={color}
-                    onClick={() => goTo(index - 1)}
+                    onClick={() => (last ? finish() : goTo(index + 1))}
                   >
-                    {messages.previous}
+                    {last ? messages.done : messages.next}
                   </MPButton>
-                ) : null}
-
-                <MPButton
-                  size={buttonSize}
-                  color={color}
-                  onClick={() => (last ? finish() : goTo(index + 1))}
-                >
-                  {last ? messages.done : messages.next}
-                </MPButton>
+                </div>
               </div>
-            </div>
-          </Popover.Popup>
-        </Popover.Positioner>
+            </Popover.Popup>
+          </Popover.Positioner>
+        </MPFieldsetScope>
       </Popover.Portal>
     </Popover.Root>
   );

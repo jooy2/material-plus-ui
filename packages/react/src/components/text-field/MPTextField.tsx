@@ -7,6 +7,7 @@ import { VisibilityIcon, VisibilityOffIcon } from '../../constants/icons';
 import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { TEXT_FIELD } from '../../internal/messages/text-field';
 import { useMPFloatingLabel, useMPSize } from '../../internal/config';
+import { useMPDisabled } from '../../internal/fieldset';
 import type { MPMessages } from '../../internal/i18n';
 import type { MPControlEventProps, MPSize, MPStyleProps } from '../../types';
 
@@ -317,7 +318,7 @@ export const MPTextField = React.forwardRef<
     readOnly = false,
     autoFocus = false,
     size: sizeProp,
-    disabled = false,
+    disabled: disabledProp = false,
     disableEnterKey = false,
     rows,
     maxLength,
@@ -332,6 +333,7 @@ export const MPTextField = React.forwardRef<
   ref
 ) {
   const size = useMPSize(sizeProp);
+  const disabled = useMPDisabled(disabledProp);
   const floatingLabel = useMPFloatingLabel(floatingLabelProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(TEXT_FIELD, locale, passwordLabels);
