@@ -87,7 +87,7 @@ registerMPMessages(ko);
 
 From then on `locale="ko"` — on a provider or on a component — resolves exactly as it would have if the table had been built in, because it is the same table.
 
-This is the one thing on this page that is not free. A table of every string in every language is twenty kilobytes, and a component that says one word held a static import chain down to all of it: `MPButton` says _Loading_, and a page that rendered a button carried Thai to do it. Nothing in the library imports the tables now, so a bundler leaves out the ones you did not ask for. English costs about a kilobyte; each language you register costs about six hundred bytes more.
+This is the one thing on this page that is not free. A table of every string in every language is twenty kilobytes, and a component that says one word held a static import chain down to all of it: `MPButton` says _Loading_, and a page that rendered a button carried Thai to do it. Nothing in the library imports the tables now, so a bundler leaves out the ones you did not ask for. English costs about a kilobyte; each language you register costs about one and a half more.
 
 Register them all if that is what you want — it is the same cost the library used to charge everybody:
 

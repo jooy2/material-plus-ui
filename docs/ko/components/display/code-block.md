@@ -56,7 +56,7 @@ MPCodeBlock(code: source, language: 'dart', highlighter: highlightWithMyPackage)
 
 ::: fw react
 
-highlight.js가 칠하고, 이 라이브러리에서 동적 import로 불러오는 유일한 것입니다. 문법은 40킬로바이트씩 서른네 개라서 자기 청크로 옵니다. 한 번에 한 언어씩, 그리고 칠해 달라고 한 블록에만.
+highlight.js가 칠하고, 이 라이브러리에서 동적 import로 불러오는 유일한 것입니다. 문법 서른네 개를 합치면 57킬로바이트라서 자기 청크로 옵니다. 한 번에 한 언어씩, 그리고 칠해 달라고 한 블록에만.
 
 페이지 입장에서 그 말은 이렇습니다.
 

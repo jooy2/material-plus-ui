@@ -219,7 +219,7 @@ This is on the stack rather than composed from outside for one reason: the items
 
 ::: fw react
 
-It is also why `MPStack` is 2.1 kB rather than the 0.9 kB the layout alone would come to — it reads the same effect table `MPAnimateFade` does. That is a real cost and it is written down here rather than left to be found: a stack of four faces with no `transition` is paying for six effects it will never run.
+It is also why `MPStack` is 2.4 kB rather than the 0.9 kB the layout alone would come to — it reads the same effect table `MPAnimateFade` does. That is a real cost and it is written down here rather than left to be found: a stack of four faces with no `transition` is paying for six effects it will never run.
 
 :::
 

@@ -84,7 +84,7 @@ This is **finished CSS**: the design tokens and the real rules behind every util
 
 ### If you only render a few components
 
-The sheet above is every rule the library has, and for most projects that is the right trade: one line, and never a thought about which components are on the page. It is also 175.9 kB — 23.9 kB compressed — whether the page renders one component or all of them, because Tailwind generates from a file scan and not from your imports.
+The sheet above is every rule the library has, and for most projects that is the right trade: one line, and never a thought about which components are on the page. It is also 178.4 kB — 24.1 kB compressed — whether the page renders one component or all of them, because Tailwind generates from a file scan and not from your imports.
 
 So the package also ships the same rules cut along the same seams the components are: the tokens once, and a sheet per component.
 
@@ -98,10 +98,10 @@ import 'material-plus-ui/styles/text-field.css';
 
 | Components on the page | The whole sheet | Tokens plus a sheet each |
 | ---------------------- | --------------- | ------------------------ |
-| 1                      | 23.9 kB         | 6.4 kB                   |
-| 5                      | 23.9 kB         | 9.6 kB                   |
-| 10                     | 23.9 kB         | 13.0 kB                  |
-| 40 or more             | 23.9 kB         | 23.9 kB and climbing     |
+| 1                      | 24.1 kB         | 6.5 kB                   |
+| 5                      | 24.1 kB         | 9.7 kB                   |
+| 10                     | 24.1 kB         | 13.3 kB                  |
+| 40 or more             | 24.1 kB         | 24.1 kB and climbing     |
 
 Compressed, as a bundler would concatenate them, and against the same sets the bundle table below uses. The sheets repeat each other — `flex` is in a dozen of them — so their total climbs faster than the whole sheet's does and eventually passes it, at around forty components. Past that, `styles.css` is both smaller and one line.
 
@@ -465,7 +465,7 @@ None of that is a promise. It is what one version of Tailwind emits, it is per p
 
   One thing to know before reaching for it, because it catches people twice: **`!important` reverses the layer order.** Ordinary declarations outside a layer beat every layered one, which is the rule the theming advice above rests on. Important ones go the other way — the earliest layer wins and unlayered comes last. So an `!` in a plain stylesheet does _not_ beat a page's own `[&_h3]:my-7.5!`, which is a Tailwind utility and therefore inside `@layer utilities`: to win, yours has to carry `!` **and** sit in a layer declared before `utilities`. Two unlayered `!` declarations are back to ordinary specificity and source order.
 
-The library ships no class merger of its own, deliberately. `tailwind-merge` is the tool for this and it is a good one, but it would be a runtime dependency on every component — against 3.8 kB for a button on its own — and its class groups would have to be taught every `mp-` token this package adds, in step. Merging at the call site is one line and costs the projects that do not need it nothing.
+The library ships no class merger of its own, deliberately. `tailwind-merge` is the tool for this and it is a good one, but it would be a runtime dependency on every component — against 3.9 kB for a button on its own — and its class groups would have to be taught every `mp-` token this package adds, in step. Merging at the call site is one line and costs the projects that do not need it nothing.
 
 ### The class hooks, and Tailwind's underscore
 
@@ -502,16 +502,16 @@ Gzipped, from a real bundler, with React and `@base-ui/react` held external — 
 | On the page           | JavaScript | Stylesheet, split |
 | --------------------- | ---------- | ----------------- |
 | `MPBox` alone         | 1.7 kB     | 6.5 kB            |
-| `MPButton` alone      | 3.8 kB     | 6.4 kB            |
-| Five components       | 10.1 kB    | 9.6 kB            |
-| Ten components        | 14.7 kB    | 13.0 kB           |
-| Every export there is | 139.5 kB   | 23.9 kB           |
+| `MPButton` alone      | 3.9 kB     | 6.5 kB            |
+| Five components       | 10.3 kB    | 9.7 kB            |
+| Ten components        | 16.2 kB    | 13.3 kB           |
+| Every export there is | 143.5 kB   | 24.1 kB           |
 
 The last row leaves out one thing on purpose: `MPCodeBlock`'s grammars are 57.2 kB more, fetched only when a block colours something and never at all on a page that has none. `npm run measure` prints it as a separate figure for that reason.
 
 Two things to read off it. The first column is marginal: a component you did not import is not in it, which is what `sideEffects`, the build's `@__PURE__` annotations and a message table per namespace are all for. The second column is not marginal — a stylesheet is a file you either imported or did not — so it assumes the list of sheets matches what the page renders.
 
-Base UI is the larger half of a real download and is in neither column. Five components come to 21.9 kB with it bundled in and ten to 105.4 kB, but it is a peer dependency: shared with anything else that uses it, and versioned by you.
+Base UI is the larger half of a real download and is in neither column. Five components come to 22.6 kB with it bundled in and ten to 110.9 kB, but it is a peer dependency: shared with anything else that uses it, and versioned by you.
 
 Both sets of figures are printed by the build rather than remembered, so they cannot quietly stop being true.
 

@@ -219,7 +219,7 @@ MPStack(ring: true, ringRadius: BorderRadius.circular(12), children: cards)
 
 ::: fw react
 
-`MPStack`이 레이아웃만으로 계산되는 0.9 kB가 아니라 2.1 kB인 이유이기도 합니다. `MPAnimateFade`가 읽는 것과 같은 효과 테이블을 읽습니다. 그것은 실제 비용이고, 나중에 발견되게 두는 대신 여기 적어 둡니다. `transition` 없이 얼굴 넷을 쌓은 스택은 절대 돌리지 않을 효과 여섯 개의 값을 치르고 있습니다.
+`MPStack`이 레이아웃만으로 계산되는 0.9 kB가 아니라 2.4 kB인 이유이기도 합니다. `MPAnimateFade`가 읽는 것과 같은 효과 테이블을 읽습니다. 그것은 실제 비용이고, 나중에 발견되게 두는 대신 여기 적어 둡니다. `transition` 없이 얼굴 넷을 쌓은 스택은 절대 돌리지 않을 효과 여섯 개의 값을 치르고 있습니다.
 
 :::
 

@@ -56,7 +56,7 @@ Return `null` for a language the highlighter does not know, and the block draws 
 
 ::: fw react
 
-highlight.js does it, and it is the one thing in this library reached through a dynamic import. The grammars are forty kilobytes and there are thirty-four of them, so they arrive as their own chunk — one language at a time, and only for a block that asked to be coloured.
+highlight.js does it, and it is the one thing in this library reached through a dynamic import. There are thirty-four grammars and they come to 57 kilobytes, so they arrive as their own chunk — one language at a time, and only for a block that asked to be coloured.
 
 What that means for a page:
 

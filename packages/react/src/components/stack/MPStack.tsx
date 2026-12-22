@@ -223,7 +223,7 @@ const OVERLAP: Record<MPSize, string> = {
  *
  * ## What `transition` costs
  *
- * 2.1 kB gzipped against the 0.9 kB the layout alone would come to, because it
+ * 2.4 kB gzipped against the 0.9 kB the layout alone would come to, because it
  * reads the same effect tables `MPAnimateFade` does. It is here rather than
  * composed from outside because the items are inside wrappers this component
  * builds and nothing outside can reach them — but a stack of four faces with no

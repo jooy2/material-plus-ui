@@ -3,7 +3,7 @@
  *
  * `dist/styles.css` is one file with every rule in it, and for the project that
  * imports one line and stops thinking about CSS that is the right shape. It is
- * also 104 kB, all of it, for a page that renders an `MPBox` — because Tailwind
+ * also well over 100 kB, all of it, for a page that renders an `MPBox` — because Tailwind
  * generates from a *file scan* and not from an import graph, so what a consumer
  * imports has no bearing on what the scan found.
  *
