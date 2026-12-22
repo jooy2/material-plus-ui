@@ -97,8 +97,12 @@ class MPSnackbarOptions {
   final Widget? message;
 
   /// How long before it dismisses itself. [Duration.zero] keeps it up until it
-  /// is closed, which is the right answer for anything the reader has to act
-  /// on. Left out, the provider's.
+  /// is closed.
+  ///
+  /// Left out, it is the provider's, and a snackbar with an action stays up as
+  /// well: a reader who needs longer than that to reach the button would find it
+  /// gone. Its time starts once the action has been pressed. A time given here
+  /// is kept to either way.
   final Duration? timeout;
 
   /// How urgently it asks to be read out. [MPSnackbarPriority.low] when left
@@ -412,6 +416,9 @@ class _Entry {
   /// On its way out: off the clock, and not to be closed a second time.
   bool closing = false;
 
+  /// The action it has now has been pressed, so it has nothing left to wait for.
+  bool answered = false;
+
   void dispose() {
     clock?.cancel();
     curve.dispose();
@@ -562,9 +569,13 @@ class _MPSnackbarProviderState extends State<MPSnackbarProvider>
       entry
         ..options = entry.options._merge(options)
         ..loading = loading;
+
+      if (options.actionLabel != null) {
+        entry.answered = false;
+      }
     });
 
-    final Duration timeout = entry.options.timeout ?? widget.timeout;
+    final Duration timeout = _timeoutOf(entry);
     final bool wanted = !entry.loading && timeout > Duration.zero;
 
     if (!wanted) {
@@ -633,6 +644,27 @@ class _MPSnackbarProviderState extends State<MPSnackbarProvider>
     return null;
   }
 
+  /// How long [entry] is up for: its own time, or none while its action waits
+  /// for an answer, or the provider's.
+  Duration _timeoutOf(_Entry entry) {
+    final bool waiting = entry.options.actionLabel != null && !entry.answered;
+
+    return entry.options.timeout ?? (waiting ? Duration.zero : widget.timeout);
+  }
+
+  /// The action of [entry] was pressed. Its usual time starts before the
+  /// caller's own handler runs, so one that closes the snackbar or gives it
+  /// another action has the last word.
+  void _answerAction(_Entry entry) {
+    entry.answered = true;
+
+    if (entry.options.timeout == null && !entry.closing) {
+      _schedule(entry);
+    }
+
+    entry.options.onAction?.call();
+  }
+
   /// Gives [entry] a fresh clock, running unless something holds the stack.
   ///
   /// A snackbar pushed out of sight by the limit keeps its clock, as it does in
@@ -642,7 +674,7 @@ class _MPSnackbarProviderState extends State<MPSnackbarProvider>
     entry.clock?.cancel();
     entry.clock = null;
 
-    final Duration timeout = entry.options.timeout ?? widget.timeout;
+    final Duration timeout = _timeoutOf(entry);
 
     if (entry.loading || timeout <= Duration.zero) {
       return;
@@ -869,6 +901,7 @@ class _MPSnackbarProviderState extends State<MPSnackbarProvider>
       size: _size,
       showClose: widget.showClose,
       closeLabel: closeLabel,
+      onAction: () => _answerAction(entry),
       onClose: () => _dismiss(entry),
     );
 
@@ -964,6 +997,7 @@ class _Plate extends StatelessWidget {
     required this.size,
     required this.showClose,
     required this.closeLabel,
+    required this.onAction,
     required this.onClose,
   });
 
@@ -972,6 +1006,7 @@ class _Plate extends StatelessWidget {
   final MPSize size;
   final bool showClose;
   final String closeLabel;
+  final VoidCallback onAction;
   final VoidCallback onClose;
 
   @override
@@ -1019,7 +1054,7 @@ class _Plate extends StatelessWidget {
           ),
         ),
         if (options.actionLabel != null)
-          _Action(label: options.actionLabel!, color: action, onPressed: options.onAction),
+          _Action(label: options.actionLabel!, color: action, onPressed: onAction),
         if (showClose)
           MPSheetCloseButton(
             label: closeLabel,
@@ -1066,7 +1101,7 @@ class _Action extends StatelessWidget {
 
   final Widget label;
   final Color color;
-  final VoidCallback? onPressed;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {

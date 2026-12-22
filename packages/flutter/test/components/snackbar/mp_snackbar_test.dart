@@ -718,4 +718,69 @@ void main() {
       expect(find.text('Saved'), findsNothing);
     });
   });
+
+  group('a snackbar with an action', () {
+    testWidgets('stays until the action is pressed, and then for the usual time', (
+      WidgetTester tester,
+    ) async {
+      int undone = 0;
+      final MPSnackbarController controller = await _provider(tester);
+
+      controller.add(
+        MPSnackbarOptions(
+          message: const Text('Deleted'),
+          actionLabel: const Text('Undo'),
+          onAction: () => undone += 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(minutes: 10));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      expect(undone, 1);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.text('Deleted'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsNothing);
+    });
+
+    testWidgets('keeps to a timeout of its own', (WidgetTester tester) async {
+      final MPSnackbarController controller = await _provider(tester);
+
+      controller.add(
+        const MPSnackbarOptions(
+          message: Text('Deleted'),
+          actionLabel: Text('Undo'),
+          timeout: Duration(seconds: 8),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 7));
+      expect(find.text('Deleted'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Deleted'), findsNothing);
+    });
+
+    testWidgets('waits again for an action it is given later', (WidgetTester tester) async {
+      final MPSnackbarController controller = await _provider(tester);
+      final String id = controller.add(const MPSnackbarOptions(message: Text('Sending')));
+
+      await tester.pumpAndSettle();
+      controller.update(
+        id,
+        const MPSnackbarOptions(message: Text('Not sent'), actionLabel: Text('Retry')),
+      );
+      await tester.pump(const Duration(minutes: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Not sent'), findsOneWidget);
+
+      controller.close(id);
+      await tester.pumpAndSettle();
+      expect(find.text('Not sent'), findsNothing);
+    });
+  });
 }
