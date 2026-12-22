@@ -162,7 +162,13 @@ class _MPRatingState extends State<MPRating> {
   /// pressed. `null` is "the pointer is not on the row", not "no stars".
   double? _hovered;
 
-  double get _value => widget.value ?? _own;
+  double get _value {
+    final double value = widget.value ?? _own;
+
+    // An average of no ratings is nought divided by nought, and that is no
+    // rating.
+    return value.isNaN ? 0 : value;
+  }
 
   bool get _disabled => widget.disabled || MPFieldsetScope.disabledOf(context);
 
@@ -170,9 +176,13 @@ class _MPRatingState extends State<MPRating> {
 
   int get _stars => widget.count < 1 ? 1 : widget.count;
 
-  double get _step => widget.precision > 0 && widget.precision <= 1 ? widget.precision : 1;
+  /// How many equal parts a star is cut into. Whole, so every star ends on its
+  /// own number: a step of 0.4 laid three to a star would end the first at 1.2
+  /// and the last past [MPRating.count].
+  int get _stepsPerStar =>
+      widget.precision > 0 && widget.precision <= 1 ? (1 / widget.precision).round() : 1;
 
-  int get _stepsPerStar => (1 / _step).round();
+  double get _step => 1 / _stepsPerStar;
 
   @override
   void didUpdateWidget(MPRating oldWidget) {

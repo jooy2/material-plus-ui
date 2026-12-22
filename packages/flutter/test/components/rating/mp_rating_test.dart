@@ -286,4 +286,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(_fills(tester).first, 1);
   });
+
+  group('a precision that does not divide a star', () {
+    testWidgets('cuts every star into whole parts, so the row ends on its count', (
+      WidgetTester tester,
+    ) async {
+      final List<double> scores = <double>[];
+      final FocusNode node = FocusNode();
+      addTearDown(node.dispose);
+
+      await tester.pumpWidget(
+        host(
+          width: 400,
+          MPRating(precision: 0.4, initialValue: 4, focusNode: node, onChanged: scores.add),
+        ),
+      );
+      node.requestFocus();
+      await tester.pump();
+
+      for (int press = 0; press < 5; press += 1) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+      }
+
+      expect(scores, <double>[4.3333, 4.6667, 5]);
+    });
+  });
+
+  testWidgets('reads a score that is not a number as no score', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(host(width: 400, const MPRating(value: double.nan, readOnly: true)));
+
+    expect(tester.takeException(), isNull);
+    expect(find.bySemanticsLabel(RegExp('NaN')), findsNothing);
+
+    await tester.pumpWidget(host(width: 400, const MPRating(value: double.nan)));
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
 }
