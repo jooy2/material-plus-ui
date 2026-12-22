@@ -34,6 +34,26 @@ export function linkRel(target: string | undefined, rel: string | undefined): st
 }
 
 /**
+ * Whether a press on a link is the browser's to answer, in another tab, another
+ * window or a file.
+ *
+ * A component that keeps its own idea of where the reader is has to leave it
+ * alone then: they asked for the other page and stayed on this one.
+ */
+export function opensElsewhere(
+  event: Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>,
+  target?: string
+): boolean {
+  return (
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    (target !== undefined && target !== '' && target !== '_self')
+  );
+}
+
+/**
  * The characters a browser throws away before it looks at a scheme.
  *
  * A tab inside the word and a space in front of it are both `javascript:` by the

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
-import { linkRel } from '../../internal/link';
+import { linkRel, opensElsewhere } from '../../internal/link';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { hasContent } from '../../internal/scale';
 import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
@@ -436,7 +436,10 @@ export const MPBottomNavigationItem = React.forwardRef<HTMLElement, MPBottomNavi
         return;
       }
 
-      bar.change(value);
+      if (!opensElsewhere(event, target)) {
+        bar.change(value);
+      }
+
       onClick?.(event as React.MouseEvent<HTMLButtonElement>);
     };
 

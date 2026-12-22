@@ -315,3 +315,53 @@ describe('MPBottomNavigation', () => {
     });
   });
 });
+
+describe('a destination that opens somewhere else', () => {
+  /** Stops the browser before it leaves the page the test is on. */
+  const stay = (event: React.MouseEvent) => event.preventDefault();
+
+  const Links = ({ onValueChange }: { onValueChange: () => void }) => (
+    <div onClick={stay}>
+      <MPBottomNavigation defaultValue="home" onValueChange={onValueChange}>
+        <MPBottomNavigationItem value="home" href="#home">
+          Home
+        </MPBottomNavigationItem>
+        <MPBottomNavigationItem value="search" href="#search">
+          Search
+        </MPBottomNavigationItem>
+        <MPBottomNavigationItem value="help" href="#help" target="_blank">
+          Help
+        </MPBottomNavigationItem>
+      </MPBottomNavigation>
+    </div>
+  );
+
+  it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])(
+    'stays on the page it is on for a press with %s',
+    async (modifier) => {
+      const onValueChange = vi.fn();
+      const screen = await render(<Links onValueChange={onValueChange} />);
+
+      screen
+        .getByRole('link', { name: 'Search' })
+        .element()
+        .dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true })
+        );
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      await expect
+        .element(screen.getByRole('link', { name: 'Home' }))
+        .toHaveAttribute('aria-current', 'page');
+    }
+  );
+
+  it('stays on it for a link to a new tab', async () => {
+    const onValueChange = vi.fn();
+    const screen = await render(<Links onValueChange={onValueChange} />);
+
+    (screen.getByRole('link', { name: 'Help' }).element() as HTMLElement).click();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});

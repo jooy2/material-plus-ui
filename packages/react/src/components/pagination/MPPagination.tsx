@@ -16,6 +16,7 @@ import { MPStateLayer } from '../../internal/StateLayer';
 import { CONTROL_ICON, CONTROL_TEXT } from '../../internal/scale';
 import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { opensElsewhere } from '../../internal/link';
 import type { MPColor, MPSize, MPStyleProps } from '../../types';
 
 /** The words the row says on its own behalf. */
@@ -296,7 +297,7 @@ export const MPPagination = React.forwardRef<HTMLElement, MPPaginationProps>(fun
   const press = (event: React.MouseEvent<HTMLElement>, to: number) => {
     // A press carrying a modifier is the reader asking the browser for something
     // — a new tab, a new window, a saved copy. Never ours to cancel.
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    if (opensElsewhere(event)) {
       return;
     }
 
