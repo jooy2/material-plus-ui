@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
+import { userEvent } from 'vitest/browser';
 import { MPColorPicker } from 'material-plus-ui';
 
 function Controlled({ initial = '#ff0000', ...props }: Record<string, unknown>) {
@@ -253,6 +254,29 @@ describe('MPColorPicker', () => {
       await screen.getByRole('textbox', { name: 'Colour value' }).fill('not a colour');
 
       expect(hue.getAttribute('aria-valuenow')).toBe(before);
+    });
+  });
+
+  describe('the text box', () => {
+    it('is written again when the colour that was cleared comes back', async () => {
+      const picker = (value: string) => <MPColorPicker inline label="Accent" value={value} />;
+      const screen = await render(picker('#ff0000'));
+      const box = () => screen.container.querySelector('input:not([type="hidden"])')!;
+
+      await screen.rerender(picker(''));
+      await vi.waitFor(() => expect((box() as HTMLInputElement).value).toBe(''));
+
+      await screen.rerender(picker('#ff0000'));
+      await vi.waitFor(() => expect((box() as HTMLInputElement).value).toBe('#ff0000'));
+    });
+
+    it('keeps the caller’s own spelling of the colour it already has', async () => {
+      const screen = await render(<MPColorPicker inline label="Accent" defaultValue="#0061a4" />);
+      const box = screen.container.querySelector('input:not([type="hidden"])')! as HTMLInputElement;
+
+      await userEvent.fill(box, '#F00');
+
+      expect(box.value).toBe('#F00');
     });
   });
 

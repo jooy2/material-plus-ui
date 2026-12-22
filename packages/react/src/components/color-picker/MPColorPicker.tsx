@@ -791,6 +791,11 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
       // the same colour written two ways, and a string comparison would re-seed
       // the model from a value it had just produced, on every render, forever.
       if (formatColor(parsed.hsv, alpha ? parsed.alpha : 1, format) === written) {
+        // The panel is already there, and the text box may not be: it was
+        // emptied by a clear, and this is the same colour coming back. What it
+        // holds otherwise is the reader's own spelling, which stays.
+        setText((shown) => (parseColor(shown) ? shown : current));
+
         return;
       }
 
@@ -983,7 +988,8 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
                     setUncontrolledValue('');
                   }
 
-                  setText('');
+                  // The text box follows `current`, so a clear the owner turns down
+                  // leaves it as it was.
                   onValueChange?.('');
                 }}
                 className={[

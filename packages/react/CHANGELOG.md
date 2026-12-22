@@ -38,6 +38,8 @@
 
 - **A confirmation answers `false` when its `MPConfirmProvider` unmounts.** The promise was left pending, so whatever awaited it, a spinner included, waited for good.
 
+- **The text box of an `MPColorPicker` shows the colour again after it has been emptied.** Typing the same colour back, or picking the one that was cleared, is no change of value, so the box stayed empty beside a swatch that was filled.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.
