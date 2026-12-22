@@ -41,6 +41,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPCodeBlock` reads left to right on a right-to-left screen.** The code took the screen's direction, so its gutter and its punctuation came out at the wrong end of each line. The bar above it still follows the screen.
 - **Comments, line numbers and the bar's text in an `MPCodeBlock` meet 4.5:1 on the light theme.** `MPCodeTheme.light.comment` is a little darker, and `dim` is a stronger mix of the ink in every theme.
 - **An `MPCodeBlock` draws `rawToggle` only where there is colour to take off.** The button was there with no `highlighter`, and for a language the highlighter does not know, and pressing it changed nothing. A bar that would hold nothing is not drawn either.
+- **The reading of a chart says what its rows and figures are in.** A `label` on either axis was drawn beside the plot and missing from what a screen reader is given. The category axis' is said first, and the value axis', which is usually the unit, after each series, as in "Revenue (USD)".
 
 ## 1.14.0 (2026-11-10)
 

@@ -137,6 +137,12 @@ String chartTableText({
   return out.join('. ');
 }
 
+/// A column's heading with what its figures are in, which is the value axis' own
+/// label: a reader of the drawing has it beside every one of them.
+String chartHeading(String name, {String? unit}) {
+  return unit == null || unit.isEmpty ? name : '$name ($unit)';
+}
+
 /// What the live region says for a reading: the heading, then each row, then
 /// the total. Empty when nothing is being read.
 String chartStatusText({

@@ -849,4 +849,28 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(_linesIn(paintPlot(tester, _chart), light.chart[0]), hasLength(1));
   });
+
+  testWidgets('says what the rows and the figures of its table are in', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      _host(
+        const MPLineChart(
+          label: 'Traffic',
+          categories: _days,
+          series: _two,
+          xAxis: MPChartAxis(label: 'Day'),
+          yAxis: MPChartAxis(label: 'Visits'),
+        ),
+      ),
+    );
+
+    final String reading = chartNode(tester, 'Traffic').value;
+
+    expect(reading, startsWith('Day. '));
+    expect(reading, contains('Organic (Visits) '));
+    semantics.dispose();
+  });
 }

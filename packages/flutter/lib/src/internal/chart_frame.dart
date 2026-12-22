@@ -656,7 +656,8 @@ class _CartesianFrameState extends State<CartesianFrame> {
           chartTableText(
             rows: <String>[for (final MPChartCategory one in labels) formatCategory(one, names)],
             columns: <String>[
-              for (int i = 0; i < seriesNames.length; i += 1) seriesNames[i] ?? '${i + 1}',
+              for (int i = 0; i < seriesNames.length; i += 1)
+                chartHeading(seriesNames[i] ?? '${i + 1}', unit: valueAxis.label),
             ],
             cells: <List<String>>[
               for (int row = 0; row < labels.length; row += 1)
@@ -677,7 +678,12 @@ class _CartesianFrameState extends State<CartesianFrame> {
               : '${one.label}: ${spokenReference(one.value)}–${spokenReference(one.to!)}',
       ];
 
-      return <String>[table, ...notes].where((String part) => part.isNotEmpty).join('. ');
+      return <String>[
+        // What the rows are, once and before them, as the corner of a table is.
+        if (widget.table == null) categoryAxis.label ?? '',
+        table,
+        ...notes,
+      ].where((String part) => part.isNotEmpty).join('. ');
     }
 
     return LayoutBuilder(
