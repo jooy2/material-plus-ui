@@ -1215,6 +1215,58 @@ function columnStep(step: number, span: number): number {
   return Math.min(span, Math.max(1, Math.round(step)));
 }
 
+/** The columns a clock is drawn with, and how far apart their rows are. */
+export interface MPTimeSteps {
+  hour12: boolean;
+  showSeconds: boolean;
+  hourStep: number;
+  minuteStep: number;
+  secondStep: number;
+}
+
+/**
+ * The latest moment the columns can show that is not after `moment`.
+ *
+ * What a "Now" button writes. At 10:37 on a clock with a row every quarter of an
+ * hour the moment itself has no row, so choosing it left the minute column with
+ * nothing marked. Down rather than to the nearest, so that "now" is never later
+ * than now, nor past a bound that is. Where the hour has to come down, the
+ * minutes take their last row: on a clock with only the even hours, 11:05 falls
+ * back to the end of the hour from ten.
+ */
+export function floorToSteps(moment: Date, steps: MPTimeSteps): Date {
+  const rowsOf = (step: number, span: number) => columnStep(step, span);
+  const lastRow = (step: number) => (Math.ceil(60 / step) - 1) * step;
+
+  // A 12-hour dial counts its rows from the start of each half of the day.
+  const half = steps.hour12 && moment.getHours() >= 12 ? 12 : 0;
+  const hourRow = rowsOf(steps.hourStep, steps.hour12 ? 12 : 24);
+  const minuteRow = rowsOf(steps.minuteStep, 60);
+  const secondRow = rowsOf(steps.secondStep, 60);
+
+  const hours = half + Math.floor((moment.getHours() - half) / hourRow) * hourRow;
+  const hourMoved = hours !== moment.getHours();
+  const minutes = hourMoved
+    ? lastRow(minuteRow)
+    : Math.floor(moment.getMinutes() / minuteRow) * minuteRow;
+  const minuteMoved = hourMoved || minutes !== moment.getMinutes();
+  const seconds = minuteMoved
+    ? lastRow(secondRow)
+    : Math.floor(moment.getSeconds() / secondRow) * secondRow;
+
+  return withTime(moment, { hours, minutes, seconds: steps.showSeconds ? seconds : 0 });
+}
+
+/** The columns a rule is asked about, which are the ones on screen. */
+export function shownUnits(steps: MPTimeSteps): MPTimeUnit[] {
+  return [
+    ...(steps.hour12 ? (['meridiem'] as const) : []),
+    'hour',
+    'minute',
+    ...(steps.showSeconds ? (['second'] as const) : [])
+  ];
+}
+
 /**
  * Brings a row into view *inside its own column*, and nowhere else.
  *

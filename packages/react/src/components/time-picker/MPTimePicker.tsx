@@ -2,7 +2,7 @@ import * as React from 'react';
 import { MPButton } from '../button/MPButton';
 import { MPIcon } from '../icon/MPIcon';
 import { ClockIcon } from '../../constants/icons';
-import { MPTimeGrid, type MPPickerLabels } from '../../internal/Calendar';
+import { floorToSteps, MPTimeGrid, shownUnits, type MPPickerLabels } from '../../internal/Calendar';
 import {
   FOOTER_SIZE,
   MPPickerFooter,
@@ -17,11 +17,11 @@ import {
   formatDate,
   isHour12,
   isValidDate,
+  mergeDateAndTime,
   secondsOfDay,
   timeUnitSpan,
   toISOTime,
   withPlaceholder,
-  withTime,
   type MPTimeUnit
 } from '../../internal/date';
 import { useMPColor, useMPSize } from '../../internal/config';
@@ -239,12 +239,13 @@ export const MPTimePicker = React.forwardRef<HTMLButtonElement, MPTimePickerProp
       ...(showSeconds ? { second: '2-digit' as const } : {})
     };
 
-    const now = new Date();
-    const nowValue = withTime(referenceDate ?? fallbackDay, {
-      hours: now.getHours(),
-      minutes: now.getMinutes(),
-      seconds: showSeconds ? now.getSeconds() : 0
-    });
+    // The row "Now" stands for, which every column on screen has to allow.
+    const steps = { hour12, showSeconds, hourStep, minuteStep, secondStep };
+    const nowValue = mergeDateAndTime(
+      referenceDate ?? fallbackDay,
+      floorToSteps(new Date(), steps)
+    );
+    const nowBlocked = shownUnits(steps).some((unit) => isBlocked(nowValue, unit));
     const hasFooter = showNowButton || clearable || !closeOnSelect;
 
     // Holds the trigger open at the width of the longest time it could show.
@@ -327,7 +328,7 @@ export const MPTimePicker = React.forwardRef<HTMLButtonElement, MPTimePickerProp
                   variant="text"
                   size={FOOTER_SIZE[size]}
                   color={color}
-                  disabled={isBlocked(nowValue, 'second')}
+                  disabled={nowBlocked}
                   onClick={() => {
                     commit(nowValue);
                     setOpen(false);

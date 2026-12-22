@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { MPDateTimePicker } from 'material-plus-ui';
 
@@ -145,6 +145,37 @@ describe('MPDateTimePicker', () => {
       expect(hours.getByRole('option', { name: '09' }).element()).not.toHaveAttribute(
         'aria-disabled'
       );
+    });
+  });
+
+  describe('the Now button', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('lands on a row the steps allow, and never later than now', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 6, 15, 10, 37));
+      const screen = await render(<Controlled minuteStep={15} />);
+
+      await screen.getByRole('button', { name: 'Starts' }).click();
+      await screen.getByRole('button', { name: 'Now' }).click();
+
+      expect(screen.getByTestId('model').element().textContent).toBe('7/15 10:30');
+    });
+
+    it('asks the caller’s rule about every column, not only the seconds', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 6, 15, 14, 10));
+      const screen = await render(
+        <Controlled
+          shouldDisableTime={(date: Date, unit: string) => unit === 'hour' && date.getHours() >= 12}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Starts' }).click();
+
+      expect(screen.getByRole('button', { name: 'Now' }).element()).toBeDisabled();
     });
   });
 

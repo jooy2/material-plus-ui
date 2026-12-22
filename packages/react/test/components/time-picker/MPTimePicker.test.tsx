@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { drawnOrder } from '../../support/bidi';
 import { MPLocaleProvider, MPTimePicker } from 'material-plus-ui';
@@ -406,6 +406,51 @@ describe('MPTimePicker', () => {
       expect(
         screen.getByRole('listbox', { name: 'Hour' }).getByRole('option', { name: '13' }).element()
       ).toHaveAttribute('aria-disabled', 'true');
+    });
+  });
+
+  describe('the Now button', () => {
+    /** Half past ten and some, on a fixed clock. */
+    const at = (hours: number, minutes: number, seconds = 0) => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 6, 15, hours, minutes, seconds));
+    };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('lands on a row the steps allow, and never later than now', async () => {
+      at(10, 37);
+      const screen = await render(<Controlled minuteStep={15} />);
+
+      await screen.getByRole('button', { name: 'Starts at' }).click();
+      await screen.getByRole('button', { name: 'Now' }).click();
+
+      expect(screen.getByTestId('model').element().textContent).toBe('10:30');
+    });
+
+    it('takes the last row of the hour it falls back to', async () => {
+      at(11, 5);
+      const screen = await render(<Controlled hourStep={2} minuteStep={20} />);
+
+      await screen.getByRole('button', { name: 'Starts at' }).click();
+      await screen.getByRole('button', { name: 'Now' }).click();
+
+      expect(screen.getByTestId('model').element().textContent).toBe('10:40');
+    });
+
+    it('asks the caller’s rule about every column, not only the seconds', async () => {
+      at(14, 10);
+      const screen = await render(
+        <Controlled
+          shouldDisableTime={(date: Date, unit: string) => unit === 'hour' && date.getHours() >= 12}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Starts at' }).click();
+
+      expect(screen.getByRole('button', { name: 'Now' }).element()).toBeDisabled();
     });
   });
 

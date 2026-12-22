@@ -2,7 +2,13 @@ import * as React from 'react';
 import { MPButton } from '../button/MPButton';
 import { MPIcon } from '../icon/MPIcon';
 import { CalendarIcon } from '../../constants/icons';
-import { Calendar, MPTimeGrid, type MPPickerLabels } from '../../internal/Calendar';
+import {
+  Calendar,
+  floorToSteps,
+  MPTimeGrid,
+  shownUnits,
+  type MPPickerLabels
+} from '../../internal/Calendar';
 import {
   FOOTER_SIZE,
   MPPickerDivider,
@@ -27,7 +33,6 @@ import {
   toISODateTime,
   today,
   withPlaceholder,
-  withTime,
   type MPTimeUnit
 } from '../../internal/date';
 import { useMPColor, useMPSize, useMPWeekStart } from '../../internal/config';
@@ -242,12 +247,13 @@ export const MPDateTimePicker = React.forwardRef<HTMLButtonElement, MPDateTimePi
       hour12
     };
 
-    const moment = new Date();
-    const nowValue = withTime(moment, { seconds: showSeconds ? moment.getSeconds() : 0 });
+    // The row "Now" stands for, which every column on screen has to allow.
+    const steps = { hour12, showSeconds, hourStep, minuteStep, secondStep };
+    const nowValue = floorToSteps(new Date(), steps);
     const nowBlocked =
       isDayOutside(nowValue, minDate, maxDate) ||
       (shouldDisableDate?.(nowValue) ?? false) ||
-      isTimeBlocked(nowValue, 'second');
+      shownUnits(steps).some((unit) => isTimeBlocked(nowValue, unit));
 
     // Holds the trigger open at the width of the longest moment it could show.
     const samples = withPlaceholder(useDisplaySamples(locale, displayFormat), placeholder);
