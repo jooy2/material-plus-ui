@@ -566,4 +566,65 @@ void main() {
       expect(files.single.split('\r\n').take(2), <String>['﻿Name', 'fruit:Banana']);
     });
   });
+
+  testWidgets('reports a page for a search only when the search moves it', (
+    WidgetTester tester,
+  ) async {
+    final List<int> pages = <int>[];
+
+    Widget table({required bool paged, int initialPage = 1}) {
+      return host(
+        width: 640,
+        height: 600,
+        overlay: true,
+        MPDataTable<_Row>(
+          key: UniqueKey(),
+          headers: _columns,
+          items: _rows,
+          getRowKey: _key,
+          searchable: true,
+          paged: paged,
+          initialPage: initialPage,
+          initialPageSize: 2,
+          pageSizeOptions: const <int>[],
+          onPageChange: pages.add,
+        ),
+      );
+    }
+
+    for (final bool paged in <bool>[true, false]) {
+      await tester.pumpWidget(table(paged: paged));
+      await tester.enterText(find.byType(EditableText).first, 'a');
+      await tester.enterText(find.byType(EditableText).first, 'ap');
+      await tester.pump();
+      expect(pages, isEmpty);
+    }
+
+    await tester.pumpWidget(table(paged: true, initialPage: 2));
+    await tester.enterText(find.byType(EditableText).first, 'a');
+    await tester.enterText(find.byType(EditableText).first, 'ap');
+    await tester.pump();
+    expect(pages, <int>[1]);
+  });
+
+  testWidgets('does not read its rows again for a build of its own', (WidgetTester tester) async {
+    int read = 0;
+
+    await tester.pumpWidget(
+      _table(
+        selectionMode: MPDataTableSelectionMode.multiple,
+        filter: (_Row row, int index) {
+          read += 1;
+
+          return true;
+        },
+      ),
+    );
+
+    final int once = read;
+
+    await tester.tap(find.text('Banana'));
+    await tester.pumpAndSettle();
+    expect(read, once);
+  });
 }

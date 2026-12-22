@@ -45,6 +45,8 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPAnimateBlink` never flashes more than three times a second.** That is the limit of WCAG 2.3.1, and a short `duration`, or a negative `durationStep` over a set of children, went past it. No cycle is shorter than 334ms now.
 - **The link preview in an `MPChatBubble` is written in the bubble's full ink.** The site and the description were dimmed to 70% and 80%, which fell under 4.5:1 on a filled bubble. Their size still sets them apart from the title.
 - **A text field inside an `MPScrollArea`, `MPScrollZone`, `MPTable` or `MPDataTable` keeps its own keys.** The arrows, Home and End scrolled the box and never reached the caret.
+- **An `MPDataTable` reports a page only when it changes.** Every letter typed into its search called `onPageChange(1)`, on page one and in a table with no pages as well, so an app fetching a page fetched one for each.
+- **An `MPDataTable` does not search and sort its rows again when a row is chosen or a column dragged.** It works them out again when its parent builds it, as before.
 
 ## 1.14.0 (2026-11-10)
 

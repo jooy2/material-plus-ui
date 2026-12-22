@@ -467,8 +467,21 @@ class _MPDataTableState<T> extends State<MPDataTable<T>> {
     return column.value != null ? column.value!(row) : mpCellValue(row, column.key);
   }
 
+  /// The rows as they were last worked out, kept until the widget changes. A
+  /// build the table asks for itself, for a row chosen or a column dragged,
+  /// neither reads nor sorts them again.
+  List<_Entry<T>>? _entriesKept;
+  ({String search, List<MPDataTableSort> sort, List<_Entry<T>> rows})? _orderedKept;
+
+  @override
+  void didUpdateWidget(MPDataTable<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _entriesKept = null;
+    _orderedKept = null;
+  }
+
   List<_Entry<T>> get _entries {
-    return <_Entry<T>>[
+    return _entriesKept ??= <_Entry<T>>[
       for (int index = 0; index < widget.items.length; index += 1)
         _Entry<T>(
           widget.items[index],
@@ -490,6 +503,22 @@ class _MPDataTableState<T> extends State<MPDataTable<T>> {
 
   /// The rows the reader is looking at, searched, filtered and sorted.
   List<_Entry<T>> _ordered(List<_Entry<T>> entries) {
+    final String search = _search;
+    final List<MPDataTableSort> sort = _sort;
+    final ({String search, List<MPDataTableSort> sort, List<_Entry<T>> rows})? kept = _orderedKept;
+
+    if (kept != null && kept.search == search && identical(kept.sort, sort)) {
+      return kept.rows;
+    }
+
+    final List<_Entry<T>> rows = _order(entries);
+
+    _orderedKept = (search: search, sort: sort, rows: rows);
+
+    return rows;
+  }
+
+  List<_Entry<T>> _order(List<_Entry<T>> entries) {
     final String needle = _search.trim().toLowerCase();
     final List<MPDataTableColumn<T>> searched = widget.headers
         .where((MPDataTableColumn<T> column) => column.searchable)
@@ -676,7 +705,12 @@ class _MPDataTableState<T> extends State<MPDataTable<T>> {
 
     // A search that cut the list shorter than the page the reader is on would
     // leave them looking at an empty page and reading it as "no matches".
-    _commitPage(1);
+    // Reported only when it is a change, or a caller fetching a page fetched
+    // one for every letter.
+    if (widget.paged && _page != 1) {
+      _commitPage(1);
+    }
+
     widget.onSearchChange?.call(next);
   }
 
