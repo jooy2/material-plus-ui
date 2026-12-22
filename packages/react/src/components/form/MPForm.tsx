@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Form } from '@base-ui/react/form';
 import { useMPSize } from '../../internal/config';
 import { SHEET_GAP } from '../../internal/scale';
+import { MPFormValuesContext, withHeldValues } from '../../internal/form-values';
 import type { MPSize } from '../../types';
 
 /**
@@ -85,6 +86,8 @@ export const MPForm = React.forwardRef<HTMLFormElement, MPFormProps>(function MP
   ref
 ) {
   const size = useMPSize(sizeProp);
+  // One for the life of the form, filled in by the fields whose value is not text.
+  const [held] = React.useState(() => new Map<string, () => unknown>());
 
   return (
     <Form
@@ -100,7 +103,9 @@ export const MPForm = React.forwardRef<HTMLFormElement, MPFormProps>(function MP
        * back: Base UI cancels a submit with a failing field whatever is passed.
        */
       onFormSubmit={
-        onSubmit || props.action === undefined ? (values) => onSubmit?.(values) : undefined
+        onSubmit || props.action === undefined
+          ? (values) => onSubmit?.(withHeldValues(values, held))
+          : undefined
       }
       data-mp-size={size}
       className={['mp-form flex flex-col', SHEET_GAP[size], className ?? '']
@@ -108,7 +113,7 @@ export const MPForm = React.forwardRef<HTMLFormElement, MPFormProps>(function MP
         .join(' ')}
       {...props}
     >
-      {children}
+      <MPFormValuesContext.Provider value={held}>{children}</MPFormValuesContext.Provider>
     </Form>
   );
 });

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { MPIcon } from '../icon/MPIcon';
 import { CloseIcon, UploadIcon } from '../../constants/icons';
 import { fillMessage } from '../../internal/i18n';
@@ -9,6 +10,9 @@ import { MPStateLayer } from '../../internal/StateLayer';
 import { CONTROL_ICON, META_TEXT, PROSE_TEXT, STACK_GAP, hasContent } from '../../internal/scale';
 import { useMPSize } from '../../internal/config';
 import { useMPDisabled } from '../../internal/fieldset';
+import { MPFieldValue } from '../../internal/FieldValue';
+import { MPSupportingText } from '../../internal/SupportingText';
+import { useMPFormValue } from '../../internal/form-values';
 import type { MPSize, MPStyleProps } from '../../types';
 
 /** Why a file was turned away. One reason per file, in the order they are checked. */
@@ -68,15 +72,6 @@ export function formatFileSize(bytes: number): string {
 }
 
 /**
- * Whether a file matches an `accept` string.
- *
- * The browser applies `accept` to its own dialog and to nothing else, so a file
- * that arrives by drag has never been checked against it — which is how a
- * dropzone that only sets the attribute ends up accepting anything at all. This
- * is that check: the same three forms the attribute takes, `.ext`,
- * `type/subtype` and `type/*`.
- */
-/**
  * What tells two files apart, for a `key` and for the arrival set.
  *
  * A `File` has no id, and two picks of the same file are two different objects
@@ -98,6 +93,15 @@ function identify(file: File): string {
  */
 const EMPTY: ReadonlySet<string> = new Set();
 
+/**
+ * Whether a file matches an `accept` string.
+ *
+ * The browser applies `accept` to its own dialog and to nothing else, so a file
+ * that arrives by drag has never been checked against it — which is how a
+ * dropzone that only sets the attribute ends up accepting anything at all. This
+ * is that check: the same three forms the attribute takes, `.ext`,
+ * `type/subtype` and `type/*`.
+ */
 function matchesAccept(file: File, accept: string): boolean {
   const name = file.name.toLowerCase();
   const type = file.type.toLowerCase();
@@ -274,6 +278,16 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
     const invalid = hasContent(errorMessage);
     const inert = disabled || readOnly;
     const describedById = React.useId();
+    const generatedId = React.useId();
+    const zoneId = id ?? generatedId;
+    // Pointed at for a field a form can find a problem with too, and that line has
+    // nothing in it until it does.
+    const described =
+      invalid || hasContent(description) || required || name !== undefined
+        ? describedById
+        : undefined;
+
+    useMPFormValue(name, files);
     const labelId = React.useId();
 
     /*
@@ -413,9 +427,12 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
     };
 
     return (
-      <div
+      <Field.Root
+        name={name}
+        disabled={disabled}
+        invalid={invalid}
         className={[
-          'mp-file-picker flex-col align-top',
+          'mp-file-picker group flex-col align-top',
           STACK_GAP[size],
           fullWidth ? 'flex w-full' : 'inline-flex',
           className ?? ''
@@ -430,8 +447,6 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
         aria-label={ariaLabel}
         aria-labelledby={hasContent(label) ? labelId : undefined}
         data-mp-size={size}
-        data-disabled={disabled || undefined}
-        data-invalid={invalid || undefined}
       >
         {hasContent(label) ? (
           <span
@@ -440,9 +455,7 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
               META_TEXT,
               disabled
                 ? 'text-mp-on-surface/38'
-                : invalid
-                  ? 'text-mp-error'
-                  : 'text-mp-on-surface-variant'
+                : 'text-mp-on-surface-variant group-data-invalid:text-mp-error'
             ].join(' ')}
           >
             {label}
@@ -502,15 +515,17 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
         >
           <button
             type="button"
-            id={id}
+            id={zoneId}
             disabled={disabled}
-            aria-describedby={hasContent(description) || invalid ? describedById : undefined}
+            aria-describedby={described}
             aria-invalid={invalid || undefined}
             className={[
               'mp-file-picker__zone group relative flex w-full flex-col items-center',
               'justify-center gap-2 text-center',
               'rounded-mp-md box-border border-2 border-dashed',
-              'appearance-none bg-transparent font-[inherit] outline-none',
+              'appearance-none bg-transparent font-[inherit]',
+              'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
+              'focus-visible:outline-solid outline-none',
               'transition-[border-color,background-color] duration-(--mp-sys-motion-duration-short4)',
               ZONE_PADDING[size],
               PROSE_TEXT[size],
@@ -518,7 +533,9 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
                 ? 'border-mp-on-surface/12 text-mp-on-surface/38 cursor-default'
                 : [
                     readOnly ? 'cursor-default' : 'cursor-pointer',
-                    invalid ? 'border-mp-error' : 'border-mp-outline-variant',
+                    // The field's own state, so a form that turns the files down
+                    // draws the same edge as an `errorMessage`.
+                    'border-mp-outline-variant group-data-invalid:border-mp-error',
                     'text-mp-on-surface',
                     // While something is over the box: the edge takes the accent
                     // and the fill deepens. Colour only, and the same two the
@@ -588,9 +605,18 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
             tabIndex={-1}
             aria-label={ariaLabel}
             aria-labelledby={hasContent(label) ? labelId : undefined}
-            aria-describedby={hasContent(description) || invalid ? describedById : undefined}
+            aria-describedby={described}
             className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]"
             onChange={(event) => add(Array.from(event.target.files ?? []))}
+          />
+
+          {/* What `MPForm` checks and gives an error to. After the input above,
+              so a native form hangs its message off that one. */}
+          <MPFieldValue
+            value={files.map((file) => file.name).join(', ')}
+            required={required}
+            readOnly={readOnly}
+            target={zoneId}
           />
         </div>
 
@@ -637,7 +663,9 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
                     className={[
                       'group text-mp-on-surface-variant relative flex size-8 shrink-0',
                       'cursor-pointer appearance-none items-center justify-center rounded-full',
-                      'bg-transparent p-0 font-[inherit] outline-none'
+                      'border-0 bg-transparent p-0 font-[inherit]',
+                      'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-1',
+                      'focus-visible:outline-solid outline-none'
                     ].join(' ')}
                     onClick={() => commit(files.filter((_, at) => at !== index))}
                   >
@@ -650,22 +678,12 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
           </ul>
         ) : null}
 
-        {invalid ? (
-          <span id={describedById} className={[META_TEXT, 'text-mp-error'].join(' ')}>
-            {errorMessage}
-          </span>
-        ) : hasContent(description) ? (
-          <span
-            id={describedById}
-            className={[
-              META_TEXT,
-              disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'
-            ].join(' ')}
-          >
-            {description}
-          </span>
-        ) : null}
-      </div>
+        <MPSupportingText
+          id={describedById}
+          description={description}
+          errorMessage={errorMessage}
+        />
+      </Field.Root>
     );
   }
 );

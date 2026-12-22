@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { Calendar } from '../../internal/Calendar';
 import { accentSlots } from '../../internal/accent';
 import { POPUP_PAD } from '../../internal/Picker';
@@ -17,6 +18,8 @@ import {
 } from '../../internal/date';
 import { useMPColor, useMPSize, useMPWeekStart } from '../../internal/config';
 import type { MPPickerLabels } from '../../internal/Calendar';
+import { MPFieldValue } from '../../internal/FieldValue';
+import { MPSupportingText } from '../../internal/SupportingText';
 import type { MPColor, MPSize, MPVariant, MPWeekday } from '../../types';
 
 export type { MPDatePrecision };
@@ -217,6 +220,10 @@ export const MPCalendar = React.forwardRef<HTMLDivElement, MPCalendarProps>(func
   const labels = useMPMessages(PICKER, locale, labelOverrides);
   const firstDay = useMPWeekStart(weekStartsOn) ?? localeWeekStart(locale);
 
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
+
   const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(
     defaultValue ?? null
   );
@@ -256,10 +263,13 @@ export const MPCalendar = React.forwardRef<HTMLDivElement, MPCalendarProps>(func
     changeMonth(startOfMonth(next));
   };
 
+  const written = isValidDate(value) ? TO_ISO[precision](value) : '';
+
   return (
-    <div
+    <Field.Root
       {...rest}
-      ref={ref}
+      ref={rootRef}
+      name={name}
       data-mp-size={size}
       // The four accent slots the cells read. They are declared here rather than
       // inside the grid for the reason `accent.ts` gives: a custom property's
@@ -269,7 +279,7 @@ export const MPCalendar = React.forwardRef<HTMLDivElement, MPCalendarProps>(func
       // that inherited nothing drew its selected cell in `transparent`.
       style={{ ...accentSlots(color), ...style }}
       className={[
-        'mp-calendar-root inline-flex flex-col',
+        'mp-calendar-root relative inline-flex flex-col',
         // The room only exists once there is a surface to hold it. A `text`
         // calendar is the bare grid, and padding it would push it off the
         // alignment of whatever it was dropped beside.
@@ -302,12 +312,20 @@ export const MPCalendar = React.forwardRef<HTMLDivElement, MPCalendarProps>(func
       />
 
       {name ? (
-        <input
-          type="hidden"
-          name={name}
-          value={isValidDate(value) ? TO_ISO[precision](value) : ''}
-        />
+        <React.Fragment>
+          <input type="hidden" name={name} value={written} />
+          <MPFieldValue
+            value={written}
+            required={false}
+            readOnly={false}
+            target={() =>
+              rootRef.current?.querySelector<HTMLElement>('[role="grid"] [tabindex="0"]')
+            }
+          />
+          {/* As wide as the grid and no wider, however long the message is. */}
+          <MPSupportingText className="w-0 min-w-full" />
+        </React.Fragment>
       ) : null}
-    </div>
+    </Field.Root>
   );
 });

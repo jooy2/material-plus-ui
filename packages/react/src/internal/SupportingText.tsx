@@ -161,15 +161,15 @@ export function MPSupportingText({
           </div>
         ) : hasContent(description) ? (
           <div ref={reveal} className="mp-supporting-text__reveal">
-            <Field.Description
+            <DescriptionOrError
               {...named}
+              description={description}
+              errorClassName={`mp-supporting-text ${tone} text-mp-error`}
               className={`mp-supporting-text ${tone} text-mp-on-surface-variant m-0`}
-            >
-              {description}
-            </Field.Description>
+            />
           </div>
         ) : (
-          <Field.Error className={`mp-supporting-text ${tone} text-mp-error`} />
+          <Field.Error {...named} className={`mp-supporting-text ${tone} text-mp-error`} />
         )}
       </div>
     );
@@ -192,9 +192,12 @@ export function MPSupportingText({
             which arrives with a block margin of one em, while `Field.Error`
             renders a `<div>` with none — and `MPTextField` gives its error a
             `mt-1` the zero would otherwise sit beside. */}
-        <Field.Description {...named} className={`${classNames} text-mp-on-surface-variant m-0`}>
-          {description}
-        </Field.Description>
+        <DescriptionOrError
+          {...named}
+          description={description}
+          errorClassName={`${classNames} text-mp-error`}
+          className={`${classNames} text-mp-on-surface-variant m-0`}
+        />
       </div>
     );
   }
@@ -212,5 +215,43 @@ export function MPSupportingText({
    * would be a flex item in every field's column and a gap under every control
    * in the library that has nothing to say.
    */
-  return <Field.Error className={`${classNames} text-mp-error`} />;
+  return <Field.Error {...named} className={`${classNames} text-mp-error`} />;
+}
+
+/**
+ * The description, until the field has a problem nobody passed as `errorMessage`.
+ *
+ * An `MPForm` finds one of its own — a required field left empty, a name in
+ * `errors` — and it takes the line for the reason an `errorMessage` does. With the
+ * description still in it the field turned red and never said why.
+ */
+function DescriptionOrError({
+  description,
+  id,
+  className,
+  errorClassName
+}: {
+  description: React.ReactNode;
+  id?: string;
+  className: string;
+  errorClassName: string;
+}) {
+  const named = id === undefined ? null : { id };
+
+  return (
+    <Field.Description
+      {...named}
+      className={className}
+      // A disabled field shows no error, so it keeps what it had.
+      render={(props, state) =>
+        state.valid === false && !state.disabled ? (
+          <Field.Error {...named} className={errorClassName} />
+        ) : (
+          <p {...props} />
+        )
+      }
+    >
+      {description}
+    </Field.Description>
+  );
 }

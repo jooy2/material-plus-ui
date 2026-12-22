@@ -296,7 +296,9 @@ export function MPPickerShell({
   // holds, so its value is said as its description, before the line under it.
   const describedBy = [
     ariaLabel || hasContent(label) ? valueId : '',
-    invalid || hasContent(description) ? messageId : ''
+    // And for a field a form can find a problem with, whose line has nothing in it
+    // until it does.
+    invalid || hasContent(description) || required || name !== undefined ? messageId : ''
   ]
     .filter(Boolean)
     .join(' ');
@@ -439,7 +441,7 @@ export function MPPickerShell({
             value={formValue}
             required={required}
             readOnly={readOnly}
-            targetId={fieldId}
+            target={fieldId}
           />
 
           <MPFieldOutline label={label} required={required} notched={shrunk} />

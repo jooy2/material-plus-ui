@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { Slider } from '@base-ui/react/slider';
 import { accentSlots } from '../../internal/accent';
 import { MPStateLayer } from '../../internal/StateLayer';
@@ -7,6 +8,7 @@ import { useMPColor, useMPSize } from '../../internal/config';
 import { useMPDisabled } from '../../internal/fieldset';
 import { useMPLocale } from '../../internal/locale';
 import { checkServerLocale, intlLocale } from '../../internal/intl';
+import { MPSupportingText } from '../../internal/SupportingText';
 import type { MPColor, MPOrientation, MPSize } from '../../types';
 
 /**
@@ -312,214 +314,214 @@ export const MPSlider = React.forwardRef<HTMLDivElement, MPSliderProps>(function
   const offsetOf = (at: number) => `${((at - min) / (max - min)) * 100}%`;
 
   return (
-    <Slider.Root
-      ref={ref}
-      value={value as number | number[] | undefined}
-      defaultValue={defaultValue as number | number[] | undefined}
-      onValueChange={(next) => {
-        // Only when nobody else is holding it. A slider reports every pointer
-        // move, and a controlled one would be paying for a second state update
-        // per frame that nothing reads.
-        if (value === undefined) {
-          setOwnValue(next);
-        }
-
-        onValueChange?.(next);
-      }}
-      onValueCommitted={(next) => onValueCommitted?.(next)}
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      orientation={orientation}
-      format={format}
-      locale={intlLocale(locale)}
+    // The slider is the field, so the two are one element.
+    <Field.Root
       name={name}
-      data-mp-size={size}
-      className={[
-        'mp-slider flex',
-        vertical ? 'w-fit flex-col items-center gap-2' : 'w-full flex-col gap-1',
-        disabled ? 'cursor-default' : '',
-        className ?? ''
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      style={{ ...accentSlots(color), ...style }}
-    >
-      {hasContent(label) || showValue ? (
-        <div className={['flex w-full items-baseline gap-2', META_TEXT].join(' ')}>
-          {hasContent(label) ? (
-            <Slider.Label
-              className={disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'}
-            >
-              {label}
-            </Slider.Label>
-          ) : null}
-          {showValue ? (
-            <Slider.Value
-              className={[
-                'ms-auto tabular-nums',
-                disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface'
-              ].join(' ')}
-            />
-          ) : null}
-        </div>
-      ) : null}
+      disabled={disabled}
+      render={
+        <Slider.Root
+          ref={ref}
+          value={value as number | number[] | undefined}
+          defaultValue={defaultValue as number | number[] | undefined}
+          onValueChange={(next) => {
+            // Only when nobody else is holding it. A slider reports every pointer
+            // move, and a controlled one would be paying for a second state update
+            // per frame that nothing reads.
+            if (value === undefined) {
+              setOwnValue(next);
+            }
 
-      <Slider.Control
-        className={[
-          'mp-slider__control group/rail flex touch-none items-center justify-center select-none',
-          vertical ? `${rail.stripCross} h-40 flex-col` : `w-full ${rail.strip}`,
-          disabled ? '' : 'cursor-pointer'
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
-        <Slider.Track
+            onValueChange?.(next);
+          }}
+          onValueCommitted={(next) => onValueCommitted?.(next)}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          orientation={orientation}
+          format={format}
+          locale={intlLocale(locale)}
+          name={name}
+          data-mp-size={size}
           className={[
-            'mp-slider__track rounded-mp-full relative',
-            vertical ? `${rail.cross} h-full` : `${rail.thickness} w-full`,
-            disabled ? 'bg-mp-on-surface/12' : 'bg-mp-surface-container-highest'
-          ].join(' ')}
+            'mp-slider flex',
+            vertical ? 'w-fit flex-col items-center gap-2' : 'w-full flex-col gap-1',
+            disabled ? 'cursor-default' : '',
+            className ?? ''
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          style={{ ...accentSlots(color), ...style }}
         >
-          <Slider.Indicator
-            className={[
-              'rounded-mp-full',
-              '[transition-property:inset-inline-start,width,bottom,height]',
-              TRAVEL,
-              'group-data-dragging/rail:transition-none',
-              disabled ? 'bg-mp-on-surface/38' : 'bg-(--_mp-accent)'
-            ].join(' ')}
-          />
+          {hasContent(label) || showValue ? (
+            <div className={['flex w-full items-baseline gap-2', META_TEXT].join(' ')}>
+              {hasContent(label) ? (
+                <Slider.Label
+                  className={disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'}
+                >
+                  {label}
+                </Slider.Label>
+              ) : null}
+              {showValue ? (
+                <Slider.Value
+                  className={[
+                    'ms-auto tabular-nums',
+                    disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface'
+                  ].join(' ')}
+                />
+              ) : null}
+            </div>
+          ) : null}
 
-          {/* On the track and under the handle, which is where MD3 draws them.
+          <Slider.Control
+            className={[
+              'mp-slider__control group/rail flex touch-none items-center justify-center select-none',
+              vertical ? `${rail.stripCross} h-40 flex-col` : `w-full ${rail.strip}`,
+              disabled ? '' : 'cursor-pointer'
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            <Slider.Track
+              className={[
+                'mp-slider__track rounded-mp-full relative',
+                vertical ? `${rail.cross} h-full` : `${rail.thickness} w-full`,
+                disabled ? 'bg-mp-on-surface/12' : 'bg-mp-surface-container-highest'
+              ].join(' ')}
+            >
+              <Slider.Indicator
+                className={[
+                  'rounded-mp-full',
+                  '[transition-property:inset-inline-start,width,bottom,height]',
+                  TRAVEL,
+                  'group-data-dragging/rail:transition-none',
+                  disabled ? 'bg-mp-on-surface/38' : 'bg-(--_mp-accent)'
+                ].join(' ')}
+              />
+
+              {/* On the track and under the handle, which is where MD3 draws them.
               `aria-hidden` throughout: the ticks are a picture of `step`, and a
               screen reader is already told the step by the range attributes on
               the thumb. Announcing fifty dots would be reading the ruler out. */}
-          {ticks.map((mark) => {
-            const over = filled !== null && mark.value >= filled.from && mark.value <= filled.to;
+              {ticks.map((mark) => {
+                const over =
+                  filled !== null && mark.value >= filled.from && mark.value <= filled.to;
 
-            return (
-              <span
-                key={`tick:${mark.value}`}
-                aria-hidden="true"
-                className={[
-                  'mp-slider__tick pointer-events-none absolute rounded-full',
-                  TICK[size],
-                  disabled
-                    ? 'bg-mp-on-surface/38'
-                    : over
-                      ? 'bg-(--_mp-on-accent)'
-                      : 'bg-mp-on-surface-variant'
-                ].join(' ')}
-                style={
-                  vertical
-                    ? {
-                        bottom: offsetOf(mark.value),
-                        insetInlineStart: '50%',
-                        transform: 'translate(-50%, 50%)'
-                      }
-                    : {
-                        insetInlineStart: offsetOf(mark.value),
-                        top: '50%',
-                        transform: 'translate(-50%, -50%)'
-                      }
-                }
-              />
-            );
-          })}
+                return (
+                  <span
+                    key={`tick:${mark.value}`}
+                    aria-hidden="true"
+                    className={[
+                      'mp-slider__tick pointer-events-none absolute rounded-full',
+                      TICK[size],
+                      disabled
+                        ? 'bg-mp-on-surface/38'
+                        : over
+                          ? 'bg-(--_mp-on-accent)'
+                          : 'bg-mp-on-surface-variant'
+                    ].join(' ')}
+                    style={
+                      vertical
+                        ? {
+                            bottom: offsetOf(mark.value),
+                            insetInlineStart: '50%',
+                            transform: 'translate(-50%, 50%)'
+                          }
+                        : {
+                            insetInlineStart: offsetOf(mark.value),
+                            top: '50%',
+                            transform: 'translate(-50%, -50%)'
+                          }
+                    }
+                  />
+                );
+              })}
 
-          {Array.from({ length: thumbCount }, (_, index) => (
-            <Slider.Thumb
-              key={index}
-              index={index}
-              // On the thumb rather than on the control: the thumb is what
-              // carries `role="slider"`, so it is the only element a name means
-              // anything on. A visible `label` names them through Base UI
-              // instead, which is why this is the fallback rather than the rule.
-              aria-label={hasContent(label) ? undefined : ariaLabel}
-              /*
-               * The thumb carries `role="slider"`, so it is the only element a
-               * description means anything on. Drawn under the track it was a
-               * paragraph nobody was pointed at — read out only by somebody
-               * already walking the page in order, and never at the moment they
-               * are actually on the control it is about.
-               */
-              aria-describedby={hasContent(description) ? describedById : undefined}
-              className={[
-                'mp-slider__handle group rounded-mp-full relative outline-none',
-                '[transition-property:inset-inline-start,bottom]',
-                TRAVEL,
-                // The handle carries `data-dragging` itself, so this needs no
-                // group of its own the way the indicator does.
-                'data-dragging:transition-none',
-                rail.handle,
-                disabled
-                  ? 'bg-mp-on-surface/38 cursor-default'
-                  : 'bg-(--_mp-accent) cursor-grab active:cursor-grabbing'
-              ].join(' ')}
-            >
-              {disabled ? null : (
-                <MPStateLayer
-                  layer={[
-                    'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full',
-                    HALO[size],
-                    'bg-(--_mp-accent)'
+              {Array.from({ length: thumbCount }, (_, index) => (
+                <Slider.Thumb
+                  key={index}
+                  index={index}
+                  // On the thumb rather than on the control: the thumb is what
+                  // carries `role="slider"`, so it is the only element a name means
+                  // anything on. A visible `label` names them through Base UI
+                  // instead, which is why this is the fallback rather than the rule.
+                  aria-label={hasContent(label) ? undefined : ariaLabel}
+                  /*
+                   * The thumb carries `role="slider"`, so it is the only element a
+                   * description means anything on. Drawn under the track it was a
+                   * paragraph nobody was pointed at — read out only by somebody
+                   * already walking the page in order, and never at the moment they
+                   * are actually on the control it is about.
+                   */
+                  aria-describedby={
+                    hasContent(description) || name !== undefined ? describedById : undefined
+                  }
+                  className={[
+                    'mp-slider__handle group rounded-mp-full relative outline-none',
+                    '[transition-property:inset-inline-start,bottom]',
+                    TRAVEL,
+                    // The handle carries `data-dragging` itself, so this needs no
+                    // group of its own the way the indicator does.
+                    'data-dragging:transition-none',
+                    rail.handle,
+                    disabled
+                      ? 'bg-mp-on-surface/38 cursor-default'
+                      : 'bg-(--_mp-accent) cursor-grab active:cursor-grabbing'
                   ].join(' ')}
-                  // A slider is the one control that has a *dragging* state, and
-                  // MD3 gives it the heaviest layer of the four.
-                  className="group-data-dragging:opacity-16"
-                />
-              )}
-            </Slider.Thumb>
-          ))}
-        </Slider.Track>
-      </Slider.Control>
+                >
+                  {disabled ? null : (
+                    <MPStateLayer
+                      layer={[
+                        'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full',
+                        HALO[size],
+                        'bg-(--_mp-accent)'
+                      ].join(' ')}
+                      // A slider is the one control that has a *dragging* state, and
+                      // MD3 gives it the heaviest layer of the four.
+                      className="group-data-dragging:opacity-16"
+                    />
+                  )}
+                </Slider.Thumb>
+              ))}
+            </Slider.Track>
+          </Slider.Control>
 
-      {/* The labels, out of the track's flow entirely: they are longer than the
+          {/* The labels, out of the track's flow entirely: they are longer than the
           ticks they belong to and a track that had to be as tall as its own
           captions would stop being 4dp. `relative` on the strip is what the
           percentages below are measured against. */}
-      {ticks.some((mark) => hasContent(mark.label)) ? (
-        <div
-          aria-hidden="true"
-          className={[
-            'mp-slider__marks relative',
-            META_TEXT,
-            vertical ? 'h-full' : 'w-full',
-            disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'
-          ].join(' ')}
-          style={vertical ? undefined : { height: '1lh' }}
-        >
-          {ticks.map((mark) =>
-            hasContent(mark.label) ? (
-              <span
-                key={`label:${mark.value}`}
-                className="absolute whitespace-nowrap"
-                style={
-                  vertical
-                    ? { bottom: offsetOf(mark.value), transform: 'translateY(50%)' }
-                    : { insetInlineStart: offsetOf(mark.value), transform: 'translateX(-50%)' }
-                }
-              >
-                {mark.label}
-              </span>
-            ) : null
-          )}
-        </div>
-      ) : null}
+          {ticks.some((mark) => hasContent(mark.label)) ? (
+            <div
+              aria-hidden="true"
+              className={[
+                'mp-slider__marks relative',
+                META_TEXT,
+                vertical ? 'h-full' : 'w-full',
+                disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'
+              ].join(' ')}
+              style={vertical ? undefined : { height: '1lh' }}
+            >
+              {ticks.map((mark) =>
+                hasContent(mark.label) ? (
+                  <span
+                    key={`label:${mark.value}`}
+                    className="absolute whitespace-nowrap"
+                    style={
+                      vertical
+                        ? { bottom: offsetOf(mark.value), transform: 'translateY(50%)' }
+                        : { insetInlineStart: offsetOf(mark.value), transform: 'translateX(-50%)' }
+                    }
+                  >
+                    {mark.label}
+                  </span>
+                ) : null
+              )}
+            </div>
+          ) : null}
 
-      {hasContent(description) ? (
-        <div
-          id={describedById}
-          className={[
-            META_TEXT,
-            disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'
-          ].join(' ')}
-        >
-          {description}
-        </div>
-      ) : null}
-    </Slider.Root>
+          <MPSupportingText id={describedById} description={description} />
+        </Slider.Root>
+      }
+    />
   );
 });

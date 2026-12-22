@@ -32,11 +32,11 @@ export interface MPFieldValueProps {
   required: boolean;
   /** A read-only field is not checked, as a read-only `<input>` is not. */
   readOnly: boolean;
-  /** The id of the trigger, which is where focus belongs. */
-  targetId: string;
+  /** Where focus belongs: the id of the trigger, or what finds the control. */
+  target: string | (() => HTMLElement | null | undefined);
 }
 
-export function MPFieldValue({ value, required, readOnly, targetId }: MPFieldValueProps) {
+export function MPFieldValue({ value, required, readOnly, target }: MPFieldValueProps) {
   return (
     <Field.Control
       value={value}
@@ -50,7 +50,12 @@ export function MPFieldValue({ value, required, readOnly, targetId }: MPFieldVal
       // browser over a native one — it goes on to the trigger, so the reader
       // lands on something they can press.
       onFocus={(event) => {
-        event.currentTarget.ownerDocument.getElementById(targetId)?.focus();
+        const control =
+          typeof target === 'string'
+            ? event.currentTarget.ownerDocument.getElementById(target)
+            : target();
+
+        control?.focus();
       }}
       // Pinned to the field's bottom edge, so the browser's own message points
       // at the field rather than at the top of the page. The border and the

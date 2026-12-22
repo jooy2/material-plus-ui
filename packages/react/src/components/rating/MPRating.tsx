@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Field } from '@base-ui/react/field';
 import { MPIcon } from '../icon/MPIcon';
 import { StarIcon } from '../../constants/icons';
 import { accentSlots } from '../../internal/accent';
@@ -9,6 +10,9 @@ import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import { useMPColor, useMPSize } from '../../internal/config';
 import { wholeCount } from '../../internal/count';
 import { useMPDisabled } from '../../internal/fieldset';
+import { MPFieldValue } from '../../internal/FieldValue';
+import { MPSupportingText } from '../../internal/SupportingText';
+import { useMPFormValue } from '../../internal/form-values';
 import type { MPColor, MPSize } from '../../types';
 
 /** The words the control says on its own behalf. */
@@ -205,6 +209,11 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
   const messages = useMPMessages(RATING, locale, labels);
 
   const generatedName = React.useId();
+  const messageId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  // The picture of a read-only score is another element.
+  React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, [readOnly]);
   const name = nameProp ?? generatedName;
 
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
@@ -212,6 +221,10 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
   const given = controlled ? valueProp : uncontrolled;
   // An average of no ratings is `0 / 0`, and that is no rating.
   const value = Number.isNaN(given) ? 0 : given;
+
+  // The score as a number, which is what `MPForm` hands over in place of the text
+  // its check reads.
+  useMPFormValue(readOnly ? undefined : nameProp, value);
 
   // What the pointer is currently promising, which is not the value until it is
   // clicked. `null` is "the pointer is not on the row", not "nought stars".
@@ -288,7 +301,9 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
         <span
           className={[
             'flex items-center justify-center',
-            disabled ? 'text-mp-on-surface/38' : 'text-mp-outline'
+            disabled
+              ? 'text-mp-on-surface/38'
+              : 'text-mp-outline group-data-invalid/rating:text-mp-error'
           ].join(' ')}
           style={{ width: STAR[size], height: STAR[size] }}
         >
@@ -381,7 +396,7 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
   });
 
   const classNames = [
-    'mp-rating inline-flex items-center align-middle',
+    'mp-rating group/rating relative inline-flex items-center align-middle',
     ROW_GAP[size],
     className ?? ''
   ]
@@ -395,7 +410,7 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         // One image with a sentence for a name, rather than five glyphs and
         // twenty inputs. What is left here is a picture of a number.
         role="img"
@@ -436,14 +451,18 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
   }
 
   return (
-    <div
-      ref={ref}
+    <Field.Root
+      ref={rootRef}
+      name={nameProp}
+      disabled={disabled}
       role="radiogroup"
       data-mp-size={size}
       aria-label={messages.label}
       aria-disabled={disabled || undefined}
       aria-required={required || undefined}
-      className={classNames}
+      aria-describedby={required || nameProp !== undefined ? messageId : undefined}
+      // The message a form gives the field goes on a line of its own.
+      className={`${classNames} data-invalid:flex-wrap`}
       style={styles}
       onPointerLeave={(event) => {
         setHovered(null);
@@ -452,6 +471,17 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
       {...props}
     >
       {marks}
-    </div>
+
+      <MPFieldValue
+        value={value > 0 ? String(value) : ''}
+        required={required}
+        readOnly={false}
+        target={() =>
+          rootRef.current?.querySelector<HTMLElement>('[type="radio"]:checked') ??
+          rootRef.current?.querySelector<HTMLElement>('[type="radio"]')
+        }
+      />
+      <MPSupportingText id={messageId} className="basis-full" />
+    </Field.Root>
   );
 });

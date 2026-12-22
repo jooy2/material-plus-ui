@@ -758,8 +758,12 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
     const labelId = React.useId();
     const valueId = React.useId();
     const messageId = React.useId();
+    // The box around the panel of an `inline` picker, which has no trigger.
+    const panelRef = React.useRef<HTMLDivElement>(null);
     const labelled = hasContent(label);
-    const described = invalid || hasContent(description);
+    // Pointed at for a field a form can find a problem with too, and that line has
+    // nothing in it until it does.
+    const described = invalid || hasContent(description) || required || name !== undefined;
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const current = value ?? uncontrolledValue;
@@ -881,8 +885,11 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
 
     if (inline) {
       return (
-        <div
+        <Field.Root
           ref={ref}
+          name={name}
+          disabled={disabled}
+          invalid={hasContent(errorMessage)}
           role={labelled || ariaLabel ? 'group' : undefined}
           aria-label={ariaLabel}
           aria-labelledby={labelled && !ariaLabel ? labelId : undefined}
@@ -908,20 +915,21 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
             </span>
           ) : null}
 
-          {panel}
+          <div ref={panelRef} className="relative">
+            {panel}
 
-          {hasContent(errorMessage) ? (
-            <span id={messageId} className={`${META_TEXT} text-mp-error`}>
-              {errorMessage}
-            </span>
-          ) : hasContent(description) ? (
-            <span id={messageId} className={`${META_TEXT} text-mp-on-surface-variant`}>
-              {description}
-            </span>
-          ) : null}
+            <MPFieldValue
+              value={empty ? '' : written}
+              required={required}
+              readOnly={readOnly}
+              target={() => panelRef.current?.querySelector<HTMLElement>('[tabindex="0"], input')}
+            />
+          </div>
+
+          <MPSupportingText id={messageId} description={description} errorMessage={errorMessage} />
 
           {hidden}
-        </div>
+        </Field.Root>
       );
     }
 
@@ -1034,7 +1042,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
               value={empty ? '' : written}
               required={required}
               readOnly={readOnly}
-              targetId={fieldId}
+              target={fieldId}
             />
 
             <MPFieldOutline label={label} required={required} notched={shrunk} />
