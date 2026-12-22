@@ -112,6 +112,8 @@ Flutter에는 훅이 없으므로 `MPConfirmProvider.of(context)`로 찾습니�
 
 세 번째 결과가 없고 **promise는 절대 reject하지 않습니다**. 그래서 호출자는 `try`와 기본값이 아니라 `if` 하나를 씁니다. 모양이 boolean인 이유가 그것입니다 — 던지기도 하는 confirm은 모든 호출 지점이 두 번 처리해야 하는 confirm입니다.
 
+`MPConfirmProvider`가 트리에서 빠져도 열린 질문에 `false`로 답하므로, 답을 기다리던 코드가 멈춰 있지 않습니다.
+
 ::: fw flutter
 
 시스템 뒤로 가기도 `false`로 답합니다. future가 오류로 끝나는 일은 없습니다.
@@ -185,9 +187,15 @@ MPConfirmProvider(
 - **`dismissible: false`는 나가는 길이 둘뿐인 다이얼로그**를 만들고, 둘 다 당신의 버튼입니다. 그 질문이 정말로 답해져야만 하는지 확인하세요.
 - **<Fw react="렌더" flutter="`build`" /> 중에 `await`하지 마세요.** 클릭 핸들러의 도구입니다.
 
-::: fw flutter
-
 ## 접근성
+
+::: fw react
+
+- 화면 낭독기는 질문을 경고 대화상자(`role="alertdialog"`)로 알립니다. WAI-ARIA에서 읽는 사람이 하던 일에 끼어들어 답을 기다리는 대화상자를 부르는 이름입니다. 이름은 `title`이, 설명은 `description`이 정합니다. `alert`도 마찬가지입니다.
+
+:::
+
+::: fw flutter
 
 - 화면 낭독기는 질문을 경고 대화상자(`SemanticsRole.alertDialog`)로 알립니다. WAI-ARIA에서 읽는 사람이 하던 일에 끼어들어 답을 기다리는 대화상자를 부르는 이름입니다. 이름은 제목이 정하고, 제목이 평범한 `Text`가 아니면 질문에 `semanticLabel`을 주세요.
 - 대화상자가 열리면 취소 버튼이 포커스를 잡습니다. 습관처럼 누른 Enter는 아니오로 답합니다. `alert`은 하나뿐인 버튼에 포커스를 둡니다. 열린 질문을 대체한 질문도 포커스를 다시 놓습니다.
@@ -196,9 +204,7 @@ MPConfirmProvider(
 ## React 빌드와 다른 점
 
 - **`useMPConfirm()` 대신 `MPConfirmProvider.of(context)`입니다.** Flutter에는 훅이 없습니다. 찾으면 같은 `confirm`과 `alert`을 가진 `MPConfirmResult`가 돌아옵니다.
-- **질문은 경고 대화상자입니다.** React 빌드는 평범한 `role="dialog"`입니다. 여기서는 답을 기다리는 질문에 맞게 층을 `SemanticsRole.alertDialog`로 알립니다.
 - **첫 포커스는 언제나 취소 버튼입니다.** Base UI는 시트 안에서 포커스를 받을 수 있는 첫 요소에 포커스를 두므로, 질문의 `children`에 필드가 있으면 그 필드가 받습니다.
-- **트리에서 빠지는 프로바이더는 열린 질문에 `false`로 답합니다.** React에서는 promise가 대기 상태로 남습니다. Flutter에서 끝나지 않는 future를 기다리는 콜백은 `finally`를 영영 실행하지 않으므로, 경로가 바뀌면 버튼이 계속 돌고 있게 됩니다.
 - **`semanticLabel`이 추가됐습니다.** Flutter의 제목은 위젯이라서 평범한 `Text`가 아니면 넘겨줄 글자가 없습니다. 그럴 때 이것이 대화상자의 이름이 됩니다.
 
 :::

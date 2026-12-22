@@ -112,6 +112,8 @@ It is the same trade [`useMPSnackbar`](../feedback/snackbar.md) makes, run the o
 
 There is no third outcome and **the promise never rejects**, so a caller writes an `if` and not a `try` with a default. That is the whole reason the shape is a boolean: a confirmation that could also throw would be a confirmation every call site had to handle twice.
 
+An `MPConfirmProvider` that leaves the tree answers its open question `false` as well, so whatever awaits it is not left waiting.
+
 ::: fw flutter
 
 The system back answers `false` too. The future never completes with an error.
@@ -185,9 +187,15 @@ The same goes for the labels. _Confirm_ and _Cancel_ are what is drawn when nobo
 - **`dismissible: false` makes a dialog with two ways out**, and both of them are your buttons. Be sure the question genuinely has to be answered.
 - **Do not `await` it during a <Fw react="render" flutter="`build`" />.** It is a click handler's tool.
 
-::: fw flutter
-
 ## Accessibility
+
+::: fw react
+
+- A screen reader announces the question as an alert dialog (`role="alertdialog"`), WAI-ARIA's name for a dialog that breaks into what the reader was doing and waits for an answer. `title` names it and `description` describes it. An `alert` is one too.
+
+:::
+
+::: fw flutter
 
 - A screen reader announces the question as an alert dialog (`SemanticsRole.alertDialog`), WAI-ARIA's name for a dialog that breaks into what the reader was doing and waits for an answer. The title names it; give the question a `semanticLabel` when the title is not a plain `Text`.
 - Cancel holds the focus as the dialog opens, so an Enter pressed out of habit answers no. An `alert` puts it on its one button. A question that replaces an open one places the focus again.
@@ -196,9 +204,7 @@ The same goes for the labels. _Confirm_ and _Cancel_ are what is drawn when nobo
 ## Differences from the React build
 
 - **`MPConfirmProvider.of(context)` in place of `useMPConfirm()`.** Flutter has no hooks. The lookup hands back an `MPConfirmResult` with the same `confirm` and `alert`.
-- **The question is an alert dialog.** The React build's is a plain `role="dialog"`. Here the layer is announced as `SemanticsRole.alertDialog`, which is what a question that waits for an answer is.
 - **Cancel always takes the first focus.** Base UI focuses the first thing in the sheet that can take it, which is a field in `children` when the question holds one.
-- **A provider that leaves the tree answers its open question `false`.** In React the promise stays pending. A Flutter callback waiting on a future that never completes never runs its `finally`, so a route change would leave a button spinning.
 - **`semanticLabel` is new.** A Flutter title is a widget with no text to hand over unless it is a plain `Text`, and this names the dialog when it is not.
 
 :::
