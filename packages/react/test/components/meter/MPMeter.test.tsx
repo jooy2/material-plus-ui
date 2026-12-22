@@ -137,3 +137,18 @@ describe('MPMeter', () => {
     expect(root().querySelector('.mp-meter__header')).not.toBeNull();
   });
 });
+
+describe('an MPMeter with nothing to measure', () => {
+  it.each([undefined, { style: 'percent' } as const])(
+    'writes no number, with a format of %o',
+    async (format) => {
+      const screen = await render(
+        <MPMeter value={0 / 0} format={format} label="Storage" showValue />
+      );
+      const meter = screen.getByRole('meter').element();
+
+      expect(screen.container.querySelector('.mp-meter__header')!.textContent).toBe('Storage');
+      expect(meter.getAttribute('aria-valuetext')).not.toMatch(/\d|NaN/);
+    }
+  );
+});

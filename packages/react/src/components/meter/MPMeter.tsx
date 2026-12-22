@@ -125,6 +125,9 @@ export const MPMeter = React.forwardRef<HTMLDivElement, MPMeterProps>(function M
   const fraction = progressFraction(value, min, max);
   const family = thresholdColor(value, color, thresholds);
   const hasFormat = format !== undefined;
+  // Nothing over nothing. Base UI holds it at the bottom of the scale, and would
+  // write and announce the bottom as if it had been measured.
+  const unmeasured = Number.isNaN(value);
   const locale = useMPLocale(localeProp);
 
   if (hasFormat) {
@@ -139,6 +142,7 @@ export const MPMeter = React.forwardRef<HTMLDivElement, MPMeterProps>(function M
       max={max}
       format={format}
       locale={intlLocale(locale)}
+      getAriaValueText={unmeasured ? () => '—' : undefined}
       data-mp-size={size}
       className={['mp-meter flex w-full flex-col', STACK_GAP[size], className ?? '']
         .filter(Boolean)
@@ -162,7 +166,9 @@ export const MPMeter = React.forwardRef<HTMLDivElement, MPMeterProps>(function M
               {/* Base UI's own default is the raw number, which is only right
                   once somebody has said what the units are. Without `format`
                   the honest reading is a share of the range. */}
-              {(formatted) => (hasFormat ? formatted : `${Math.round((fraction ?? 0) * 100)}%`)}
+              {(formatted) =>
+                unmeasured ? '' : hasFormat ? formatted : `${Math.round((fraction ?? 0) * 100)}%`
+              }
             </Meter.Value>
           ) : null}
         </div>
