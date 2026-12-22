@@ -392,4 +392,87 @@ void main() {
       semantics.dispose();
     });
   });
+
+  group('autoPlay waits', () {
+    /// A carousel that turns every two seconds, and the slides it reported.
+    Widget playing(List<int> changes, {int build = 0}) {
+      return host(
+        width: 400,
+        MPCarousel(
+          key: const Key('carousel'),
+          autoPlay: true,
+          interval: const Duration(seconds: 2),
+          label: 'Build $build',
+          onChanged: changes.add,
+          children: _slides(),
+        ),
+      );
+    }
+
+    testWidgets('while anything in it has the focus', (WidgetTester tester) async {
+      final List<int> changes = <int>[];
+
+      await tester.pumpWidget(playing(changes));
+      tester
+          .widgetList<Focus>(
+            find.descendant(of: find.byType(MPCarousel), matching: find.byType(Focus)),
+          )
+          .firstWhere((Focus focus) => focus.onKeyEvent != null)
+          .focusNode!
+          .requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 5));
+      expect(changes, isEmpty);
+
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      expect(changes, <int>[1]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('while the app is off the screen', (WidgetTester tester) async {
+      final List<int> changes = <int>[];
+
+      addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+      await tester.pumpWidget(playing(changes));
+
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+
+      await tester.pump(const Duration(seconds: 5));
+      expect(changes, isEmpty);
+
+      for (final AppLifecycleState state in <AppLifecycleState>[
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+
+      await tester.pump(const Duration(seconds: 2));
+      expect(changes, <int>[1]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('no longer for a parent that builds more often than it turns', (
+      WidgetTester tester,
+    ) async {
+      final List<int> changes = <int>[];
+
+      for (int build = 0; build < 5; build += 1) {
+        await tester.pumpWidget(playing(changes, build: build));
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+
+      expect(changes, <int>[1]);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
 }
