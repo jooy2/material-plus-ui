@@ -1002,6 +1002,8 @@ void main() {
   });
 
   testWidgets('ends its sheet above a soft keyboard', (WidgetTester tester) async {
+    const EdgeInsets keyboard = EdgeInsets.only(bottom: 250);
+
     await tester.pumpWidget(
       host(
         _window(
@@ -1011,9 +1013,13 @@ void main() {
             open: true,
             child: SizedBox(height: 2000, child: Text('Links')),
           ),
+          // Here as well as round the overlay, as in an app. Flutter 3.41 hands
+          // a layer the inset of the place it was opened from, and a later
+          // version the overlay's.
+          viewInsets: keyboard,
         ),
         overlay: true,
-        viewInsets: const EdgeInsets.only(bottom: 250),
+        viewInsets: keyboard,
       ),
     );
     await tester.pumpAndSettle();
@@ -1038,9 +1044,14 @@ Finder _handle() {
 
 /// [child] in a window [size] wide, which is what a standalone sidebar's
 /// `collapseBelow` is measured against.
-Widget _window(Size size, Widget child, {bool disableAnimations = false}) {
+Widget _window(
+  Size size,
+  Widget child, {
+  bool disableAnimations = false,
+  EdgeInsets viewInsets = EdgeInsets.zero,
+}) {
   return MediaQuery(
-    data: MediaQueryData(size: size, disableAnimations: disableAnimations),
+    data: MediaQueryData(size: size, disableAnimations: disableAnimations, viewInsets: viewInsets),
     child: Align(alignment: Alignment.centerLeft, child: child),
   );
 }
