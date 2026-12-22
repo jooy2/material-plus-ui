@@ -1,7 +1,14 @@
 import { memo, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { MPConfirmProvider, MPLocaleProvider, useMPConfirm } from 'material-plus-ui';
+import {
+  MPButton,
+  MPConfirmProvider,
+  MPDialog,
+  MPLocaleProvider,
+  useMPConfirm
+} from 'material-plus-ui';
 import type { MPConfirmOptions } from 'material-plus-ui';
 
 /**
@@ -75,12 +82,26 @@ describe('useMPConfirm', () => {
       const screen = await render(<Wrapped />);
 
       await screen.getByRole('button', { name: 'ask' }).click();
-      await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+      await expect.element(screen.getByRole('alertdialog')).toBeInTheDocument();
 
       await screen
-        .getByRole('dialog')
+        .getByRole('alertdialog')
         .element()
         .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+      await expect.element(screen.getByTestId('answer')).toHaveTextContent('false');
+    });
+
+    it('resolves `false` on a press outside', async () => {
+      // Base UI's own alert dialog refuses this one, and here it is an answer.
+      const screen = await render(<Wrapped />);
+
+      await screen.getByRole('button', { name: 'ask' }).click();
+
+      const sheet = screen.getByRole('alertdialog');
+
+      await expect.element(sheet).toBeInTheDocument();
+      await userEvent.click(sheet.element().parentElement!, { position: { x: 4, y: 4 } });
 
       await expect.element(screen.getByTestId('answer')).toHaveTextContent('false');
     });
@@ -91,7 +112,7 @@ describe('useMPConfirm', () => {
       await screen.getByRole('button', { name: 'ask' }).click();
       await screen.getByRole('button', { name: 'Confirm' }).click();
 
-      await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+      await expect.element(screen.getByRole('alertdialog')).not.toBeInTheDocument();
     });
 
     it('never rejects', async () => {
@@ -175,11 +196,61 @@ describe('useMPConfirm', () => {
 
       await screen.getByRole('button', { name: 'ask' }).click();
       await screen
-        .getByRole('dialog')
+        .getByRole('alertdialog')
         .element()
         .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
       await expect.element(screen.getByTestId('answer')).toHaveTextContent('acknowledged');
+    });
+  });
+
+  describe('what it is announced as', () => {
+    it('is an alert dialog, named and described by the question', async () => {
+      const screen = await render(
+        <Wrapped options={{ title: 'Delete this?', description: 'It cannot be undone.' }} />
+      );
+
+      await screen.getByRole('button', { name: 'ask' }).click();
+
+      const sheet = screen.getByRole('alertdialog', { name: 'Delete this?' });
+
+      await expect.element(sheet).toBeInTheDocument();
+      await expect.element(sheet).toHaveAccessibleDescription('It cannot be undone.');
+    });
+
+    it('is one for an acknowledgement as well', async () => {
+      const screen = await render(<Wrapped kind="alert" options={{ title: 'Saved' }} />);
+
+      await screen.getByRole('button', { name: 'ask' }).click();
+
+      await expect.element(screen.getByRole('alertdialog', { name: 'Saved' })).toBeInTheDocument();
+    });
+
+    it('leaves a dialog under the provider, or opened from the question, a plain one', async () => {
+      const screen = await render(
+        <MPConfirmProvider>
+          <MPDialog trigger={<MPButton>terms</MPButton>} title="Terms" />
+          <Asker
+            options={{
+              title: 'Delete this?',
+              children: <MPDialog trigger={<MPButton>details</MPButton>} title="Details" />
+            }}
+          />
+        </MPConfirmProvider>
+      );
+
+      await screen.getByRole('button', { name: 'terms' }).click();
+      await expect
+        .element(screen.getByRole('dialog', { name: 'Terms', exact: true }))
+        .toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      await expect.element(screen.getByRole('dialog', { name: 'Terms' })).not.toBeInTheDocument();
+
+      await screen.getByRole('button', { name: 'ask' }).click();
+      await screen.getByRole('button', { name: 'details' }).click();
+      await expect
+        .element(screen.getByRole('dialog', { name: 'Details', exact: true }))
+        .toBeInTheDocument();
     });
   });
 
@@ -411,7 +482,7 @@ describe('useMPConfirm', () => {
       );
 
       await screen.getByRole('button', { name: 'ask' }).click();
-      await expect.element(screen.getByRole('dialog')).toBeInTheDocument();
+      await expect.element(screen.getByRole('alertdialog')).toBeInTheDocument();
       await screen.unmount();
 
       await vi.waitFor(() => expect(answered).toHaveBeenCalledWith(false));

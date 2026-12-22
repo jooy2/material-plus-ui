@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { MPButton } from '../button/MPButton';
 import { MPDialog } from '../dialog/MPDialog';
+import { MPDialogRoleScope } from '../../internal/dialog-role';
 import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { CONFIRM } from '../../internal/messages/confirm';
 import type { MPColor, MPSize } from '../../types';
@@ -102,6 +103,12 @@ export interface MPConfirmProviderProps {
  * question about something the reader has already moved on from, and the answer
  * to a stale question is not information. Two confirmations racing is a bug in
  * the calling code, and resolving the first as *no* is the safe reading of it.
+ *
+ * ## An alert dialog
+ *
+ * The question is announced as `role="alertdialog"`, WAI-ARIA's name for a
+ * dialog that breaks into what the reader was doing and waits for an answer. An
+ * `alert()` is one too.
  */
 export function MPConfirmProvider({ defaults, children }: MPConfirmProviderProps) {
   const [pending, setPending] = React.useState<Pending | null>(null);
@@ -191,37 +198,43 @@ export function MPConfirmProvider({ defaults, children }: MPConfirmProviderProps
     <MPConfirmContext.Provider value={value}>
       {children}
 
-      <MPDialog
-        open={pending !== null}
-        onOpenChange={(next) => {
-          if (!next) {
-            // Escape, the scrim, the × — every one of them is `no`. An
-            // acknowledgement has no `no`, so it resolves the same way its one
-            // button does.
-            answer(acknowledging);
-          }
-        }}
-        icon={shown?.icon}
-        title={shown?.title}
-        description={shown?.description}
-        size={shown?.size ?? 'md'}
-        color={shown?.color ?? 'primary'}
-        dismissible={shown?.dismissible ?? true}
-        actions={
-          <>
-            {acknowledging ? null : (
-              <MPButton variant="text" onClick={() => answer(false)}>
-                {shown?.cancelLabel ?? labels.cancel}
+      <MPDialogRoleScope value="alertdialog">
+        <MPDialog
+          open={pending !== null}
+          onOpenChange={(next) => {
+            if (!next) {
+              // Escape, the scrim, the × — every one of them is `no`. An
+              // acknowledgement has no `no`, so it resolves the same way its one
+              // button does.
+              answer(acknowledging);
+            }
+          }}
+          icon={shown?.icon}
+          title={shown?.title}
+          description={shown?.description}
+          size={shown?.size ?? 'md'}
+          color={shown?.color ?? 'primary'}
+          dismissible={shown?.dismissible ?? true}
+          actions={
+            <>
+              {acknowledging ? null : (
+                <MPButton variant="text" onClick={() => answer(false)}>
+                  {shown?.cancelLabel ?? labels.cancel}
+                </MPButton>
+              )}
+              <MPButton
+                variant="text"
+                color={shown?.color ?? 'primary'}
+                onClick={() => answer(true)}
+              >
+                {shown?.confirmLabel ?? (acknowledging ? labels.ok : labels.confirm)}
               </MPButton>
-            )}
-            <MPButton variant="text" color={shown?.color ?? 'primary'} onClick={() => answer(true)}>
-              {shown?.confirmLabel ?? (acknowledging ? labels.ok : labels.confirm)}
-            </MPButton>
-          </>
-        }
-      >
-        {shown?.children}
-      </MPDialog>
+            </>
+          }
+        >
+          {shown?.children}
+        </MPDialog>
+      </MPDialogRoleScope>
     </MPConfirmContext.Provider>
   );
 }

@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { MPIcon } from '../icon/MPIcon';
 import { CloseIcon } from '../../constants/icons';
 import { accentSlots } from '../../internal/accent';
+import { MPDialogRoleScope, useMPDialogRole } from '../../internal/dialog-role';
 import { cssLength } from '../../internal/length';
 import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { COMMON } from '../../internal/messages/common';
@@ -364,6 +365,7 @@ export function MPDialog({
   const size = useMPSize(sizeProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(COMMON, locale);
+  const role = useMPDialogRole();
   const withClose = showClose ?? fullScreen;
   const hasIcon = hasContent(icon);
   const hasHeader = hasContent(title) || hasContent(description) || hasIcon;
@@ -395,153 +397,156 @@ export function MPDialog({
 
       <Dialog.Portal>
         <MPFieldsetScope value={false}>
-          <Dialog.Backdrop
-            className={[`${PORTAL_LAYER} fixed inset-0`, FADE, SCRIM, classNames?.backdrop ?? '']
-              .filter(Boolean)
-              .join(' ')}
-          />
-
-          <Dialog.Viewport
-            className={[
-              PORTAL_LAYER,
-              'fixed inset-0 flex justify-center',
-              // `items-center` alone would clip the top of a dialog taller than the
-              // viewport, because a centred flex item cannot scroll past its own
-              // container's start edge. The sheet caps its height instead and
-              // scrolls its body, so the header and the actions stay put.
-              fullScreen ? 'items-stretch' : 'items-center p-4'
-            ].join(' ')}
-          >
-            <Dialog.Popup
-              {...(ariaLabel ? { 'aria-label': ariaLabel } : null)}
-              data-mp-size={size}
-              // The caller's, on the sheet. Base UI's own handling of the keys it
-              // owns — Escape, the focus trap's Tab — runs alongside rather than
-              // being replaced, so a dialog stays dismissible whatever is written
-              // here.
-              onKeyDown={onKeyDown}
-              onKeyUp={onKeyUp}
-              onFocus={onFocus}
-              onBlur={onBlur}
-              onClick={onClick}
-              onDoubleClick={onDoubleClick}
-              onContextMenu={onContextMenu}
-              className={[
-                'mp-dialog relative flex w-full flex-col overflow-hidden',
-                'bg-mp-surface-container-high text-mp-on-surface shadow-mp-3 outline-none',
-                fullScreen
-                  ? 'h-full max-w-none rounded-none'
-                  : `rounded-mp-xl max-h-full ${width === undefined ? MAX_WIDTH[size] : ''}`,
-                !fullScreen && !fullWidth ? 'w-auto' : '',
-                dividers ? '' : `${PAD_Y[size]} ${SHEET_GAP[size]}`,
-                POPUP_MOTION,
-                // A full-screen dialog has no middle to grow out of — it *is* the
-                // window — so it only fades. Growing one would mean scaling the
-                // whole page's worth of content by the same fraction, and its
-                // edges are already the window's edges to begin with.
-                fullScreen ? '' : GROW,
-                className ?? ''
-              ]
+          <MPDialogRoleScope value="dialog">
+            <Dialog.Backdrop
+              className={[`${PORTAL_LAYER} fixed inset-0`, FADE, SCRIM, classNames?.backdrop ?? '']
                 .filter(Boolean)
                 .join(' ')}
-              style={{
-                ...accentSlots(color),
-                // The escape hatch, and it has to be an inline style rather than a
-                // class: Tailwind finds classes by scanning source text, so an
-                // arbitrary `max-w-[720px]` built from a prop generates no rule.
-                ...(width === undefined || fullScreen ? null : { maxWidth: cssLength(width) }),
-                ...style
-              }}
-            >
-              {hasHeader || withClose ? (
-                <div
-                  className={[
-                    'flex shrink-0 items-start gap-3',
-                    section,
-                    // A hero icon centres the header, which is MD3's own rule: the
-                    // icon, the headline and the supporting text stack on one axis
-                    // and the whole block is announcing rather than asking.
-                    hasIcon && !withClose ? 'flex-col items-center text-center' : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {hasIcon ? (
-                    <span className="flex shrink-0 items-center justify-center text-(--_mp-accent)">
-                      {icon}
-                    </span>
-                  ) : null}
+            />
 
-                  <div className={`flex min-w-0 flex-1 flex-col ${SHEET_GAP[size]}`}>
-                    {hasContent(title) ? (
-                      <Dialog.Title className={`m-0 ${TITLE[size]}`}>{title}</Dialog.Title>
+            <Dialog.Viewport
+              className={[
+                PORTAL_LAYER,
+                'fixed inset-0 flex justify-center',
+                // `items-center` alone would clip the top of a dialog taller than the
+                // viewport, because a centred flex item cannot scroll past its own
+                // container's start edge. The sheet caps its height instead and
+                // scrolls its body, so the header and the actions stay put.
+                fullScreen ? 'items-stretch' : 'items-center p-4'
+              ].join(' ')}
+            >
+              <Dialog.Popup
+                {...(ariaLabel ? { 'aria-label': ariaLabel } : null)}
+                role={role}
+                data-mp-size={size}
+                // The caller's, on the sheet. Base UI's own handling of the keys it
+                // owns — Escape, the focus trap's Tab — runs alongside rather than
+                // being replaced, so a dialog stays dismissible whatever is written
+                // here.
+                onKeyDown={onKeyDown}
+                onKeyUp={onKeyUp}
+                onFocus={onFocus}
+                onBlur={onBlur}
+                onClick={onClick}
+                onDoubleClick={onDoubleClick}
+                onContextMenu={onContextMenu}
+                className={[
+                  'mp-dialog relative flex w-full flex-col overflow-hidden',
+                  'bg-mp-surface-container-high text-mp-on-surface shadow-mp-3 outline-none',
+                  fullScreen
+                    ? 'h-full max-w-none rounded-none'
+                    : `rounded-mp-xl max-h-full ${width === undefined ? MAX_WIDTH[size] : ''}`,
+                  !fullScreen && !fullWidth ? 'w-auto' : '',
+                  dividers ? '' : `${PAD_Y[size]} ${SHEET_GAP[size]}`,
+                  POPUP_MOTION,
+                  // A full-screen dialog has no middle to grow out of — it *is* the
+                  // window — so it only fades. Growing one would mean scaling the
+                  // whole page's worth of content by the same fraction, and its
+                  // edges are already the window's edges to begin with.
+                  fullScreen ? '' : GROW,
+                  className ?? ''
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                style={{
+                  ...accentSlots(color),
+                  // The escape hatch, and it has to be an inline style rather than a
+                  // class: Tailwind finds classes by scanning source text, so an
+                  // arbitrary `max-w-[720px]` built from a prop generates no rule.
+                  ...(width === undefined || fullScreen ? null : { maxWidth: cssLength(width) }),
+                  ...style
+                }}
+              >
+                {hasHeader || withClose ? (
+                  <div
+                    className={[
+                      'flex shrink-0 items-start gap-3',
+                      section,
+                      // A hero icon centres the header, which is MD3's own rule: the
+                      // icon, the headline and the supporting text stack on one axis
+                      // and the whole block is announcing rather than asking.
+                      hasIcon && !withClose ? 'flex-col items-center text-center' : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {hasIcon ? (
+                      <span className="flex shrink-0 items-center justify-center text-(--_mp-accent)">
+                        {icon}
+                      </span>
                     ) : null}
-                    {hasContent(description) ? (
-                      <Dialog.Description
-                        className={`text-mp-on-surface-variant m-0 ${BODY[size]}`}
+
+                    <div className={`flex min-w-0 flex-1 flex-col ${SHEET_GAP[size]}`}>
+                      {hasContent(title) ? (
+                        <Dialog.Title className={`m-0 ${TITLE[size]}`}>{title}</Dialog.Title>
+                      ) : null}
+                      {hasContent(description) ? (
+                        <Dialog.Description
+                          className={`text-mp-on-surface-variant m-0 ${BODY[size]}`}
+                        >
+                          {description}
+                        </Dialog.Description>
+                      ) : null}
+                    </div>
+
+                    {withClose ? (
+                      <Dialog.Close
+                        aria-label={closeLabel ?? messages.close}
+                        className={[
+                          'group text-mp-on-surface-variant relative flex size-10 shrink-0',
+                          'rounded-mp-full cursor-pointer items-center justify-center',
+                          'appearance-none border-0 bg-transparent',
+                          'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
+                          'focus-visible:outline-solid outline-none'
+                        ].join(' ')}
                       >
-                        {description}
-                      </Dialog.Description>
+                        <MPStateLayer />
+                        <MPIcon icon={CloseIcon} size={ICON_SIZE[size]} />
+                      </Dialog.Close>
                     ) : null}
                   </div>
+                ) : null}
 
-                  {withClose ? (
-                    <Dialog.Close
-                      aria-label={closeLabel ?? messages.close}
-                      className={[
-                        'group text-mp-on-surface-variant relative flex size-10 shrink-0',
-                        'rounded-mp-full cursor-pointer items-center justify-center',
-                        'appearance-none border-0 bg-transparent',
-                        'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
-                        'focus-visible:outline-solid outline-none'
-                      ].join(' ')}
-                    >
-                      <MPStateLayer />
-                      <MPIcon icon={CloseIcon} size={ICON_SIZE[size]} />
-                    </Dialog.Close>
-                  ) : null}
-                </div>
-              ) : null}
+                {hasContent(children) ? (
+                  // The only part that scrolls. `min-h-0` is what lets it: a flex
+                  // item's default `min-height: auto` refuses to shrink below its
+                  // content, and the sheet would grow past the viewport instead.
+                  <div
+                    className={[
+                      'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+                      BODY[size],
+                      section,
+                      dividers && (hasHeader || withClose) ? rule : '',
+                      // Room for a focus ring and for a floated label at the body's
+                      // edges, which the scroll container would otherwise clip. See
+                      // `SHEET_BODY_ROOM`. A ruled body carries the full `PAD`,
+                      // which is room enough.
+                      dividers ? '' : SHEET_BODY_ROOM,
+                      classNames?.body ?? ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {children}
+                  </div>
+                ) : null}
 
-              {hasContent(children) ? (
-                // The only part that scrolls. `min-h-0` is what lets it: a flex
-                // item's default `min-height: auto` refuses to shrink below its
-                // content, and the sheet would grow past the viewport instead.
-                <div
-                  className={[
-                    'min-h-0 flex-1 overflow-y-auto overscroll-contain',
-                    BODY[size],
-                    section,
-                    dividers && (hasHeader || withClose) ? rule : '',
-                    // Room for a focus ring and for a floated label at the body's
-                    // edges, which the scroll container would otherwise clip. See
-                    // `SHEET_BODY_ROOM`. A ruled body carries the full `PAD`,
-                    // which is room enough.
-                    dividers ? '' : SHEET_BODY_ROOM,
-                    classNames?.body ?? ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {children}
-                </div>
-              ) : null}
-
-              {hasActions ? (
-                <div
-                  className={[
-                    'flex shrink-0 flex-wrap items-center justify-end gap-2',
-                    section,
-                    dividers ? rule : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {actions}
-                </div>
-              ) : null}
-            </Dialog.Popup>
-          </Dialog.Viewport>
+                {hasActions ? (
+                  <div
+                    className={[
+                      'flex shrink-0 flex-wrap items-center justify-end gap-2',
+                      section,
+                      dividers ? rule : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {actions}
+                  </div>
+                ) : null}
+              </Dialog.Popup>
+            </Dialog.Viewport>
+          </MPDialogRoleScope>
         </MPFieldsetScope>
       </Dialog.Portal>
     </Dialog.Root>

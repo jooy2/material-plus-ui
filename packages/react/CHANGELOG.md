@@ -6,6 +6,8 @@
 
 - **A snackbar with an action stays until it is answered.** It closed after the provider's five seconds, and a reader who needs longer than that to reach the button found it gone, which WCAG 2.2.1 rules out. A snackbar with an `actionLabel` and no `timeout` of its own now waits. Its usual time starts once the action has been pressed, and the × closes it at any moment. To keep the old behaviour, give the message a `timeout`; with `showClose={false}` on the provider, do so for any action a reader may ignore.
 
+- **A question asked with `useMPConfirm` is announced as an alert dialog.** `confirm` and `alert` drew a plain `role="dialog"`, and `role="alertdialog"` is WAI-ARIA's name for a dialog that waits for an answer. It looks and closes as before. A test or a selector that finds the question by `role="dialog"` has to look for `alertdialog`.
+
 ### Added
 
 - **`MPSelect` takes `multiple`, for a set of values instead of one.** `value`, `defaultValue` and `onValueChange` are then arrays, in the order the values were chosen, and their types follow `multiple`. A press on a row, or Enter or Space on it, toggles it and leaves the list open. The trigger reads the chosen labels joined by `, ` and keeps the width of its longest option, ending the labels in an ellipsis rather than growing. A form gets one entry under `name` for each value, and `required` asks for at least one.
