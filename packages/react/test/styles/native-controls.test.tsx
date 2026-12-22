@@ -12,8 +12,11 @@ import {
   MPChip,
   MPColorPicker,
   MPCombobox,
+  MPCommandPalette,
   MPDataTable,
   MPDatePicker,
+  MPDialog,
+  MPFilePicker,
   MPFloatingActionButton,
   MPIcon,
   MPLineChart,
@@ -27,12 +30,15 @@ import {
   MPPill,
   MPSegmentedButton,
   MPSelect,
+  MPSnackbarProvider,
   MPStep,
   MPStepper,
   MPTab,
   MPTabs,
   MPTimePicker,
-  MPToggle
+  MPToggle,
+  MPTreeSelect,
+  useMPSnackbar
 } from 'material-plus-ui';
 
 /**
@@ -338,6 +344,10 @@ describe('a native control inside a component', () => {
         clearable
       />
     ],
+    [
+      'MPFilePicker',
+      <MPFilePicker key="files" label="Files" defaultValue={[new File(['a'], 'a.txt')]} />
+    ],
     ['MPPill', <MPPill key="pill" title="On a call" onClick={noop} />],
     [
       'MPDataTable',
@@ -363,6 +373,69 @@ describe('a native control inside a component', () => {
     );
 
     await expect.element(page.getByRole('listbox').first()).toBeVisible();
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('keeps nothing the browser gave it in an open MPDialog', async () => {
+    await render(
+      <MPDialog defaultOpen title="Rename" showClose>
+        Words
+      </MPDialog>
+    );
+
+    await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible();
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('keeps nothing the browser gave it in an open MPCommandPalette', async () => {
+    await render(<MPCommandPalette open items={[{ value: 'new', label: 'New file' }]} />);
+
+    await expect.element(page.getByRole('combobox')).toBeVisible();
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('keeps nothing the browser gave it in an open MPTreeSelect', async () => {
+    await render(
+      <MPTreeSelect
+        label="Folder"
+        items={[{ value: 'src', label: 'src' }]}
+        searchable
+        defaultValue="src"
+      />
+    );
+
+    await page.getByRole('button', { name: /^Folder/ }).click();
+
+    const search = page.getByRole('textbox', { name: 'Search' });
+
+    await expect.element(search).toBeVisible();
+    expect(leftovers()).toEqual([]);
+
+    // Its padding is inside its width, which is all the panel has.
+    const box = search.element().getBoundingClientRect();
+    const panel = search.element().parentElement!.getBoundingClientRect();
+
+    expect(box.right).toBeLessThanOrEqual(panel.right + 0.5);
+  });
+
+  it('keeps nothing the browser gave it in an MPSnackbar', async () => {
+    function Raise() {
+      const snackbar = useMPSnackbar();
+
+      return (
+        <MPButton onClick={() => snackbar.add({ message: 'Archived', actionLabel: 'Undo' })}>
+          Raise
+        </MPButton>
+      );
+    }
+
+    await render(
+      <MPSnackbarProvider>
+        <Raise />
+      </MPSnackbarProvider>
+    );
+    await page.getByRole('button', { name: 'Raise' }).click();
+    await expect.element(page.getByText('Undo')).toBeVisible();
     expect(leftovers()).toEqual([]);
   });
 });

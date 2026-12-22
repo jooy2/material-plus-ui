@@ -491,6 +491,7 @@ export const MPTreeSelect = React.forwardRef<HTMLButtonElement, MPTreeSelectProp
               onChange={(event) => setQuery(event.currentTarget.value)}
               className={[
                 'mp-tree-select__search text-mp-on-surface w-full shrink-0 bg-transparent',
+                'box-border appearance-none border-0',
                 'placeholder:text-mp-on-surface-variant px-1 py-1 [font:inherit] outline-none'
               ].join(' ')}
             />

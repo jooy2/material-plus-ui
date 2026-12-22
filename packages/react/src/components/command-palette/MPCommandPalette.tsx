@@ -383,7 +383,7 @@ export function MPCommandPalette({
                   autoFocus
                   placeholder={placeholder ?? messages.search}
                   className={[
-                    'mp-command-palette__input min-w-0 flex-1 bg-transparent font-[inherit]',
+                    'mp-command-palette__input min-w-0 flex-1 border-0 bg-transparent [font:inherit]',
                     classNames?.input ?? '',
                     'text-inherit outline-none',
                     'placeholder:text-mp-on-surface-variant caret-(--_mp-accent)',

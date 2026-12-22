@@ -450,6 +450,7 @@ function SnackbarItem({
         className={[
           'text-mp-label-large flex shrink-0 cursor-pointer items-center',
           'rounded-mp-full h-8 px-3 text-(--_mp-plate-action)',
+          'appearance-none border-0 bg-transparent',
           // The one state layer in the library written as a background rather
           // than as an `MPStateLayer`. Base UI drops the action entirely when it
           // has no children of its own — which is exactly what should happen to
@@ -468,6 +469,7 @@ function SnackbarItem({
           className={[
             'group rounded-mp-full relative flex size-8 shrink-0 cursor-pointer',
             'items-center justify-center text-(--_mp-on-plate)',
+            'appearance-none border-0 bg-transparent p-0',
             'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
             'focus-visible:outline-solid outline-none'
           ].join(' ')}

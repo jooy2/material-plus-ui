@@ -489,6 +489,7 @@ export function MPDialog({
                       className={[
                         'group text-mp-on-surface-variant relative flex size-10 shrink-0',
                         'rounded-mp-full cursor-pointer items-center justify-center',
+                        'appearance-none border-0 bg-transparent',
                         'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
                         'focus-visible:outline-solid outline-none'
                       ].join(' ')}
