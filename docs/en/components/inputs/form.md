@@ -66,7 +66,9 @@ What this owns is the part that has to live **above** the fields:
 
 Give it `onSubmit` and the values come to you, with the native submit cancelled. Give it an `action` instead — a URL, or a React server action — and a valid submit goes there, which is also the form a page has before its JavaScript has loaded.
 
-The pickers are fields like any other here: a required one holds the submit back while nothing is chosen, and each value comes to `onSubmit` under its `name` as one string. A date, a time and a colour arrive as their hidden inputs submit them, a range as an ISO 8601 interval such as `2026-07-01/2026-07-04`, and an `MPTreeSelect` with `multiple` as its values joined by commas.
+The pickers are fields like any other here: a required one holds the submit back while nothing is chosen, and each value comes to `onSubmit` under its `name` as one string. A date, a time and a colour arrive as their hidden inputs submit them, a range as an ISO 8601 interval such as `2026-07-01/2026-07-04`, and an `MPTreeSelect` with `multiple` as its values joined by commas. An `MPCalendar` gives its date the way a date picker does.
+
+Three kinds of field give something other than a string. An `MPNumberField`, an `MPSlider` and an `MPRating` come as numbers, a slider with two handles as an array of them. An `MPFilePicker` comes as a `File[]`, whether it holds one file, several or none.
 
 :::
 
@@ -114,7 +116,7 @@ A project that wants those keeps the one it already has and hands the result to 
 
 Keyed by the `name` of the field each message belongs to, so it lands **on the field** rather than in a banner at the top of the page. It is cleared the moment that field changes — an error about a value nobody has any more is an error about nothing.
 
-Every field in this library shows it. A field with its own `errorMessage` keeps that one; a field without one draws its supporting line only when it has something to say, which is exactly when a form has handed it something.
+Every field in this library shows it. A field with its own `errorMessage` keeps that one; a field without one draws its supporting line only when it has something to say, which is exactly when a form has handed it something. The message takes the place of a `description` while it is there.
 
 ::: fw flutter
 

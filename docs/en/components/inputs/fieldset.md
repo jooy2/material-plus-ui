@@ -85,6 +85,8 @@ What it owns instead is three things: the legend, the gap the controls stand at,
 
 That is not something a React context could promise. A context reaches the components that read it; a fieldset reaches the form controls, whoever rendered them and however deeply. It is the whole reason this is a component rather than a `<div>` with a heading over it.
 
+What the browser does not do is tell anything it was disabled, so every control in this library reads the group as well. Each one draws itself unavailable, and the parts that are no form control to a browser, such as a slider's track or a colour picker's square, stop with it. Two things are left alone, as a fieldset leaves them: a link drawn as a button, and a dialog, a drawer or a popover declared inside the group.
+
 :::
 
 ::: fw flutter
