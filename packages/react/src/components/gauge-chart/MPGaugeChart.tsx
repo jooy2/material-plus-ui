@@ -196,6 +196,9 @@ export function MPGaugeChart({
   }, [bands, thresholds, color, min, max]);
 
   const written = formatStatistic(value, locale, format, false);
+  // Nothing over nothing. Base UI holds it at the bottom of the scale, and would
+  // write and announce the bottom as if it had been measured.
+  const unmeasured = Number.isNaN(value);
 
   return (
     <Meter.Root
@@ -204,6 +207,7 @@ export function MPGaugeChart({
       max={max}
       format={format}
       locale={intlLocale(locale)}
+      getAriaValueText={unmeasured ? () => '—' : undefined}
       data-mp-size={size}
       className={['mp-gauge-chart flex min-w-0 flex-col items-center', className ?? '']
         .filter(Boolean)
@@ -265,7 +269,7 @@ export function MPGaugeChart({
           >
             {/* Base UI's own default is the raw number, which is only right
                 once somebody has said what the units are. */}
-            {(formatted) => (format ? formatted : written)}
+            {(formatted) => (format && !unmeasured ? formatted : written)}
           </Meter.Value>
 
           {label ? (

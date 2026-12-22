@@ -174,3 +174,17 @@ describe('MPGaugeChart', () => {
     await expect.poll(() => width(reading())).toBeCloseTo(width(track), 0);
   });
 });
+
+describe('an MPGaugeChart with nothing to measure', () => {
+  it.each([undefined, { style: 'percent' } as const])(
+    'writes no number, with a format of %o',
+    async (format) => {
+      // Zero of zero. Base UI holds it at the bottom of the scale and would write that.
+      const screen = await render(<MPGaugeChart value={0 / 0} format={format} label="Uptime" />);
+      const meter = screen.getByRole('meter').element();
+
+      expect(screen.container.querySelector('.mp-gauge-chart__value')!.textContent).toBe('');
+      expect(meter.getAttribute('aria-valuetext') ?? '').not.toMatch(/\d|NaN/);
+    }
+  );
+});
