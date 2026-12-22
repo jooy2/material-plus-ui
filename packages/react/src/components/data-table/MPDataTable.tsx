@@ -800,8 +800,13 @@ export function MPDataTable<Row>({
     // A search that cut the list shorter than the page the reader is on would
     // otherwise leave them looking at an empty screen and reading it as "no
     // matches". `pageBounds` clamps what is *drawn*; this is what stops the
-    // number itself drifting somewhere it can never come back from.
-    commitPage(1);
+    // number itself drifting somewhere it can never come back from. Reported
+    // only when it is a change, or a caller fetching a page fetched one for
+    // every letter.
+    if (paged && page !== 1) {
+      commitPage(1);
+    }
+
     onSearchChange?.(next);
   };
 
@@ -929,8 +934,12 @@ export function MPDataTable<Row>({
 
   /* ---------------------------------------------------------------- resizing */
 
+  // A column may be keyed `constructor`, which every object answers to.
+  const chosenWidth = (key: string): number | undefined =>
+    Object.prototype.hasOwnProperty.call(widths, key) ? widths[key] : undefined;
+
   const widthOf = (column: MPDataTableColumn<Row>): number =>
-    widths[column.key] ?? column.width ?? DEFAULT_COLUMN_WIDTH;
+    chosenWidth(column.key) ?? column.width ?? DEFAULT_COLUMN_WIDTH;
 
   const heldSelection = React.useRef<string | null>(null);
 
@@ -1173,7 +1182,7 @@ export function MPDataTable<Row>({
               <col
                 key={column.key}
                 style={
-                  resizable || widths[column.key] !== undefined || column.width !== undefined
+                  resizable || chosenWidth(column.key) !== undefined || column.width !== undefined
                     ? { width: widthOf(column) }
                     : undefined
                 }

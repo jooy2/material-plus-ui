@@ -594,3 +594,43 @@ describe('MPDataTable', () => {
     });
   });
 });
+
+describe('the page an MPDataTable is on while it is searched', () => {
+  it('is reported when it changes, and not for every letter', async () => {
+    const onPageChange = vi.fn();
+    const screen = await render(
+      <Table paged searchable defaultPageSize={1} onPageChange={onPageChange} />
+    );
+
+    await screen.getByRole('button', { name: /next/i }).click();
+    expect(onPageChange).toHaveBeenLastCalledWith(2);
+    onPageChange.mockClear();
+
+    const search = screen.getByRole('textbox');
+
+    await search.fill('a');
+    await search.fill('ad');
+    await search.fill('ada');
+    expect(onPageChange.mock.calls).toEqual([[1]]);
+  });
+
+  it('is not reported by a table that has no pages', async () => {
+    const onPageChange = vi.fn();
+    const screen = await render(<Table searchable onPageChange={onPageChange} />);
+
+    await screen.getByRole('textbox').fill('ada');
+    expect(onPageChange).not.toHaveBeenCalled();
+  });
+
+  it('holds a column called after something every object has', async () => {
+    const screen = await render(
+      <MPDataTable
+        resizable
+        headers={[{ key: 'constructor', label: 'Builder', width: 180 }]}
+        items={[{ constructor: 'Ada' }] as never[]}
+      />
+    );
+
+    expect(screen.container.querySelector<HTMLElement>('col')!.style.width).toBe('180px');
+  });
+});
