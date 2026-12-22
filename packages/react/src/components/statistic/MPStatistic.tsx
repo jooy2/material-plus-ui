@@ -187,8 +187,10 @@ export function MPStatistic({
     typeof value === 'number' ? formatStatistic(value, locale, format, compact) : value;
 
   const move =
-    typeof value === 'number' && typeof previousValue === 'number' && delta !== 'none'
-      ? deltaOf(value, previousValue, betterWhen)
+    // `isFinite` rather than `typeof`: a move from or to a figure that is not
+    // there would be written `NaN%`.
+    Number.isFinite(value) && Number.isFinite(previousValue) && delta !== 'none'
+      ? deltaOf(value as number, previousValue as number, betterWhen)
       : null;
 
   const percent =

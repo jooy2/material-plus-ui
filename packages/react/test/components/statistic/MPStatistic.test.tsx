@@ -118,6 +118,17 @@ describe('MPStatistic', () => {
       expect(delta()).toBeNull();
     });
 
+    it('says nothing about a move it cannot measure', async () => {
+      // An average of no rows is `0 / 0`, and `NaN%` is not a figure.
+      const screen = await render(<MPStatistic value={NaN} previousValue={10} locale="en-US" />);
+
+      expect(delta()).toBeNull();
+
+      await screen.rerender(<MPStatistic value={10} previousValue={NaN} locale="en-US" />);
+
+      expect(delta()).toBeNull();
+    });
+
     it('says nothing at all without something to compare against', async () => {
       await render(<MPStatistic value={120} locale="en-US" />);
 
