@@ -290,4 +290,19 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('leaves out the steppers it is told to', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(host(const MPPagination(count: 3, showArrows: false)));
+    expect(_named('Previous page'), findsNothing);
+    expect(_named('Next page'), findsNothing);
+    expect(_slots(tester), <String>['1', '2', '3']);
+
+    await tester.pumpWidget(host(const MPPagination(count: 3, showArrows: false, showEdges: true)));
+    expect(_named('Previous page'), findsNothing);
+    expect(_named('First page'), findsOneWidget);
+    expect(_named('Last page'), findsOneWidget);
+    semantics.dispose();
+  });
 }
