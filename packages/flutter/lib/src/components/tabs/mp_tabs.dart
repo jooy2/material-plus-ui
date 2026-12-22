@@ -386,6 +386,12 @@ class _MPTabsState<T> extends State<MPTabs<T>>
 
     final T? before = oldWidget.value ?? _own;
 
+    // A value the owner changed replaces the bar's own, `null` included,
+    // which is how a controlled bar is emptied.
+    if (oldWidget.value != widget.value) {
+      _own = widget.value;
+    }
+
     if (before != _value) {
       _arrive();
     }

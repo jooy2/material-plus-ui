@@ -25,6 +25,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 ### Fixed
 
 - **A required `MPOtpField` counts its code by characters.** It counted UTF-16 code units, so with `charset: MPOtpFieldCharset.any` a code holding a character written with a combining mark, such as an é made of e and a combining acute accent, passed the check before every slot was filled. The check now counts a character to a slot, as the slots and the length limit do.
+- **Five components show nothing chosen when their owner empties them.** An `MPRadioGroup`, `MPBottomNavigation`, `MPFloatingBottomNavigation`, `MPTabs` or `MPMenuRadioGroup` whose `value` went back to `null` drew the last choice made in it, which it had kept a copy of.
 
 ## 1.14.0 (2026-11-10)
 

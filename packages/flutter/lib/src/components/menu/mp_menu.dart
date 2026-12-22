@@ -579,10 +579,30 @@ class _MPMenuState extends State<MPMenu> {
   void didUpdateWidget(MPMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    _forgetHeld(oldWidget.items, '');
+
     final bool was = oldWidget.open ?? _ownOpen;
 
     if (was != _open) {
       _open ? _opened() : _closed();
+    }
+  }
+
+  /// Drops the copy kept for every set of choices whose owner held it a moment
+  /// ago. The copy is for a set nobody holds, and a set that has just been
+  /// emptied would show it again.
+  void _forgetHeld(List<MPMenuEntry> items, String prefix) {
+    for (int index = 0; index < items.length; index += 1) {
+      final MPMenuEntry entry = items[index];
+      final String key = '$prefix.$index';
+
+      if (entry is MPMenuRadioGroup<Object?> && entry.value != null) {
+        _choices[key] = null;
+      } else if (entry is MPMenuGroup) {
+        _forgetHeld(entry.items, key);
+      } else if (entry is MPMenuSubmenu) {
+        _forgetHeld(entry.items, key);
+      }
     }
   }
 

@@ -247,6 +247,12 @@ class _MPRadioGroupState extends State<MPRadioGroup> with MPRovingStop<MPRadioGr
   void didUpdateWidget(MPRadioGroup oldWidget) {
     super.didUpdateWidget(oldWidget);
     keepStop(oldWidget.focusNode);
+
+    // A value the owner changed replaces the group's own, `null` included,
+    // which is how a controlled group is emptied.
+    if (oldWidget.value != widget.value) {
+      _own = widget.value;
+    }
   }
 
   /// What each child is worth, read off the child itself: its value and

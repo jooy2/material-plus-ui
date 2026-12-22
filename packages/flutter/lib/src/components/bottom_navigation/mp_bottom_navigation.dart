@@ -194,6 +194,17 @@ class _MPBottomNavigationState extends State<MPBottomNavigation> {
 
   MPBottomNavigationValue? get _value => widget.value ?? _own;
 
+  @override
+  void didUpdateWidget(MPBottomNavigation oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // A value the owner changed replaces the bar's own, `null` included,
+    // which is how a controlled bar is emptied.
+    if (oldWidget.value != widget.value) {
+      _own = widget.value;
+    }
+  }
+
   void _select(MPBottomNavigationValue next) {
     if (widget.value == null) {
       setState(() => _own = next);
