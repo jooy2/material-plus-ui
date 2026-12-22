@@ -31,8 +31,8 @@ What it costs a project that does is measured in the build, beside every other f
 
 | Bundle                  | This library | With the SDK |
 | ----------------------- | ------------ | ------------ |
-| `mpA2uiCatalog`         | 41.1 kB      | 148.8 kB     |
-| `mpA2uiExtendedCatalog` | 67.4 kB      | 175.0 kB     |
+| `mpA2uiCatalog`         | 41.2 kB      | 148.9 kB     |
+| `mpA2uiExtendedCatalog` | 67.5 kB      | 175.1 kB     |
 
 Gzipped, with React and Base UI external. The difference between the two rows is the data table and the three charts, which is why the basic catalog is its own export rather than a subset of the other: import the one you register and the rest is dropped.
 

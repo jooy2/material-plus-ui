@@ -505,7 +505,7 @@ Gzipped, from a real bundler, with React and `@base-ui/react` held external — 
 | `MPButton` alone      | 3.9 kB     | 6.5 kB            |
 | Five components       | 10.3 kB    | 9.7 kB            |
 | Ten components        | 16.2 kB    | 13.3 kB           |
-| Every export there is | 143.5 kB   | 24.1 kB           |
+| Every export there is | 143.6 kB   | 24.1 kB           |
 
 The last row leaves out one thing on purpose: `MPCodeBlock`'s grammars are 57.2 kB more, fetched only when a block colours something and never at all on a page that has none. `npm run measure` prints it as a separate figure for that reason.
 
