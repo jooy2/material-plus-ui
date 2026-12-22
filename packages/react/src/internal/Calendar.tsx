@@ -1614,6 +1614,9 @@ export function MPTimeGrid({
           : dateFormatter(locale, {
               hour: 'numeric',
               minute: '2-digit',
+              // The columns' own clock and not the locale's: a dial of
+              // twenty-four hours was read out as "9:30 PM".
+              hourCycle: hour12 ? 'h12' : 'h23',
               ...(showSeconds ? { second: '2-digit' as const } : {})
             }).format(value)}
       </span>

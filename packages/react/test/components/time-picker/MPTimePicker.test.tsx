@@ -409,6 +409,16 @@ describe('MPTimePicker', () => {
     });
   });
 
+  it('says the time the way its columns do', async () => {
+    const screen = await render(<Controlled initial={new Date(2026, 6, 15, 21, 30)} />);
+
+    await screen.getByRole('button', { name: 'Starts at' }).click();
+    await expect.element(screen.getByRole('listbox', { name: 'Hour' })).toBeInTheDocument();
+
+    // The locale writes "9:30 PM", and the dial was asked for twenty-four hours.
+    expect(document.querySelector('[aria-live="polite"]')!.textContent).toBe('21:30');
+  });
+
   describe('the Now button', () => {
     /** Half past ten and some, on a fixed clock. */
     const at = (hours: number, minutes: number, seconds = 0) => {

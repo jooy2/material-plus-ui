@@ -70,6 +70,8 @@
 
 - **`MPDialog`, `MPDrawer` and `MPPopover` take an `aria-label`, for one with no `title`.** An `MPTour` step with no title is named by its place in the tour.
 
+- **The time an `MPTimePicker` or `MPDateTimePicker` reads out follows `hour12`.** A dial of twenty-four hours was announced in the locale's own clock, "9:30 PM" for 21:30.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.
