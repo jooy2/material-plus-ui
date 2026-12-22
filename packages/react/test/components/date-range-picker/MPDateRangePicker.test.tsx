@@ -240,6 +240,37 @@ describe('MPDateRangePicker', () => {
 
       expect(screen.getByTestId('model').element().textContent).toBe('2026-7-6…2026-7-12');
     });
+
+    it('offers only the ranges its own calendar would take', async () => {
+      const day = (date: number) => new Date(2026, 6, date);
+      const screen = await render(
+        <Controlled
+          minDate={day(5)}
+          maxDate={day(25)}
+          shouldDisableDate={(date: Date) => date.getDate() === 20}
+          presets={[
+            { label: 'Before', value: { start: day(1), end: day(8) } },
+            { label: 'After', value: { start: day(18), end: day(28) } },
+            { label: 'Ends on a blocked day', value: { start: day(15), end: day(20) } },
+            { label: 'Across a blocked day', value: { start: day(18), end: day(22) } },
+            { label: 'Inside', value: { start: day(5), end: day(25) } }
+          ]}
+        />
+      );
+
+      await screen.getByRole('button', { name: 'Stay' }).click();
+
+      for (const name of ['Before', 'After', 'Ends on a blocked day']) {
+        expect(screen.getByRole('button', { name, exact: true }).element()).toBeDisabled();
+      }
+
+      // Two presses may span a blocked day, so a preset may too.
+      expect(screen.getByRole('button', { name: 'Across a blocked day' }).element()).toBeEnabled();
+
+      await screen.getByRole('button', { name: 'Inside', exact: true }).click();
+
+      expect(screen.getByTestId('model').element().textContent).toBe('2026-7-5…2026-7-25');
+    });
   });
 
   describe('submitting', () => {

@@ -52,6 +52,8 @@
 
 - **`MPFilePicker` writes a file size that rounds up in the right unit.** 999,600 bytes read "1000 kB" and 9,960 read "10.0 kB". They now read "1.0 MB" and "10 kB".
 
+- **A preset of `MPDateRangePicker` that ends outside its bounds is disabled.** A preset was applied whatever `minDate`, `maxDate` and `shouldDisableDate` said, so one press chose a range the calendar beside it refuses. A preset whose first or last day cannot be pressed is now drawn unavailable. One that only crosses a blocked day is not, as with two presses.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

@@ -18,6 +18,7 @@ import {
   addMonths,
   compareDay,
   formatDate,
+  isDayOutside,
   isValidDate,
   localeWeekStart,
   startOfDay,
@@ -56,6 +57,11 @@ export interface MPDateRangePreset {
 }
 
 const EMPTY: MPDateRange = { start: null, end: null };
+
+/** The range a preset stands for at this moment. */
+function rangeOf({ value }: MPDateRangePreset): MPDateRange {
+  return typeof value === 'function' ? value() : value;
+}
 
 export interface MPDateRangePickerProps extends MPPickerShellProps {
   /** The chosen range. Use with `onValueChange` for a controlled picker. */
@@ -242,8 +248,24 @@ export const MPDateRangePicker = React.forwardRef<HTMLButtonElement, MPDateRange
       }
     };
 
+    /**
+     * Whether a preset ends somewhere the calendar would not take a press.
+     *
+     * Its two ends and nothing between them, which is the rule two presses
+     * follow: a span may cross a blocked day and may not end on one.
+     */
+    const isPresetBlocked = (preset: MPDateRangePreset) => {
+      const range = rangeOf(preset);
+
+      return [range.start, range.end].some(
+        (day) =>
+          isValidDate(day) &&
+          (isDayOutside(day, minDate, maxDate) || (shouldDisableDate?.(day) ?? false))
+      );
+    };
+
     const applyPreset = (preset: MPDateRangePreset) => {
-      const range = typeof preset.value === 'function' ? preset.value() : preset.value;
+      const range = rangeOf(preset);
 
       setAnchor(null);
       setPreview(null);
@@ -388,6 +410,7 @@ export const MPDateRangePicker = React.forwardRef<HTMLButtonElement, MPDateRange
                     size={FOOTER_SIZE[size]}
                     color={color}
                     className="justify-start whitespace-nowrap"
+                    disabled={open && isPresetBlocked(preset)}
                     onClick={() => applyPreset(preset)}
                   >
                     {preset.label}
