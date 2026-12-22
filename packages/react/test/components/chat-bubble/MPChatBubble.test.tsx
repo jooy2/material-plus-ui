@@ -264,3 +264,24 @@ describe('MPChatBubble', () => {
     });
   });
 });
+
+describe('a link preview in an MPChatBubble', () => {
+  it('is written in the bubble’s own ink, undimmed', async () => {
+    // At 70% and 80% neither line kept 4.5:1 on a filled bubble.
+    const screen = await render(
+      <MPChatBubble
+        preview={{ url: 'https://example.com', site: 'example.com', title: 'T', description: 'D' }}
+      >
+        Look
+      </MPChatBubble>
+    );
+
+    for (const text of ['example.com', 'D']) {
+      let element: Element | null = screen.getByText(text, { exact: true }).element();
+
+      for (; element && element !== screen.container; element = element.parentElement) {
+        expect(getComputedStyle(element).opacity, text).toBe('1');
+      }
+    }
+  });
+});

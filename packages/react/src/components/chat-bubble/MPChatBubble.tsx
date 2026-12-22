@@ -473,14 +473,16 @@ function LinkPreview({ preview }: { preview: MPChatBubblePreview }) {
       ) : null}
       <div className="flex flex-col gap-0.5 p-2">
         {hasContent(site) ? (
-          <span className="flex items-center gap-1 text-[0.85em] opacity-70">
+          // Smaller and never fainter: dimmed, neither this line nor the one
+          // under the title keeps 4.5:1 on a filled bubble.
+          <span className="flex items-center gap-1 text-[0.85em]">
             <MPIcon icon={LinkIcon} size="1em" />
             <span className="truncate">{site}</span>
           </span>
         ) : null}
         {hasContent(title) ? <span className="font-medium">{title}</span> : null}
         {hasContent(description) ? (
-          <span className="line-clamp-2 text-[0.9em] opacity-80">{description}</span>
+          <span className="line-clamp-2 text-[0.9em]">{description}</span>
         ) : null}
       </div>
     </a>
