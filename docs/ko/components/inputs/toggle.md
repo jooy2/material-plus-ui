@@ -167,7 +167,7 @@ const MPToggle(semanticLabel: '굵게', startIcon: MPIcon(icon: BoldGlyph()));
 
 ::: fw flutter
 
-- 토글은 선택됨이나 체크됨이 아니라 켜짐과 꺼짐을 알리는 버튼입니다. 웹에서 `aria-pressed`가 하는 말과 같습니다.
+- 토글은 선택됨이나 체크됨이 아니라 켜짐과 꺼짐을 알립니다. Flutter에는 이 뜻의 상태가 하나뿐이고, 브라우저에서는 `role="switch"`와 `aria-checked`로 씁니다. React 빌드가 `aria-pressed`를 쓰는 자리입니다.
 - 아이콘만 있는 토글에는 `semanticLabel`이 필요합니다. 라벨 전체가 그림인 버튼에는 이름이 없습니다.
 - 그룹에서는 줄 방향의 화살표 키가 토글 사이를 옮기고, <kbd>Home</kbd>과 <kbd>End</kbd>는 양 끝으로 가며, Tab은 세트를 떠납니다. 정지점은 처음 켜진 토글에, 없으면 처음 도달할 수 있는 토글에 있습니다.
 - 포커스가 있는 구성원은 이웃 위에 그려지므로, 링이 다음 토글 아래에 깔리지 않습니다.

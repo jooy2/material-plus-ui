@@ -203,6 +203,8 @@ MPListItem(onPressed: open, child: const Text('누를 수 있는 행')); // 버�
 
 ::: fw flutter
 
+그래도 화면 낭독기에는 목록이고, 행마다 항목 하나입니다. 웹에서 `<ul>`과 `<li>`가 하는 말과 같습니다.
+
 ## React 빌드와 다른 점
 
 | React | Flutter | 이유 |

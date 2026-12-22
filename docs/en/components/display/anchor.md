@@ -169,6 +169,8 @@ The list stays flat however deep the headings go. A nested list in a table of co
 
 ::: fw flutter
 
+The list is a navigation landmark holding a list with an item for each heading, as the `<nav>` is in the React build.
+
 ## Differences from the React build
 
 | React | Flutter | Why |

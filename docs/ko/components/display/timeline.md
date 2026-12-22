@@ -148,6 +148,8 @@ const MPTimeline(
 
 ::: fw flutter
 
+화면 낭독기에는 단계마다 항목이 하나인 목록입니다. Flutter에는 목록 역할이 하나뿐이고 순서 있는 목록은 따로 없으므로, 순서는 단계가 읽히는 차례로 전해집니다.
+
 ## React 빌드와 다른 점
 
 | React | Flutter | 이유 |
@@ -155,7 +157,8 @@ const MPTimeline(
 | 아무 자식 | `children: List<MPTimelineItem>` | 타임라인이 단계의 번호를 매기고 단계 사이의 선을 직접 그립니다. |
 | `bullet="1"` | `bullet: Text('1')` | 슬롯은 위젯을 받습니다. |
 | `aria-current="step"` | 선택된 것으로 읽힘 | Flutter에는 "현재 단계" 상태가 없고, 스크린 리더가 말하는 가장 가까운 것이 선택입니다. |
-| `<ol>`, `render` | — | Flutter에는 순서 있는 목록의 의미도, 바꿔 끼울 엘리먼트도 없습니다. |
+| `<ol>` | 단계마다 항목이 있는 목록 | Flutter의 시맨틱에는 순서 있는 목록이 없습니다. |
+| `render` | — | 바꿔 끼울 엘리먼트가 없습니다. |
 | 항목의 `children` | `child` | 본문은 위젯 하나입니다. |
 
 :::

@@ -184,7 +184,7 @@ Turning it on turns `maxItems` off. `BreadcrumbList` positions have to run 1, 2,
 
 ::: fw flutter
 
-- The trail is one node named "Breadcrumb", with each step a node of its own inside it. `semanticLabel` renames it and `locale` translates the default.
+- The trail is a navigation landmark named "Breadcrumb", holding a list with an item for each step. `semanticLabel` renames it and `locale` translates the default.
 - The separators are left off the semantics tree. They are punctuation, not steps.
 - A step that goes somewhere is a link with a focus stop and <kbd>Enter</kbd> to follow it. A disabled one is still a link, announced as unavailable, and takes no focus.
 - The `…` is a button with a name of its own (`expandLabel`), and pressing it builds the steps it stood in for.

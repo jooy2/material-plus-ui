@@ -167,7 +167,7 @@ A toggle group is for a **toolbar**: bold, italic, underline; grid, snap, rulers
 
 ::: fw flutter
 
-- A toggle is a button announced as toggled on or off, which is what `aria-pressed` says on the web, rather than as selected or checked.
+- A toggle is announced as toggled on or off rather than as selected or checked. Flutter has one state for that, and in a browser it writes it as `role="switch"` with `aria-checked`, where the React build has `aria-pressed`.
 - An icon-only toggle needs a `semanticLabel`. A button whose whole label is a drawing has no name at all.
 - In a group the arrow keys along the run move between toggles, <kbd>Home</kbd> and <kbd>End</kbd> go to the ends, and Tab leaves the set. The stop rests on the first toggle that is on, or the first that can be reached.
 - The focused member is painted over its neighbours, so its ring is not drawn under the next one.

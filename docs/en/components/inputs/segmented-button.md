@@ -126,7 +126,7 @@ The control ladder a button walks would put the specification's segmented button
 ::: fw flutter
 
 - One focus stop for the set, with the left and right arrows moving it between segments in the writing direction and <kbd>Home</kbd> and <kbd>End</kbd> going to the ends. <kbd>Enter</kbd> and <kbd>Space</kbd> press the segment holding it.
-- Each segment is a button announced as toggled on or off, which is what `aria-pressed` says on the web.
+- Each segment is announced as toggled on or off. In a browser Flutter writes that as `role="switch"` with `aria-checked`, where the React build has `aria-pressed`.
 - There is no ring: the segments live inside a pill that clips, and the state layer at 10% is what shows where the keyboard is, as in the React build.
 - In less room than its labels need, the set gives up width in proportion and truncates the labels rather than running off the edge.
 - With no visible label, pass `semanticLabel`. The set needs a name; the segments only name themselves.

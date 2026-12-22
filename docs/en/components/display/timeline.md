@@ -148,6 +148,8 @@ There is no <Fw react="Base UI primitive" flutter="composite widget" /> under th
 
 ::: fw flutter
 
+To a screen reader it is a list with an item for each step. Flutter has one role for a list and none for an ordered one, so the order is said by the steps coming in it.
+
 ## Differences from the React build
 
 | React | Flutter | Why |
@@ -155,7 +157,8 @@ There is no <Fw react="Base UI primitive" flutter="composite widget" /> under th
 | any children | `children: List<MPTimelineItem>` | The timeline numbers the steps and draws the line from each to the next itself. |
 | `bullet="1"` | `bullet: Text('1')` | A slot takes a widget. |
 | `aria-current="step"` | announced as selected | Flutter has no "current step" state; selected is the nearest a screen reader says. |
-| an `<ol>`, `render` | — | Flutter has no ordered-list semantics and no element to swap in. |
+| an `<ol>` | a list, with an item for each step | Flutter's semantics have no ordered list. |
+| `render` | — | There is no element to swap in. |
 | `children` of an item | `child` | The body is one widget. |
 
 :::

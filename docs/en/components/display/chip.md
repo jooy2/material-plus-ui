@@ -144,7 +144,7 @@ A disabled chip stops being pressable and its delete button is disabled with it.
 | React | Flutter | Why |
 | --- | --- | --- |
 | `onClick` | `onPressed` | Flutter's name. |
-| `aria-pressed` from `selected` | the `selected` flag | Flutter's own chips announce a chosen chip as selected, and a screen reader reads it the same way. |
+| `aria-pressed` from `selected` | the `selected` flag | Flutter's own chips announce a chosen chip as selected. In a browser Flutter writes that as `aria-current`, since `aria-selected` is not allowed on a button, and a screen reader says "current". |
 | `count` as a `ReactNode` | `Object?` | Dart has no union type, so a number, a `String` and a widget share one parameter, checked in debug. |
 | `render` onto the shell | — | There is no element to merge a trigger's handlers onto; the trigger passes the chip its `onPressed`. |
 | `transition` | — | The entrance belongs to an animation widget wrapped round the chip. |

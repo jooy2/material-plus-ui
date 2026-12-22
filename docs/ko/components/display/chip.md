@@ -144,7 +144,7 @@ MPChip(onPressed: toggle, onDelete: remove, child: const Text('design'))
 | React | Flutter | 이유 |
 | --- | --- | --- |
 | `onClick` | `onPressed` | Flutter의 이름입니다. |
-| `selected`에서 온 `aria-pressed` | `selected` 플래그 | Flutter의 칩은 고른 칩을 선택됨으로 알리고, 화면 낭독기도 그렇게 읽습니다. |
+| `selected`에서 온 `aria-pressed` | `selected` 플래그 | Flutter의 칩은 고른 칩을 선택됨으로 알립니다. 브라우저에서는 버튼에 `aria-selected`를 쓸 수 없어 Flutter가 `aria-current`로 쓰고, 화면 낭독기는 "현재"라고 읽습니다. |
 | `ReactNode`인 `count` | `Object?` | Dart에는 유니언 타입이 없어 숫자, `String`, 위젯을 한 인자로 받고 디버그에서 확인합니다. |
 | 껍데기로 머지되는 `render` | — | 트리거의 핸들러를 머지할 엘리먼트가 없습니다. 트리거가 칩에 `onPressed`를 넘깁니다. |
 | `transition` | — | 등장 효과는 칩을 감싸는 애니메이션 위젯이 맡습니다. |

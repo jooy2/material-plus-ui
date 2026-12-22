@@ -203,6 +203,8 @@ What it does say out loud is `role="list"`: a host page's reset may take the bul
 
 ::: fw flutter
 
+It is a list to a screen reader all the same, with an item for each row, which is what `<ul>` and `<li>` say on the web.
+
 ## Differences from the React build
 
 | React | Flutter | Why |

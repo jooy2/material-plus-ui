@@ -169,6 +169,8 @@ MPAnchor(items: items, controller: _page)
 
 ::: fw flutter
 
+목차는 내비게이션 랜드마크이고, 그 안에 제목마다 항목이 하나인 목록이 있습니다. React 빌드의 `<nav>`와 같습니다.
+
 ## React 빌드와 다른 점
 
 | React | Flutter | 이유 |
