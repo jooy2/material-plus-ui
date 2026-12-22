@@ -246,7 +246,9 @@ const ALIGN: Record<MPTypographyAlign, string> = {
  * box, which only ellipsises because WebKit says so.
  */
 const CLAMP: Record<number, string> = {
-  1: 'truncate',
+  // `block`, because a `caption` and an `overline` are a `<span>`, and an inline
+  // box has no width for the text to run out of.
+  1: 'block truncate',
   2: 'line-clamp-2',
   3: 'line-clamp-3',
   4: 'line-clamp-4',

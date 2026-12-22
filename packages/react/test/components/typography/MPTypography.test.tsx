@@ -262,3 +262,25 @@ describe('MPTypography', () => {
     });
   });
 });
+
+describe('an MPTypography of one line', () => {
+  it.each(['caption', 'overline', 'body'] as const)(
+    'ends in an ellipsis as a %s, whatever element that is',
+    async (variant) => {
+      const screen = await render(
+        <div style={{ width: 80 }}>
+          <MPTypography level={variant} lines={1}>
+            A sentence with more words in it than the line has room for
+          </MPTypography>
+        </div>
+      );
+      const element = screen.container.querySelector<HTMLElement>('.mp-typography')!;
+
+      // An inline box has no width to run out of, so nothing is ever cut.
+      expect(getComputedStyle(element).textOverflow).toBe('ellipsis');
+      expect(element.clientWidth).toBeGreaterThan(0);
+      expect(element.clientWidth).toBeLessThanOrEqual(80);
+      expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
+    }
+  );
+});
