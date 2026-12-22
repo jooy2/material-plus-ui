@@ -47,6 +47,12 @@ describe('MPProgressBox', () => {
   });
 
   describe('a value across the row', () => {
+    it('lands on one segment for a count nobody can draw', async () => {
+      await render(<MPProgressBox value={50} count={Infinity} />);
+
+      expect(segments()).toHaveLength(1);
+    });
+
     it('fills the leading segment partially rather than rounding it away', async () => {
       // Without that, four segments could only ever show 0, 25, 50, 75 or 100.
       await render(<MPProgressBox value={30} count={4} />);

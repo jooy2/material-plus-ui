@@ -13,6 +13,7 @@ import {
   type MPProgressProps
 } from '../../internal/progress';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { wholeCount } from '../../internal/count';
 import { useMPLocale } from '../../internal/locale';
 import { checkServerLocale, intlLocale } from '../../internal/intl';
 import type { MPColor, MPSize } from '../../types';
@@ -88,7 +89,7 @@ export const MPProgressBox = React.forwardRef<HTMLDivElement, MPProgressBoxProps
     const drawnLabel = hideLabel ? null : label;
     // A row of no segments is not an indicator, and a fractional count is a
     // caller who divided something. Both land on one segment rather than none.
-    const segments = Math.max(1, Math.floor(count));
+    const segments = wholeCount(count);
 
     return (
       <Progress.Root
