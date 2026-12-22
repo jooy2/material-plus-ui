@@ -184,9 +184,9 @@ export const MPDateRangePicker = React.forwardRef<HTMLButtonElement, MPDateRange
     const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
     const open = openProp ?? uncontrolledOpen;
 
-    // The first of the two clicks. Held here rather than in `value` so a
-    // controlled caller is never handed a range with only one end — half a
-    // selection is this component's business, not the form's.
+    // The first of the two clicks, and that the second is still to come. `value`
+    // cannot say so: a start with no end is also what an abandoned choice leaves
+    // behind, and the next click there begins a new range.
     const [anchor, setAnchor] = React.useState<Date | null>(null);
     const [preview, setPreview] = React.useState<Date | null>(null);
 
@@ -196,7 +196,7 @@ export const MPDateRangePicker = React.forwardRef<HTMLButtonElement, MPDateRange
       if (open) {
         setMonth(startOfMonth(start ?? defaultMonth ?? today()));
       } else {
-        // An abandoned half-selection does not survive the popup closing.
+        // The next click after this starts over, on whatever was left.
         setAnchor(null);
         setPreview(null);
       }
