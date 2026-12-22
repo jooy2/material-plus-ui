@@ -227,6 +227,15 @@ class MPSlider extends StatefulWidget {
   State<MPSlider> createState() => _MPSliderState();
 }
 
+/// How many digits [value] is written with after its point.
+int _decimalsOf(double value) {
+  final List<String> parts = value.toString().split('e');
+  final List<String> digits = parts.first.split('.');
+  final int written = digits.length > 1 && digits[1] != '0' ? digits[1].length : 0;
+
+  return math.max(0, written - (parts.length > 1 ? int.parse(parts[1]) : 0));
+}
+
 class _MPSliderState extends State<MPSlider> {
   late List<double> _own = List<double>.of(widget.initialValue ?? <double>[widget.min]);
 
@@ -253,15 +262,29 @@ class _MPSliderState extends State<MPSlider> {
   /// The value at [fraction], snapped to the step and held between the
   /// neighbouring handles.
   double _valueAt(double fraction, int index) {
-    final List<double> values = _values;
     final double raw = widget.min + fraction.clamp(0.0, 1.0) * _range;
     final double snapped = widget.step > 0
-        ? widget.min + ((raw - widget.min) / widget.step).round() * widget.step
+        ? _written(widget.min + ((raw - widget.min) / widget.step).round() * widget.step)
         : raw;
+
+    return _held(snapped, index);
+  }
+
+  /// [value] with no more decimals than the step and the minimum have. Three
+  /// steps of 0.1 add up to 0.30000000000000004.
+  double _written(double value) {
+    final int decimals = math.max(_decimalsOf(widget.step), _decimalsOf(widget.min));
+
+    return double.parse(value.toStringAsFixed(math.min(decimals, 20)));
+  }
+
+  /// [value] held between the neighbouring handles.
+  double _held(double value, int index) {
+    final List<double> values = _values;
     final double lower = index > 0 ? values[index - 1] : widget.min;
     final double upper = index < values.length - 1 ? values[index + 1] : widget.max;
 
-    return snapped.clamp(math.min(lower, upper), math.max(lower, upper)).toDouble();
+    return value.clamp(math.min(lower, upper), math.max(lower, upper)).toDouble();
   }
 
   void _report(int index, double value, {bool commit = false}) {
@@ -378,7 +401,11 @@ class _MPSliderState extends State<MPSlider> {
       return KeyEventResult.ignored;
     }
 
-    final double resolved = _valueAt(_fraction(next), index);
+    // The two ends are places a slider can always be sent to, whether or not the
+    // step lands on them.
+    final bool toEnd =
+        event.logicalKey == LogicalKeyboardKey.home || event.logicalKey == LogicalKeyboardKey.end;
+    final double resolved = toEnd ? _held(next, index) : _valueAt(_fraction(next), index);
     final bool moved = resolved != value;
 
     if (moved) {

@@ -381,4 +381,61 @@ void main() {
       expect(tester.getCenter(find.text('2005')).dx - _strip(tester).left, moreOrLessEquals(150));
     });
   });
+
+  group('the numbers it lands on', () {
+    testWidgets('are written with no more decimals than the step has', (WidgetTester tester) async {
+      final List<double> values = <double>[];
+      final FocusNode node = FocusNode();
+      addTearDown(node.dispose);
+
+      await tester.pumpWidget(
+        host(
+          width: 300,
+          MPSlider(
+            max: 1,
+            step: 0.1,
+            focusNode: node,
+            onChanged: (List<double> next) => values.add(next.single),
+          ),
+        ),
+      );
+      node.requestFocus();
+      await tester.pump();
+
+      for (int press = 0; press < 7; press += 1) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.pump();
+      }
+
+      expect(values, <double>[0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7]);
+    });
+
+    testWidgets('reach the end with End, where the step stops short of it', (
+      WidgetTester tester,
+    ) async {
+      final List<double> values = <double>[];
+      final FocusNode node = FocusNode();
+      addTearDown(node.dispose);
+
+      await tester.pumpWidget(
+        host(
+          width: 300,
+          MPSlider(
+            max: 10,
+            step: 3,
+            focusNode: node,
+            onChanged: (List<double> next) => values.add(next.single),
+          ),
+        ),
+      );
+      node.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      await tester.pump();
+
+      expect(values, <double>[10, 0]);
+    });
+  });
 }

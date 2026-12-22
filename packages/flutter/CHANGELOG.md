@@ -32,6 +32,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **Now in an `MPTimePicker` and an `MPDateTimePicker` gives a time the columns have.** With a step of 15 minutes, 10:07 was chosen and no row of the minutes was marked. It goes back to the last row, 10:00. The button is off when `shouldDisableTime` refuses any column of that time, where only the seconds were asked about.
 - **A chart draws whatever `min` and `max` its value axis is given.** A `min` above its `max`, one of them pinned past everything measured, or one that is not a finite number threw. The first two ends change places, a pinned end keeps its place with a band beside it, and the last is read as not given.
 - **An `MPStatistic` draws no change when `value` or `previousValue` is not finite.** It was written `NaN%`.
+- **An `MPSlider` reports a number with no more decimals than its step.** Three steps of `0.1` were `0.30000000000000004`. End goes to `max` and Home to `min` whether or not the step lands there, as in the React slider: with a `max` of 10 and a `step` of 3, End stopped at 9.
 
 ## 1.14.0 (2026-11-10)
 
