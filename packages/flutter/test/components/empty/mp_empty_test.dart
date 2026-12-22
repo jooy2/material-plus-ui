@@ -165,6 +165,27 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('announces the words and not the button under them', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(
+          width: 400,
+          MPEmpty(
+            action: MPButton(onPressed: () {}, child: const Text('Clear the filter')),
+            child: const Text('Nothing matches.'),
+          ),
+        ),
+      );
+
+      final SemanticsData state = semanticsOf(tester, _empty).getSemanticsData();
+
+      expect(state.flagsCollection.isLiveRegion, isTrue);
+      expect(state.label, contains('Nothing matches.'));
+      expect(state.label, isNot(contains('Clear the filter')));
+      semantics.dispose();
+    });
+
     testWidgets('can be silenced for a state that is simply part of the page', (
       WidgetTester tester,
     ) async {
