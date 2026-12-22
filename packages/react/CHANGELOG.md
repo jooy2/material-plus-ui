@@ -56,6 +56,8 @@
 
 - **"Now" in `MPTimePicker` and `MPDateTimePicker` lands on a row the columns have.** At 10:37 with `minuteStep={15}` it chose 10:37 and left the minute column with nothing marked. It now chooses the last moment the steps allow, 10:30, which is never later than now. The button also asks `shouldDisableTime` about every column on screen, where it asked about the seconds alone, so a blocked hour or minute disables it.
 
+- **A chart keeps its scale when `min` and `max` cannot be used as given.** A `min` above its `max` is read the other way round, an end that is not finite is read as not given, and an end pinned past everything measured opens a band beside it. Each of these drew an axis with no ticks or put the marks outside the plot.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

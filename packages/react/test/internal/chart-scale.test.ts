@@ -67,6 +67,48 @@ describe('valueScale', () => {
     expect(scale.ticks[scale.ticks.length - 1]).toBe(100);
   });
 
+  it('reads a `min` above its `max` as the two written the wrong way round', () => {
+    const scale = valueScale({ min: 0, max: 80 }, { min: 100, max: 0 });
+
+    expect([scale.min, scale.max]).toEqual([0, 100]);
+    expect(scale.ticks[0]).toBe(0);
+    expect(scale.ticks[scale.ticks.length - 1]).toBe(100);
+    expect(scale.fraction(25)).toBeCloseTo(0.25, 5);
+  });
+
+  it('keeps an end pinned past all of the data, and opens the other one', () => {
+    // Everything measured is under the floor the caller asked for. The axis is
+    // still one: finite, the right way up and starting where it was told to.
+    const above = valueScale({ min: 10, max: 30 }, { min: 50 });
+
+    expect(above.min).toBe(50);
+    expect(above.max).toBeGreaterThan(50);
+    expect(above.ticks.length).toBeGreaterThan(1);
+    expect(above.fraction(30)).toBeLessThan(0);
+
+    const below = valueScale({ min: 10, max: 30 }, { max: -20 });
+
+    expect(below.max).toBe(-20);
+    expect(below.min).toBeLessThan(-20);
+    expect(below.ticks.length).toBeGreaterThan(1);
+  });
+
+  it('takes a pinned end on a chart with nothing in it', () => {
+    const scale = valueScale(null, { min: 50 });
+
+    expect(scale.min).toBe(50);
+    expect(Number.isFinite(scale.max)).toBe(true);
+    expect(scale.ticks.length).toBeGreaterThan(1);
+  });
+
+  it('takes no notice of a pinned end that is not a number', () => {
+    expect(valueScale({ min: 0, max: 4830 }, { max: NaN })).toMatchObject({ min: 0, max: 5000 });
+    expect(valueScale({ min: 0, max: 4830 }, { max: Infinity })).toMatchObject({
+      min: 0,
+      max: 5000
+    });
+  });
+
   it('opens a band around a flat series rather than dividing by nothing', () => {
     const scale = valueScale({ min: 5, max: 5 }, { includeZero: false });
 

@@ -683,6 +683,11 @@ export interface ValueScale {
  * is proportional to its value only from a zero baseline. A line chart of a
  * quantity that never goes near zero is the case for passing `min` — and it is
  * a case the caller makes, not one the chart makes for them.
+ *
+ * `min` and `max` are the caller's, so they are read rather than trusted. A
+ * `min` above its `max` is the two written the wrong way round, one that is not
+ * a finite number is one that was not given, and an end pinned past everything
+ * measured keeps its place while the other one opens a band beside it.
  */
 export function valueScale(
   extent: { min: number; max: number } | null,
@@ -696,33 +701,49 @@ export function valueScale(
 ): ValueScale {
   const { tickCount = 5, includeZero = true } = options;
 
-  let low = options.min ?? extent?.min ?? 0;
-  let high = options.max ?? extent?.max ?? 1;
+  const hasMin = Number.isFinite(options.min);
+  const hasMax = Number.isFinite(options.max);
+  const pinned = hasMin && hasMax;
 
-  if (includeZero && options.min === undefined) {
+  let low = hasMin ? (options.min as number) : (extent?.min ?? 0);
+  let high = hasMax ? (options.max as number) : (extent?.max ?? 1);
+
+  if (includeZero && !hasMin) {
     low = Math.min(low, 0);
   }
 
-  if (includeZero && options.max === undefined) {
+  if (includeZero && !hasMax) {
     high = Math.max(high, 0);
   }
 
-  // A flat series has no extent to divide by. Open a band around it rather than
-  // dividing by zero and drawing every mark off the top of the plot.
-  if (high === low) {
-    const pad = Math.abs(high) > 0 ? Math.abs(high) * 0.5 : 1;
-
-    low -= pad;
-    high += pad;
+  if (pinned && high < low) {
+    [low, high] = [high, low];
   }
 
-  const pinned = options.min !== undefined && options.max !== undefined;
+  // A flat series has no extent to divide by, and neither has one that lies past
+  // the only end that was pinned. Open a band rather than dividing by zero and
+  // drawing every mark off the top of the plot, and leave a pinned end alone.
+  if (high <= low) {
+    const bandAt = (value: number) => (Math.abs(value) > 0 ? Math.abs(value) * 0.5 : 1);
+
+    if (hasMin && !hasMax) {
+      high = low + bandAt(low);
+    } else if (hasMax && !hasMin) {
+      low = high - bandAt(high);
+    } else {
+      const pad = bandAt(high);
+
+      low -= pad;
+      high += pad;
+    }
+  }
+
   const step = pinned
     ? dividingStep(high - low, tickCount)
     : niceStep((high - low) / Math.max(1, tickCount));
 
-  const start = options.min !== undefined ? low : Math.floor(low / step) * step;
-  const end = options.max !== undefined ? high : Math.ceil(high / step) * step;
+  const start = hasMin ? low : Math.floor(low / step) * step;
+  const end = hasMax ? high : Math.ceil(high / step) * step;
   const span = end - start || 1;
 
   const ticks: number[] = [];
