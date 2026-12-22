@@ -184,17 +184,19 @@ void main() {
 
       final SemanticsNode title = semanticsNodeLabelled(tester, 'The first')!;
 
-      expect(title.getSemanticsData().flagsCollection.isHeader, isTrue);
+      expect(card.getSemanticsData().role, SemanticsRole.dialog);
 
-      bool dialog = false;
-      SemanticsNode? node = title.parent;
+      final List<SemanticsNode> headings = <SemanticsNode>[];
 
-      while (node != null && !dialog) {
-        dialog = node.getSemanticsData().role == SemanticsRole.dialog;
-        node = node.parent;
-      }
+      card.visitChildren((SemanticsNode node) {
+        if (node.getSemanticsData().flagsCollection.isHeader) {
+          headings.add(node);
+        }
 
-      expect(dialog, isTrue);
+        return true;
+      });
+
+      expect(headings.single.label, 'The first');
       semantics.dispose();
     });
   });

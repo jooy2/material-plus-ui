@@ -14,6 +14,7 @@ import 'package:material_plus_ui/src/internal/messages.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
 import 'package:material_plus_ui/src/internal/sheet_close.dart';
 import 'package:material_plus_ui/src/internal/surface.dart';
+import 'package:material_plus_ui/src/internal/text.dart';
 import 'package:material_plus_ui/src/internal/tour.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 import 'package:material_plus_ui/src/theme/theme.dart';
@@ -741,6 +742,7 @@ class _MPTourState extends State<MPTour> with SingleTickerProviderStateMixin {
       container: true,
       explicitChildNodes: true,
       role: SemanticsRole.dialog,
+      label: mpTextOf(step.title),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.surfaceContainer,

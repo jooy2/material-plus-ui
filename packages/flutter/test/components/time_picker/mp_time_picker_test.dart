@@ -111,6 +111,25 @@ bool _readsLeftToRight(WidgetTester tester, Finder finder) {
   return leftOf(0) < leftOf(last);
 }
 
+/// The popup's node, by its role.
+SemanticsNode? _dialogOf(WidgetTester tester) {
+  SemanticsNode? found;
+
+  bool visit(SemanticsNode node) {
+    if (node.getSemanticsData().role == SemanticsRole.dialog) {
+      found = node;
+    }
+
+    node.visitChildren(visit);
+
+    return found == null;
+  }
+
+  tester.binding.renderViews.first.debugSemantics?.visitChildren(visit);
+
+  return found;
+}
+
 void main() {
   final MPColorScheme light = MPColorScheme.fromSource();
 
@@ -559,5 +578,28 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
       }
     });
+  });
+
+  testWidgets('names its popup after the field', (WidgetTester tester) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    for (final (Widget picker, String name) in <(Widget, String)>[
+      (const MPTimePicker(label: Text('Start')), 'Start'),
+      (
+        const MPTimePicker(label: Text('Start'), semanticLabel: 'Start of the shift'),
+        'Start of the shift',
+      ),
+    ]) {
+      await tester.pumpWidget(_top(picker));
+      await _open(tester);
+
+      final SemanticsNode popup = _dialogOf(tester)!;
+
+      expect(popup.label, name);
+      expect(popup.getSemanticsData().flagsCollection.namesRoute, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+
+    semantics.dispose();
   });
 }

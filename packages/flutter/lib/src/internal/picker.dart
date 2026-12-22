@@ -36,6 +36,7 @@ import 'package:material_plus_ui/src/internal/icons.dart';
 import 'package:material_plus_ui/src/internal/interaction.dart';
 import 'package:material_plus_ui/src/internal/messages.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
+import 'package:material_plus_ui/src/internal/text.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 import 'package:material_plus_ui/src/theme/theme.dart';
 import 'package:material_plus_ui/src/theme/tokens.dart';
@@ -468,6 +469,7 @@ class _MPPickerShellState extends State<MPPickerShell> {
           fitWidth: true,
           popup: _PickerPopup(
             size: size,
+            label: widget.semanticLabel ?? mpTextOf(widget.label) ?? widget.placeholder,
             child: FocusScope(
               node: _scope,
               child: Actions(
@@ -603,9 +605,12 @@ class _MPPickerShellState extends State<MPPickerShell> {
 
 /// The sheet the popup is drawn on.
 class _PickerPopup extends StatelessWidget {
-  const _PickerPopup({required this.size, required this.child});
+  const _PickerPopup({required this.size, required this.label, required this.child});
 
   final MPSize size;
+
+  /// What the popup is called, which is what its field is.
+  final String? label;
   final Widget child;
 
   @override
@@ -619,6 +624,8 @@ class _PickerPopup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       scopesRoute: true,
+      namesRoute: label != null,
+      label: label,
       role: SemanticsRole.dialog,
       child: DecoratedBox(
         decoration: BoxDecoration(
