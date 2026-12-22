@@ -154,6 +154,8 @@ Pressing the action does not close the snackbar. An action that wants it gone cl
 
 <Fw react="`0`" flutter="`Duration.zero`" /> keeps a snackbar up until it is closed, which is the right answer for anything the reader has to act on — a snackbar that leaves before it is read said nothing.
 
+A snackbar with an `actionLabel` and no `timeout` of its own stays until it is answered. Reaching a button takes some readers longer than any default, so the clock starts once the action has been pressed. Give the message a `timeout` to have it leave on its own. The provider's `timeout` is not one: with <Fw react="`showClose={false}`" flutter="`showClose: false`" />, a message whose action may be ignored needs a `timeout` of its own.
+
 The clock stops while the pointer rests on a snackbar, while the keyboard focus is on its action or its ×, and while the application is in the background or its window has lost the focus. It carries on from where it stopped.
 
 ### id
@@ -244,6 +246,7 @@ Setting it swaps in an accent container. Worth doing for an application whose me
 ::: fw react
 
 - Base UI owns the live region, the timers and their pausing on hover and on window blur, the limit, the swipe, and the F6 hotkey that moves focus into the stack.
+- A snackbar with an action does not leave before the action is pressed or it is closed, unless its message has a `timeout`. That is what WCAG 2.2.1 asks of a time limit on something to press.
 - `priority: 'high'` interrupts a screen reader; `low` waits for a pause. An error is worth interrupting for and a save confirmation is not.
 - The × is `aria-hidden` until the stack is focused, so that a reader hearing a live region does not hear a close button for every message that goes past. It is still a real button for a pointer.
 
@@ -254,6 +257,7 @@ Setting it swaps in an accent container. Worth doing for an application whose me
 - The message is a live region, and only the message: a screen reader announces it without the reader moving there, and does not read "Close" after every message that goes past.
 - The action and the × are separate nodes and ordinary focus stops on the plate. The × is named by `closeLabel`, or the word for "close" in `locale`.
 - Both priorities are read when the reader pauses. Flutter's live region has one politeness level, so `high` cannot interrupt the way it does in the React build.
+- A snackbar with an action does not leave before the action is pressed or it is closed, unless its message has a `timeout`. That is what WCAG 2.2.1 asks of a time limit on something to press.
 - The clock pauses for a pointer resting on a plate, a finger held on one, the keyboard focus inside the stack, and the application leaving the foreground.
 
 :::

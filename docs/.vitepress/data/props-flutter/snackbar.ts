@@ -21,8 +21,8 @@ export default {
       type: 'Duration',
       default: 'Duration(seconds: 5)',
       description: {
-        ko: '기본 유지 시간. `Duration.zero`면 닫힐 때까지 남습니다 — 사용자가 행동해야 하는 메시지에는 그쪽이 맞습니다',
-        en: 'How long a snackbar lasts by default. `Duration.zero` keeps it up until it is closed, which is the right answer for anything the reader has to act on'
+        ko: '기본 유지 시간. `Duration.zero`면 닫힐 때까지 남습니다. 액션이 있는 스낵바는 액션을 누를 때까지 기다린 뒤 이 시간만큼 남습니다',
+        en: 'How long a snackbar lasts by default. `Duration.zero` keeps it up until it is closed. One with an action waits until the action is pressed, and lasts this long after that'
       }
     }),
     from('MPSnackbarProvider', 'limit', {
@@ -73,8 +73,8 @@ export default {
     from('MPSnackbarOptions', 'timeout', {
       type: 'Duration?',
       description: {
-        ko: '이 스낵바만의 유지 시간. `Duration.zero`면 닫힐 때까지 남고, 생략하면 provider의 값을 씁니다',
-        en: "How long this one lasts. `Duration.zero` keeps it up until it is closed; left out, the provider's"
+        ko: '이 스낵바만의 유지 시간. `Duration.zero`면 닫힐 때까지 남습니다. 생략하면 provider의 값을 쓰되, 액션이 있으면 액션을 누를 때까지 기다립니다',
+        en: "How long this one lasts. `Duration.zero` keeps it up until it is closed. Left out it takes the provider's, and waits for the action first when there is one"
       }
     }),
     from('MPSnackbarOptions', 'priority', {
