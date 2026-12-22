@@ -94,6 +94,12 @@
 
 - **A destination of an `MPBottomNavigation` that opens in another tab leaves the bar where it is.** A press with Ctrl, Cmd, Shift or Alt, or on an item with `target="_blank"`, moved the current item although the reader stayed on the page. This holds for `MPFloatingBottomNavigation` as well.
 
+- **An `MPTreeView` draws its focus ring on one row.** With the focus on an open branch every row under it had a ring too.
+
+- **A press beside a branch of an `MPTreeView` does nothing, and one with a modifier on a link opens the link alone.** A press in the indent chose and shut the row above it, and a Ctrl or Cmd press on a row with an `href` chose the row on the page that was left behind.
+
+- **The arrow keys at the ends of an `MPTreeView` no longer scroll the page.** A press with Alt, Ctrl or Cmd is left to the browser, so Alt and the left arrow go back a page.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

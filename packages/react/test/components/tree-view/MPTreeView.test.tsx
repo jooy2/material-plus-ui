@@ -339,3 +339,84 @@ describe('MPTreeView', () => {
     expect([...rendered].sort()).toEqual(['row-0', 'row-1']);
   });
 });
+
+describe('what an MPTreeView answers', () => {
+  const key = (element: Element, name: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent('keydown', {
+      key: name,
+      bubbles: true,
+      cancelable: true,
+      ...init
+    });
+
+    element.dispatchEvent(event);
+
+    return event;
+  };
+
+  it('draws the ring on the row that has the focus and on no row under it', async () => {
+    await render(<Files defaultExpanded={['src']} />);
+
+    row('readme')!.focus();
+    await userEvent.keyboard('{Home}');
+    await expect.poll(() => document.activeElement).toBe(row('src'));
+
+    const ringed = [...document.querySelectorAll('.mp-tree__row')].filter(
+      (one) => getComputedStyle(one).outlineStyle === 'solid'
+    );
+
+    expect(ringed.map((one) => one.closest('li')!.dataset.mpValue)).toEqual(['src']);
+  });
+
+  it('ignores a press in the indent beside a branch', async () => {
+    const onSelectedChange = vi.fn();
+
+    await render(<Files defaultExpanded={['src']} onSelectedChange={onSelectedChange} />);
+
+    (row('index')!.parentElement as HTMLElement).click();
+
+    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(row('src')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('leaves a press with a modifier on a link to the browser', async () => {
+    const onSelectedChange = vi.fn();
+    const screen = await render(
+      <div onClick={(event) => event.preventDefault()}>
+        <MPTreeView label="Files" onSelectedChange={onSelectedChange}>
+          <MPTreeItem value="docs" label="docs" href="#docs">
+            <MPTreeItem value="guide" label="guide" href="#guide" />
+          </MPTreeItem>
+        </MPTreeView>
+      </div>
+    );
+
+    screen.container
+      .querySelector('a')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+
+    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(row('docs')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps the page still at the ends of the tree', async () => {
+    await render(<Files />);
+
+    const [first, last] = [row('src')!, row('readme')!];
+
+    first.focus();
+    expect(key(first, 'ArrowUp').defaultPrevented).toBe(true);
+    // A shut row at the top level has nothing to close and nowhere to go out to.
+    expect(key(first, 'ArrowLeft').defaultPrevented).toBe(true);
+    last.focus();
+    expect(key(last, 'ArrowDown').defaultPrevented).toBe(true);
+    expect(key(last, 'ArrowRight').defaultPrevented).toBe(true);
+  });
+
+  it('leaves a shortcut of the browser’s alone', async () => {
+    await render(<Files />);
+    row('src')!.focus();
+
+    expect(key(row('src')!, 'ArrowLeft', { altKey: true }).defaultPrevented).toBe(false);
+  });
+});

@@ -8,6 +8,7 @@ import { containerSurface } from '../../internal/elevation';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { CONTROL_GAP, CONTROL_ICON, PROSE_TEXT, hasContent } from '../../internal/scale';
 import { useMPDensity, useMPSize } from '../../internal/config';
+import { opensElsewhere } from '../../internal/link';
 import type { MPDensity, MPElevation, MPSize, MPVariant } from '../../types';
 
 /**
@@ -582,12 +583,21 @@ export const MPTreeView = React.forwardRef<HTMLUListElement, MPTreeViewProps>(fu
       return;
     }
 
+    // A shortcut of the browser's or the system's, such as Alt and the left arrow
+    // for the page before this one.
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
     const move = (row: HTMLElement | null | undefined) => {
+      // Answered at the ends as well, or the page behind the tree scrolls under a
+      // reader who has reached its last row.
+      event.preventDefault();
+
       if (!row) {
         return;
       }
 
-      event.preventDefault();
       setActiveKey(row.dataset.mpValue ?? null);
       row.focus();
     };
@@ -629,8 +639,8 @@ export const MPTreeView = React.forwardRef<HTMLUListElement, MPTreeViewProps>(fu
         if (open === 'false') {
           event.preventDefault();
           openBranch(target);
-        } else if (open === 'true') {
-          move(rows[index + 1]);
+        } else {
+          move(open === 'true' ? rows[index + 1] : null);
         }
 
         break;
@@ -833,6 +843,12 @@ export const MPTreeItem = React.forwardRef<HTMLLIElement, MPTreeItemProps>(funct
     // handler is here rather than on the row drawn inside it.
     event.stopPropagation();
 
+    // The indent beside an open branch is inside this row's `<li>` and is not
+    // this row.
+    if (branchRef.current?.contains(event.target as Node)) {
+      return;
+    }
+
     if (disabled) {
       event.preventDefault();
 
@@ -846,7 +862,7 @@ export const MPTreeItem = React.forwardRef<HTMLLIElement, MPTreeItemProps>(funct
 
     onClick?.(event);
 
-    if (event.defaultPrevented) {
+    if (event.defaultPrevented || (href && opensElsewhere(event))) {
       return;
     }
 
@@ -869,9 +885,11 @@ export const MPTreeItem = React.forwardRef<HTMLLIElement, MPTreeItemProps>(funct
     // The ring is drawn on the row rather than on the `<li>` that actually has
     // the focus: the `<li>` also contains the whole branch, so an outline on it
     // would trace a box around everything below the row as well.
-    'group-focus-visible/tree-item:outline-mp-secondary',
-    'group-focus-visible/tree-item:outline-2 group-focus-visible/tree-item:-outline-offset-2',
-    'group-focus-visible/tree-item:outline-solid',
+    // Written from the `<li>` down a step at a time, because a descendant of it
+    // is also every row in that branch.
+    '[li:focus-visible>div>&]:outline-mp-secondary',
+    '[li:focus-visible>div>&]:outline-2 [li:focus-visible>div>&]:-outline-offset-2',
+    '[li:focus-visible>div>&]:outline-solid',
     // An if/else rather than stacked variants: two Tailwind classes of equal
     // specificity resolve by their order in the generated stylesheet.
     disabled
