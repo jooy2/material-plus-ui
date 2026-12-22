@@ -126,7 +126,11 @@ class MPAnimateBlink extends StatelessWidget {
   Widget build(BuildContext context) {
     return MPAnimateEffect(
       settings: MPAnimateSettings(
-        duration: duration ?? MPAnimation.blink.durationFor(MPAnimateMode.enter),
+        duration: mpStepped(
+          duration ?? MPAnimation.blink.durationFor(MPAnimateMode.enter),
+          Duration.zero,
+          floor: _shortest,
+        ),
         delay: delay,
         // The run hands the frame its progress unswayed: the curve eases each
         // half of the cycle, as a timing function eases each pair of keyframes.
@@ -141,6 +145,7 @@ class MPAnimateBlink extends StatelessWidget {
       ),
       stagger: stagger,
       durationStep: durationStep,
+      shortest: _shortest,
       reverse: reverse,
       layoutBuilder: layoutBuilder,
       frame: (BuildContext context, double t, Widget inner) {
@@ -158,6 +163,12 @@ class MPAnimateBlink extends StatelessWidget {
     );
   }
 }
+
+/// The shortest a cycle may be.
+///
+/// One cycle is one flash, and WCAG 2.3.1 allows three of them in a second: past
+/// that a flashing area can bring on a seizure.
+const Duration _shortest = Duration(milliseconds: 334);
 
 /// Where the cycle's three keyframes sit: full, faint, full.
 const List<double> _stops = <double>[0, 0.5, 1];

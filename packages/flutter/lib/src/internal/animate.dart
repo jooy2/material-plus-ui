@@ -230,15 +230,15 @@ bool mpReducedMotion(BuildContext context) {
   return MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 }
 
-/// [duration] plus [step], never below nothing.
+/// [duration] plus [step], never below [floor].
 ///
 /// A negative `durationStep` far enough down a set asks for a negative
 /// duration, which the React build clamps with `max(0ms, …)` for the same
 /// reason.
-Duration mpStepped(Duration duration, Duration step) {
+Duration mpStepped(Duration duration, Duration step, {Duration floor = Duration.zero}) {
   final Duration total = duration + step;
 
-  return total > Duration.zero ? total : Duration.zero;
+  return total > floor ? total : floor;
 }
 
 /// A value at [progress] through keyframes at [stops], eased by [curve] inside
@@ -1318,6 +1318,7 @@ class MPAnimateEffect extends StatelessWidget {
     this.layoutBuilder,
     this.stagger = Duration.zero,
     this.durationStep = Duration.zero,
+    this.shortest = Duration.zero,
     this.reverse = false,
     this.spread = false,
     super.key,
@@ -1345,8 +1346,11 @@ class MPAnimateEffect extends StatelessWidget {
   final Duration stagger;
 
   /// How much longer each child runs than the one before it. Negative
-  /// shortens, never below nothing.
+  /// shortens, never below [shortest].
   final Duration durationStep;
+
+  /// The shortest a child of a set may run, however far down it is.
+  final Duration shortest;
 
   /// Runs the set from the last child to the first. Only the order turns
   /// round; each child still plays forwards.
@@ -1399,7 +1403,11 @@ class MPAnimateEffect extends StatelessWidget {
               key: set[index].key == null ? null : ValueKey<Key>(set[index].key!),
               mode: mode,
               settings: MPAnimateSettings(
-                duration: mpStepped(settings.duration, durationStep * _step(index, count)),
+                duration: mpStepped(
+                  settings.duration,
+                  durationStep * _step(index, count),
+                  floor: shortest,
+                ),
                 delay: settings.delay + stagger * _step(index, count),
                 curve: settings.curve,
                 repeat: settings.repeat,

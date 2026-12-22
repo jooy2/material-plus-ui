@@ -93,4 +93,52 @@ void main() {
     expect(_opacity(tester), 1);
     expect(await redrawsIn(tester), isFalse);
   });
+
+  testWidgets('never flashes more than three times a second', (WidgetTester tester) async {
+    /// How many times one of the pieces is back at full strength in a second.
+    Future<int> flashes(Widget blink, {required bool last}) async {
+      await tester.pumpWidget(host(blink));
+      await tester.pump();
+
+      final Finder pieces = find.byType(MPAnimateOpacity);
+      final List<double> seen = <double>[];
+
+      for (int frame = 0; frame < 100; frame += 1) {
+        await tester.pump(const Duration(milliseconds: 10));
+        seen.add(tester.widget<MPAnimateOpacity>(last ? pieces.last : pieces.first).opacity);
+      }
+
+      await tester.pumpWidget(const SizedBox());
+
+      int count = 0;
+
+      for (int at = 1; at < seen.length - 1; at += 1) {
+        if (seen[at] < seen[at - 1] && seen[at] <= seen[at + 1]) {
+          count += 1;
+        }
+      }
+
+      return count;
+    }
+
+    expect(
+      await flashes(
+        const MPAnimateBlink(duration: Duration(milliseconds: 100), child: Text('Alarm')),
+        last: false,
+      ),
+      3,
+    );
+    expect(
+      await flashes(
+        const MPAnimateBlink(
+          duration: Duration(milliseconds: 500),
+          stagger: Duration(milliseconds: 1),
+          durationStep: Duration(milliseconds: -200),
+          children: <Widget>[Text('One'), Text('Two'), Text('Three')],
+        ),
+        last: true,
+      ),
+      3,
+    );
+  });
 }
