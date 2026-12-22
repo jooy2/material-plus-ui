@@ -328,3 +328,82 @@ describe('MPSnackbar', () => {
     });
   });
 });
+
+describe('a snackbar with an action', () => {
+  const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  /** A press that neither rests the pointer on the plate nor puts the focus in it. */
+  const press = (name: string) =>
+    [...document.querySelectorAll('button')].find((one) => one.textContent === name)!.click();
+  const plates = () => document.querySelectorAll('.mp-snackbar').length;
+
+  it('stays until it is answered', async () => {
+    const screen = await render(
+      <Harness timeout={100}>
+        <Raise message="Message archived" actionLabel="Undo" />
+      </Harness>
+    );
+
+    press('Raise');
+    await expect.element(screen.getByText('Message archived')).toBeInTheDocument();
+    await pause(400);
+    expect(plates()).toBe(1);
+  });
+
+  it('goes at its usual time once the action has been pressed', async () => {
+    const onAction = vi.fn();
+    const screen = await render(
+      <Harness timeout={100}>
+        <Raise message="Message archived" actionLabel="Undo" onAction={onAction} />
+      </Harness>
+    );
+
+    press('Raise');
+    await expect.element(screen.getByText('Message archived')).toBeInTheDocument();
+    press('Undo');
+    expect(onAction).toHaveBeenCalledOnce();
+    await expect.poll(plates).toBe(0);
+  });
+
+  it('keeps a time the caller gave it', async () => {
+    const screen = await render(
+      <Harness>
+        <Raise message="Message archived" actionLabel="Undo" timeout={100} />
+      </Harness>
+    );
+
+    press('Raise');
+    await expect.element(screen.getByText('Message archived')).toBeInTheDocument();
+    await expect.poll(plates).toBe(0);
+  });
+
+  it('starts the clock when an update takes the action away', async () => {
+    function Send() {
+      const snackbar = useMPSnackbar();
+
+      return (
+        <>
+          <button
+            type="button"
+            onClick={() => snackbar.add({ id: 'mail', message: 'Sent', actionLabel: 'Undo' })}
+          >
+            Send
+          </button>
+          <button type="button" onClick={() => snackbar.update('mail', { message: 'Taken back' })}>
+            Take back
+          </button>
+        </>
+      );
+    }
+
+    const screen = await render(
+      <Harness timeout={100}>
+        <Send />
+      </Harness>
+    );
+
+    press('Send');
+    await expect.element(screen.getByText('Sent')).toBeInTheDocument();
+    press('Take back');
+    await expect.poll(plates).toBe(0);
+  });
+});

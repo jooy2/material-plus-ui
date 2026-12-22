@@ -7,6 +7,7 @@ import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { COMMON } from '../../internal/messages/common';
 import { MPStateLayer } from '../../internal/StateLayer';
 import { cssLength } from '../../internal/length';
+import { hasContent } from '../../internal/scale';
 import { PORTAL_LAYER } from '../../internal/surface';
 import { useMPSize } from '../../internal/config';
 import type { MPAlign, MPColor, MPSize } from '../../types';
@@ -71,8 +72,12 @@ export interface MPSnackbarOptions extends MPSnackbarData {
   message?: React.ReactNode;
   /**
    * How long before it dismisses itself, in milliseconds. `0` keeps it up until
-   * it is closed — which is the right answer for anything the reader has to act
-   * on, because a snackbar that leaves before it is read said nothing.
+   * it is closed.
+   *
+   * Left out, a snackbar with an action stays up as well: a reader who needs
+   * longer than the provider's `timeout` to reach the button would find it gone.
+   * Its time starts once the action has been pressed. A number here is kept to
+   * either way.
    */
   timeout?: number;
   /**
@@ -117,7 +122,8 @@ export interface MPSnackbarProviderProps {
   position?: MPSnackbarPosition;
   /**
    * How long a snackbar lasts by default, in milliseconds. `0` keeps every one of
-   * them up until it is closed.
+   * them up until it is closed. One with an action waits for its answer first,
+   * unless it was given a `timeout` of its own.
    * @default 5000
    */
   timeout?: number;
@@ -246,6 +252,19 @@ const ICON_SIZE: Record<MPSize, number> = {
   xl: 24
 };
 
+/** What is kept in a toast, which is more than a caller is asked for. */
+interface SnackbarData extends MPSnackbarData {
+  /** It is up only because it has an action, and not because it was asked to be. */
+  held?: boolean;
+}
+
+type SnackbarToast = Toast.Root.ToastObject<SnackbarData>;
+
+/** The snackbars on screen, for a call that changes one of them. */
+const MPSnackbarStackContext = React.createContext<React.RefObject<readonly SnackbarToast[]>>({
+  current: []
+});
+
 /**
  * Turns a Material Plus snackbar into the object Base UI's manager stores.
  *
@@ -253,13 +272,21 @@ const ICON_SIZE: Record<MPSize, number> = {
  * the live region — the whole message is the announcement here, because there is
  * no second line for it to be the heading of.
  */
-function toManagerOptions(options: MPSnackbarOptions) {
+function toManagerOptions(options: MPSnackbarOptions, shown?: SnackbarToast) {
   const { color, icon, position, className, message, actionLabel, onAction, ...rest } = options;
+  const wasHeld = shown?.data?.held === true;
+  // A time the caller gave this call, or gave the snackbar it is changing.
+  const timed = rest.timeout !== undefined || (shown?.timeout !== undefined && !wasHeld);
+  const held = hasContent(actionLabel) && !timed;
 
   return {
     ...rest,
+    // Written only when it changes something: a `timeout` that is there and
+    // holds nothing puts the snackbar back on the provider's, which is what one
+    // that has lost its action wants and no other.
+    ...(held ? { timeout: 0 } : wasHeld && !timed ? { timeout: undefined } : null),
     title: message,
-    data: { color, icon, position, className } satisfies MPSnackbarData,
+    data: { color, icon, position, className, held } satisfies SnackbarData,
     actionProps:
       actionLabel === undefined
         ? undefined
@@ -276,17 +303,19 @@ function toManagerOptions(options: MPSnackbarOptions) {
  * per message, is the shape this component exists to avoid.
  */
 export function useMPSnackbar() {
-  const manager = Toast.useToastManager<MPSnackbarData>();
+  const manager = Toast.useToastManager<SnackbarData>();
+  const stack = React.useContext(MPSnackbarStackContext);
 
   return React.useMemo(
     () => ({
       /** Raises a snackbar and returns its id. */
-      add: (options: MPSnackbarOptions) => manager.add(toManagerOptions(options)),
+      add: (options: MPSnackbarOptions) =>
+        manager.add(toManagerOptions(options, onScreen(stack, options.id))),
       /** Closes one snackbar, or every one of them when called with nothing. */
       close: (id?: string) => manager.close(id),
       /** Changes a snackbar already on screen. */
       update: (id: string, options: MPSnackbarOptions) =>
-        manager.update(id, toManagerOptions(options)),
+        manager.update(id, toManagerOptions(options, onScreen(stack, id))),
       /**
        * One snackbar that follows a promise: the waiting message while it runs,
        * then the success or the failure. Base UI applies `timeout: 0` to the
@@ -314,12 +343,18 @@ export function useMPSnackbar() {
       /** Every snackbar currently in the stack, newest first. */
       snackbars: manager.toasts
     }),
-    [manager]
+    [manager, stack]
   );
 }
 
+function onScreen(stack: React.RefObject<readonly SnackbarToast[]>, id: string | undefined) {
+  return id === undefined ? undefined : stack.current.find((toast) => toast.id === id);
+}
+
 interface SnackbarItemProps {
-  toast: Toast.Root.ToastObject<MPSnackbarData>;
+  toast: SnackbarToast;
+  /** The action has been pressed, before the caller's own handler hears of it. */
+  onAnswer: (toast: SnackbarToast) => void;
   color?: MPColor;
   size: MPSize;
   showClose: boolean;
@@ -332,6 +367,7 @@ interface SnackbarItemProps {
 
 function SnackbarItem({
   toast,
+  onAnswer,
   color,
   size,
   showClose,
@@ -410,6 +446,7 @@ function SnackbarItem({
        * inverts the page it is the one colour guaranteed not to read.
        */}
       <Toast.Action
+        onClickCapture={() => onAnswer(toast)}
         className={[
           'text-mp-label-large flex shrink-0 cursor-pointer items-center',
           'rounded-mp-full h-8 px-3 text-(--_mp-plate-action)',
@@ -479,7 +516,24 @@ function SnackbarViewport({
   showClose: boolean;
   closeLabel: string;
 }) {
-  const { toasts: all } = Toast.useToastManager<MPSnackbarData>();
+  const { toasts: all, update } = Toast.useToastManager<SnackbarData>();
+  const stack = React.useContext(MPSnackbarStackContext);
+
+  React.useLayoutEffect(() => {
+    stack.current = all;
+  }, [stack, all]);
+
+  // Answered, so it has nothing left to wait for and goes at the usual time. In
+  // the capture phase, so a handler that closes the snackbar or gives it another
+  // action has the last word.
+  const release = React.useCallback(
+    (toast: SnackbarToast) => {
+      if (toast.data?.held) {
+        update(toast.id, { timeout: undefined });
+      }
+    },
+    [update]
+  );
 
   return (
     <Toast.Portal>
@@ -518,6 +572,7 @@ function SnackbarViewport({
                 <div key={toast.id} className="w-full" style={{ maxWidth: cssLength(width) }}>
                   <SnackbarItem
                     toast={toast}
+                    onAnswer={release}
                     swipeDirection={swipeDirection}
                     edge={edge}
                     {...rest}
@@ -566,18 +621,21 @@ export function MPSnackbarProvider({
   const size = useMPSize(sizeProp);
   const locale = useMPLocale(localeProp);
   const messages = useMPMessages(COMMON, locale);
+  const stack = React.useRef<readonly SnackbarToast[]>([]);
 
   return (
     <Toast.Provider timeout={timeout} limit={limit}>
-      {children}
-      <SnackbarViewport
-        fallback={position}
-        width={width}
-        color={color}
-        size={size}
-        showClose={showClose}
-        closeLabel={closeLabel ?? messages.close}
-      />
+      <MPSnackbarStackContext.Provider value={stack}>
+        {children}
+        <SnackbarViewport
+          fallback={position}
+          width={width}
+          color={color}
+          size={size}
+          showClose={showClose}
+          closeLabel={closeLabel ?? messages.close}
+        />
+      </MPSnackbarStackContext.Provider>
     </Toast.Provider>
   );
 }
