@@ -171,6 +171,11 @@ const DOT: Record<MPSize, { rest: string; current: string; gap: string }> = {
 /** How long a smooth scroll of our own is given to arrive, in milliseconds. */
 const SETTLE_MS = 700;
 
+/** Which slide the strip is on: every slide is exactly as wide as the strip. */
+function slideInView(track: HTMLElement): number {
+  return Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+}
+
 /**
  * A strip of slides, one of which is in view.
  *
@@ -249,15 +254,20 @@ export const MPCarousel = React.forwardRef<HTMLDivElement, MPCarouselProps>(func
 
   const trackRef = React.useRef<HTMLDivElement>(null);
   const slideRefs = React.useRef<(HTMLDivElement | null)[]>([]);
-  // Set while the index is catching up with a scroll the reader performed. The
-  // effect below skips those, or every drag would be answered by a scroll back
-  // to where the browser had already put us.
-  const fromScroll = React.useRef(false);
+  // The slide the reader scrolled to, while the index is catching up with it.
+  // The effect below skips that one, or every drag would be answered by a scroll
+  // back to where the browser had already put us.
+  const fromScroll = React.useRef<number | null>(null);
+  // Counts the scrolls a controlled owner was told about. Setting it is what
+  // brings a render, and so an answer, when the owner kept the slide it had.
+  const [asked, setAsked] = React.useState(0);
   const mounted = React.useRef(false);
   // Raised while a smooth scroll of our own is still travelling. Without it the
   // scroll events thrown on the way from slide 0 to slide 2 would each be read as
   // the reader landing on slide 1.
   const settling = React.useRef(false);
+  // Raised while the strip is on its way back from a slide the owner refused.
+  const refused = React.useRef(false);
   /*
    * Two reasons to hold the timer, kept apart.
    *
@@ -301,10 +311,12 @@ export const MPCarousel = React.forwardRef<HTMLDivElement, MPCarouselProps>(func
         ? ((next % count) + count) % count
         : Math.min(Math.max(next, 0), count - 1);
 
-      fromScroll.current = viaScroll;
+      fromScroll.current = viaScroll ? wrapped : null;
 
       if (value === undefined) {
         setUncontrolled(wrapped);
+      } else if (viaScroll) {
+        setAsked((count) => count + 1);
       }
       if (wrapped !== indexRef.current) {
         notifyRef.current?.(wrapped);
@@ -313,13 +325,11 @@ export const MPCarousel = React.forwardRef<HTMLDivElement, MPCarouselProps>(func
     [count, loop, value]
   );
 
-  React.useEffect(() => {
-    if (fromScroll.current) {
-      fromScroll.current = false;
+  const settle = React.useRef(0);
 
-      return;
-    }
+  React.useEffect(() => () => window.clearTimeout(settle.current), []);
 
+  const travel = () => {
     const track = trackRef.current;
 
     if (!track) {
@@ -369,12 +379,48 @@ export const MPCarousel = React.forwardRef<HTMLDivElement, MPCarouselProps>(func
     track.scrollTo(hidden ? { left, behavior: 'instant' } : { left });
 
     settling.current = true;
-    const timer = window.setTimeout(() => {
+    window.clearTimeout(settle.current);
+    settle.current = window.setTimeout(() => {
       settling.current = false;
-    }, SETTLE_MS);
 
-    return () => window.clearTimeout(timer);
+      // A refused swipe can still have been under the reader's finger as the
+      // strip set off, and the finger wins. It is sent back again once let go.
+      const arrived = !track.clientWidth || slideInView(track) === indexRef.current;
+
+      if (refused.current && !arrived) {
+        travel();
+      } else {
+        refused.current = false;
+      }
+    }, SETTLE_MS);
+  };
+
+  React.useEffect(() => {
+    const landed = fromScroll.current;
+
+    fromScroll.current = null;
+    refused.current = false;
+
+    if (landed !== index) {
+      travel();
+    }
   }, [index]);
+
+  /*
+   * A swipe the owner turned down. It was told where the reader had gone and
+   * rendered without moving `value`, so the strip goes back to the slide the
+   * dots are on. Declared after the effect above, which has already taken the
+   * mark away when the owner did move.
+   */
+  React.useEffect(() => {
+    if (fromScroll.current === null) {
+      return;
+    }
+
+    fromScroll.current = null;
+    refused.current = true;
+    travel();
+  }, [asked]);
 
   /*
    * Whether any of the strip is on screen. Read by the timer rather than held
@@ -460,7 +506,7 @@ export const MPCarousel = React.forwardRef<HTMLDivElement, MPCarouselProps>(func
         return;
       }
 
-      const nearest = Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+      const nearest = slideInView(track);
 
       if (nearest !== indexRef.current && nearest >= 0 && nearest < count) {
         go(nearest, true);

@@ -180,6 +180,31 @@ describe('MPCarousel', () => {
       }
     });
 
+    it('goes back to the owner’s slide when a swipe is refused', async () => {
+      const refused = vi.fn();
+      const carousel = (value: number) => (
+        <div style={{ width: 300 }}>
+          <MPCarousel value={value} onValueChange={refused}>
+            {SLIDES}
+          </MPCarousel>
+        </div>
+      );
+      const screen = await render(carousel(0));
+      const track = screen.container.querySelector('[role="group"]')! as HTMLElement;
+      const at = () => Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
+
+      // The reader's own scroll, landing on the second slide.
+      track.scrollTo({ left: track.clientWidth, behavior: 'instant' });
+
+      await vi.waitFor(() => expect(refused).toHaveBeenCalledWith(1));
+      await vi.waitFor(() => expect(at()).toBe(0), 3000);
+
+      // And the owner's next change still travels: the refusal is not left
+      // behind to swallow it.
+      await screen.rerender(carousel(2));
+      await vi.waitFor(() => expect(at()).toBe(2), 3000);
+    });
+
     it('marks the current slide, and only that one', async () => {
       const screen = await render(<MPCarousel value={1}>{SLIDES}</MPCarousel>);
       const marks = [...screen.container.querySelectorAll('[aria-current]')];
