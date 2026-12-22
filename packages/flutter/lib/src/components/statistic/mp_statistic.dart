@@ -269,6 +269,11 @@ class MPStatistic extends StatelessWidget {
       return null;
     }
 
+    // A move from or to a figure that is not there would be written `NaN%`.
+    if (!value.isFinite || !previous.isFinite) {
+      return null;
+    }
+
     final num change = value - previous;
     final int direction = change > 0
         ? 1

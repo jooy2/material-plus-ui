@@ -282,4 +282,21 @@ void main() {
 
     expect(tester.getTopLeft(find.text('Revenue')).dx, tester.getTopLeft(_statistic).dx);
   });
+
+  testWidgets('draws no change from or to a figure that is not there', (WidgetTester tester) async {
+    for (final (num value, num previous) in const <(num, num)>[
+      (double.nan, 100),
+      (120, double.nan),
+      (120, double.infinity),
+    ]) {
+      await tester.pumpWidget(
+        host(width: 400, MPStatistic(value: value, previousValue: previous, compact: false)),
+      );
+
+      expect(find.textContaining('%'), findsNothing);
+      expect(_direction('flat'), findsNothing);
+      expect(_direction('up'), findsNothing);
+      expect(_direction('down'), findsNothing);
+    }
+  });
 }
