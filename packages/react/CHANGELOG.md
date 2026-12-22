@@ -44,6 +44,10 @@
 
 - **An `MPProgressBox` with a `count` that is not finite draws one segment rather than throwing.**
 
+- **An `MPRating` never gives more stars than it draws.** A `precision` that does not divide a star evenly, such as 0.4, was laid as three steps of 0.4 to a star, so the last star of five was worth 5.2. A star is now cut into the nearest whole number of equal parts, three thirds for 0.4, and always ends on its own number.
+
+- **An `MPRating` of `NaN` reads as no rating.** An average of no ratings is `0 / 0`, and it was read out as "NaN of 5". A `count` that is not finite draws one star rather than throwing.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

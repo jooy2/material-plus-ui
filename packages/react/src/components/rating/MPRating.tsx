@@ -209,15 +209,20 @@ export const MPRating = React.forwardRef<HTMLDivElement, MPRatingProps>(function
 
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue);
   const controlled = valueProp !== undefined;
-  const value = controlled ? valueProp : uncontrolled;
+  const given = controlled ? valueProp : uncontrolled;
+  // An average of no ratings is `0 / 0`, and that is no rating.
+  const value = Number.isNaN(given) ? 0 : given;
 
   // What the pointer is currently promising, which is not the value until it is
   // clicked. `null` is "the pointer is not on the row", not "nought stars".
   const [hovered, setHovered] = React.useState<number | null>(null);
 
-  const stars = Math.max(1, Math.floor(count));
-  const step = precision > 0 && precision <= 1 ? precision : 1;
-  const stepsPerStar = Math.round(1 / step);
+  const stars = wholeCount(count);
+  // A star is cut into a whole number of equal parts, so every star ends on its
+  // own number. A step of 0.4 laid three to a star would end the first at 1.2
+  // and the last past `count`.
+  const stepsPerStar = precision > 0 && precision <= 1 ? Math.round(1 / precision) : 1;
+  const step = 1 / stepsPerStar;
   const shown = Math.max(0, Math.min(stars, hovered ?? value));
 
   const describe = (score: number) =>

@@ -111,6 +111,36 @@ describe('MPRating', () => {
     expect(screen.container.querySelectorAll('input[type="radio"]')).toHaveLength(5);
   });
 
+  it('never offers a score past the last star, whatever the precision', async () => {
+    for (const precision of [0.3, 0.4, 0.7]) {
+      const screen = await render(<MPRating precision={precision} />);
+      const scores = Array.from(
+        screen.container.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+        (input) => Number(input.value)
+      );
+
+      // Every star is cut into the same whole number of parts, so each one ends
+      // on its own number and the row ends on `count`.
+      expect(scores).toEqual(expect.arrayContaining([1, 2, 3, 4, 5]));
+      expect(Math.max(...scores)).toBe(5);
+      await screen.unmount();
+    }
+  });
+
+  it('says nothing is rated for a score that is not a number', async () => {
+    // An average of no reviews is `0 / 0`.
+    const screen = await render(<MPRating value={NaN} readOnly />);
+
+    expect(screen.getByRole('img').element()).toHaveAttribute('aria-label', 'Not rated');
+    expect(fills(screen.container)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it('draws one star for a count that is not a number of stars', async () => {
+    const screen = await render(<MPRating count={Infinity} />);
+
+    expect(stars(screen.container)).toHaveLength(1);
+  });
+
   it('takes as many stars as it was asked for', async () => {
     const screen = await render(<MPRating count={3} defaultValue={2} />);
 
