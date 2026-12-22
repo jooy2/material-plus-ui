@@ -69,9 +69,9 @@ There are no inputs in Flutter, but the shape is the same: the row is one focus 
 
 </Demo>
 
-`precision` bounds what can be **chosen**, and nothing else. `0.5` gives half stars, `1` whole ones, and anything outside `0 < precision <= 1` falls back to `1`.
+`precision` bounds what can be **chosen**, and nothing else. `0.5` gives half stars, `1` whole ones, and anything outside `0 < precision <= 1` falls back to `1`. A star is always cut into equal parts and ends on its own number, so a step that does not divide one is taken to the nearest that does: `0.4` gives thirds.
 
-A `value` of `4.3` is drawn as four stars and a third at every precision, because an average is not a choice — rounding it to the nearest half would be reporting a different number from the one the component was handed.
+A `value` of `4.3` is drawn as four stars and a third at every precision, because an average is not a choice — rounding it to the nearest half would be reporting a different number from the one the component was handed. The average of no ratings at all is `0 / 0`, and <Fw react="`NaN`" flutter="`double.nan`" /> is read as no rating.
 
 The fraction is drawn by laying the filled star over the empty one and clipping it to a percentage of the width. Nothing is transformed and no glyph is scaled, so a half star is the left half of exactly the star beside it. The clip runs from the inline start, so it fills from the right under RTL with nothing being told to.
 
@@ -155,7 +155,7 @@ Which is the same answer this library gives everywhere else.
 
 :::
 
-`name` identifies the value, `required` stops the form submitting until a star has been chosen, and the browser does both. Without a `name` one is generated, so two ratings on a page never share a radio group by accident.
+`name` identifies the value, `required` stops the form submitting until a star has been chosen, and the browser does both. An [MPForm](./form) gets the score as a number, and shows its error under the row. Without a `name` one is generated, so two ratings on a page never share a radio group by accident.
 
 ::::
 

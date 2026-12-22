@@ -4521,8 +4521,8 @@ const componentTables: Record<string, PropRow[]> = {
       type: 'number',
       default: '1',
       description: {
-        ko: '`shape="line"`일 때 그릴 줄 수. 마지막 줄은 짧게 그려집니다',
-        en: 'How many lines to draw for `shape="line"`. The last one is drawn short'
+        ko: '`shape="line"`일 때 그릴 줄 수. 마지막 줄은 짧게 그려집니다. 소수는 내림합니다',
+        en: 'How many lines to draw for `shape="line"`. The last one is drawn short, and a fraction is rounded down'
       }
     },
     size,
@@ -8239,8 +8239,8 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'value',
       type: 'number',
       description: {
-        ko: '점수. controlled로 쓰려면 `onValueChange`와 함께 쓰세요',
-        en: 'The score. Use with `onValueChange` for a controlled rating'
+        ko: '점수. controlled로 쓰려면 `onValueChange`와 함께 쓰세요. `NaN`은 점수가 없는 것으로 읽습니다',
+        en: 'The score. Use with `onValueChange` for a controlled rating. `NaN` is read as no rating'
       }
     },
     {
@@ -8274,8 +8274,8 @@ const componentTables: Record<string, PropRow[]> = {
       type: 'number',
       default: '1',
       description: {
-        ko: '**고를 수 있는** 최소 단위. 별 하나의 비율입니다 — `0.5`면 반 개씩, `1`이면 한 개씩. 그려지는 것에는 관여하지 않아서 `4.3`은 어느 값에서든 별 넷과 3분의 1로 그려집니다. 평균은 선택이 아니기 때문입니다',
-        en: 'The smallest step that can be **chosen**, as a fraction of one star — `0.5` gives half stars, `1` whole ones. It does not bound what is *drawn*: a `4.3` is four stars and a third at every precision, because an average is not a choice'
+        ko: '**고를 수 있는** 최소 단위. 별 하나의 비율입니다 — `0.5`면 반 개씩, `1`이면 한 개씩. 그려지는 것에는 관여하지 않아서 `4.3`은 어느 값에서든 별 넷과 3분의 1로 그려집니다. 평균은 선택이 아니기 때문입니다. 별을 딱 나누지 못하는 값은 가장 가까운 등분으로 맞춥니다. `0.4`는 셋으로 나눈 별입니다',
+        en: 'The smallest step that can be **chosen**, as a fraction of one star — `0.5` gives half stars, `1` whole ones. It does not bound what is *drawn*: a `4.3` is four stars and a third at every precision, because an average is not a choice. One that does not divide a star is taken to the nearest whole number of equal parts, so `0.4` is thirds'
       }
     },
     {
@@ -8380,8 +8380,8 @@ const componentTables: Record<string, PropRow[]> = {
       type: 'number',
       required: true,
       description: {
-        ko: '전체 페이지 수. 둘보다 적으면 컨트롤 전체가 아무것도 렌더링하지 않습니다 — 한 페이지는 페이지의 묶음이 아닙니다',
-        en: 'How many pages there are. Fewer than two and the whole control renders nothing: one page is not a set of pages'
+        ko: '전체 페이지 수. 둘보다 적으면 컨트롤 전체가 아무것도 렌더링하지 않습니다 — 한 페이지는 페이지의 묶음이 아닙니다. 소수는 올림하므로 전체 행 수를 한 페이지의 행 수로 나눈 값을 그대로 넘길 수 있습니다',
+        en: 'How many pages there are. Fewer than two and the whole control renders nothing: one page is not a set of pages. A fraction is rounded up, so the rows divided by the rows on a page can be passed as they come'
       }
     },
     {
