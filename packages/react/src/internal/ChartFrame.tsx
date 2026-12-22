@@ -1483,11 +1483,21 @@ export function CartesianFrame({
       // The reading first and the window second: `Escape` undoes the last
       // thing the reader did, and a pointer resting on a column is more recent
       // than the drag that opened it.
-      if (activeIndex === null && windowed !== null) {
+      if (activeIndex === null && windowed === null) {
+        // Nothing here to undo, so the key belongs to whatever the chart is in: a
+        // dialog around it has to close.
+        return;
+      }
+
+      if (activeIndex === null) {
         setRange(null);
       } else {
         clearActive();
       }
+
+      // Undone here and not also outside, where one press would have closed the
+      // reading and the dialog around it together.
+      event.stopPropagation();
     } else {
       return;
     }
@@ -1813,6 +1823,7 @@ export function CartesianFrame({
                 corner={categoryAxis?.label ?? words.category}
                 categories={labels}
                 names={seriesNames}
+                unit={valueAxis?.label}
                 values={values}
                 format={formatValue}
                 locale={locale}

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { VISUALLY_HIDDEN } from './visually-hidden';
 import { cssLength } from './length';
+import { hasContent } from './scale';
 import { PLOT_HEIGHT, formatCategory, type ChartValue } from './chart';
 import type {
   MPChartCategory,
@@ -445,6 +446,11 @@ interface TableProps {
   categories: readonly MPChartCategory[];
   /** One per column, beside the category's own. */
   names: readonly (string | undefined)[];
+  /**
+   * What the figures are in, written after each name: the value axis' own label,
+   * which a reader of the drawing has beside every one of them.
+   */
+  unit?: React.ReactNode;
   values: readonly (readonly ChartValue[])[];
   format: (value: number) => string;
   locale: string | undefined;
@@ -474,6 +480,7 @@ export const ChartTable = React.memo(function ChartTable({
   corner,
   categories,
   names,
+  unit,
   values,
   format,
   locale,
@@ -489,6 +496,7 @@ export const ChartTable = React.memo(function ChartTable({
             {names.map((name, index) => (
               <th key={index} scope="col">
                 {name ?? index + 1}
+                {hasContent(unit) ? <> ({unit})</> : null}
               </th>
             ))}
           </tr>

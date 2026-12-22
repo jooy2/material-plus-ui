@@ -783,3 +783,23 @@ describe('MPLineChart', () => {
     expect(plot().getAttribute('aria-label')).toBe('차트');
   });
 });
+
+describe('the table behind an MPLineChart', () => {
+  it('writes the name of the value axis beside each series', async () => {
+    // The axis' name is usually the unit, and the numbers are read without it.
+    await render(
+      <MPLineChart
+        categories={CATEGORIES}
+        series={TWO}
+        yAxis={{ label: 'USD' }}
+        xAxis={{ label: 'Day' }}
+        locale="en-US"
+      />
+    );
+    await drawn();
+
+    const heads = [...document.querySelectorAll('thead th')].map((cell) => cell.textContent);
+
+    expect(heads).toEqual(['Day', 'Signups (USD)', 'Trials (USD)']);
+  });
+});

@@ -312,7 +312,16 @@ export function MPPieChart({
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       walk(-1);
     } else if (event.key === 'Escape') {
+      if (activeIndex === null) {
+        // Nothing here to undo, so the key belongs to whatever the chart is in: a
+        // dialog around it has to close.
+        return;
+      }
+
       setActiveIndex(null);
+      // Undone here and not also outside, where one press would have closed the
+      // reading and the dialog around it together.
+      event.stopPropagation();
     } else {
       return;
     }

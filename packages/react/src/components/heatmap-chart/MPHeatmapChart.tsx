@@ -268,7 +268,16 @@ export function MPHeatmapChart({
     } else if (event.key === 'ArrowUp') {
       walk(-1, 0);
     } else if (event.key === 'Escape') {
+      if (active === null) {
+        // Nothing here to undo, so the key belongs to whatever the chart is in: a
+        // dialog around it has to close.
+        return;
+      }
+
       setActive(null);
+      // Undone here and not also outside, where one press would have closed the
+      // reading and the dialog around it together.
+      event.stopPropagation();
     } else {
       return;
     }
