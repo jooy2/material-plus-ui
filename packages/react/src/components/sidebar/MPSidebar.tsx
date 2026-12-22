@@ -166,7 +166,7 @@ export interface MPSidebarProps extends Omit<React.ComponentPropsWithoutRef<'asi
    * The name the region is announced by.
    *
    * Every `<aside>` on a page should have one, and a page with two sidebars
-   * *must*, or a screen reader offers two regions called "complementary".
+   * *must*, or a screen reader offers two regions called "Sidebar".
    * Defaults to the word for "sidebar" in `locale`.
    */
   label?: string;

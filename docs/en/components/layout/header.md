@@ -141,7 +141,7 @@ MD3 separates a bar from the content by **tone**, not by a rule: `surface-contai
 
 `sticky` by default. It holds the bar against the top of the window once the page has scrolled to it, while leaving it in the flow — so nothing below has to be padded out of its way.
 
-`fixed` takes it out of the flow entirely. Inside an [MPPageLayout](./page-layout) that is answered for you: the layout measures the bar and reserves its height, so the first paragraph is not underneath it.
+`fixed` takes it out of the flow entirely. Inside an [MPPageLayout](./page-layout) that is answered for you: the layout measures the bar and reserves its height, so the first paragraph is not underneath it. A `fixed` bar always runs the width of the window, so a layout whose `headerSpan` is `content` wants a `sticky` one.
 
 `static` lets the bar scroll away, which is right for a marketing page whose header is not navigation you keep reaching for.
 

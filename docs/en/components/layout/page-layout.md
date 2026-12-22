@@ -321,7 +321,7 @@ Two layouts side by side are two main regions, and Flutter refuses two unnamed o
 
 - The `<main>` is the layout's, and there is exactly one. A second `<main>` on a page is an error every screen reader reports differently.
 - The skip link is the **first** element in the layout, which is the only position that makes it useful.
-- Every other landmark belongs to the component in the slot. Two `<aside>` elements on one page both need a name, or a screen reader offers two regions called "complementary" — see [MPSidebar](./sidebar#accessibility).
+- Every other landmark belongs to the component in the slot. Two `<aside>` elements on one page each need a `label` of their own, or a screen reader offers two regions called "Sidebar" — see [MPSidebar](./sidebar#accessibility).
 - The layout itself has no role and announces nothing.
 
 :::
