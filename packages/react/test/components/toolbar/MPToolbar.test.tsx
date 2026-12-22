@@ -91,7 +91,9 @@ describe('MPToolbar', () => {
           <Toolbar.Button render={<MPButton>Undo</MPButton>} />
           <Toolbar.Button render={<MPButton>Redo</MPButton>} />
         </Toolbar.Root>
-        <button type="button">after</button>
+        {/* A text box, because Safari on macOS keeps a plain button out of the
+            tab order until full keyboard access is switched on. */}
+        <input aria-label="after" />
       </>
     );
 
@@ -104,7 +106,7 @@ describe('MPToolbar', () => {
     await userEvent.keyboard('{ArrowRight}');
     await expect.element(screen.getByRole('button', { name: 'Share' })).toHaveFocus();
     await userEvent.keyboard('{Tab}');
-    await expect.element(screen.getByRole('button', { name: 'after' })).toHaveFocus();
+    await expect.element(screen.getByRole('textbox', { name: 'after' })).toHaveFocus();
   });
 
   it('renders as whatever it was told to, which is how a header becomes one', async () => {
