@@ -454,4 +454,13 @@ void main() {
 
     expect(find.byType(MPFieldIconButton), findsOneWidget);
   });
+
+  test('writes a size in the unit it rounds to', () {
+    expect(formatFileSize(999), '999 B');
+    expect(formatFileSize(9940), '9.9 kB');
+    expect(formatFileSize(9960), '10 kB');
+    expect(formatFileSize(999400), '999 kB');
+    expect(formatFileSize(999600), '1.0 MB');
+    expect(formatFileSize(999600000), '1.0 GB');
+  });
 }
