@@ -361,12 +361,18 @@ class _MPDateTimePickerState extends State<MPDateTimePicker> {
     String write(DateTime date) =>
         widget.format?.call(date) ?? names.dateTime(date, hour12: hour12);
 
-    final DateTime moment = DateTime.now();
-    final DateTime nowValue = withTime(moment, seconds: widget.showSeconds ? moment.second : 0);
+    final MPTimeSteps steps = MPTimeSteps(
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      showSeconds: widget.showSeconds,
+      hour12: hour12,
+    );
+    final DateTime nowValue = floorToSteps(DateTime.now(), steps);
     final bool nowBlocked =
         isDayOutside(nowValue, widget.minDate, widget.maxDate) ||
         (widget.shouldDisableDate?.call(nowValue) ?? false) ||
-        _isTimeBlocked(nowValue, MPTimeUnit.second);
+        steps.units.any((MPTimeUnit unit) => _isTimeBlocked(nowValue, unit));
     final String? written = value == null ? null : write(value);
 
     return MPPickerShell(

@@ -233,4 +233,47 @@ void main() {
       expect(chosen, <DateTime?>[null]);
     });
   });
+
+  group('Now', () {
+    testWidgets('is a moment the columns can show', (WidgetTester tester) async {
+      final List<DateTime?> chosen = <DateTime?>[];
+
+      await tester.pumpWidget(
+        _top(
+          MPDateTimePicker(
+            hour12: false,
+            hourStep: 6,
+            minuteStep: 60,
+            showNowButton: true,
+            onChanged: chosen.add,
+          ),
+        ),
+      );
+      await _open(tester);
+      await tester.tap(find.text('Now'));
+      await tester.pumpAndSettle();
+
+      expect(chosen.single!.hour % 6, 0);
+      expect(chosen.single!.minute, 0);
+    });
+
+    testWidgets('is off when a rule refuses its hour', (WidgetTester tester) async {
+      final List<DateTime?> chosen = <DateTime?>[];
+
+      await tester.pumpWidget(
+        _top(
+          MPDateTimePicker(
+            hour12: false,
+            showNowButton: true,
+            shouldDisableTime: (DateTime value, MPTimeUnit unit) => unit == MPTimeUnit.hour,
+            onChanged: chosen.add,
+          ),
+        ),
+      );
+      await _open(tester);
+      await tester.tap(find.text('Now'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(chosen, isEmpty);
+    });
+  });
 }

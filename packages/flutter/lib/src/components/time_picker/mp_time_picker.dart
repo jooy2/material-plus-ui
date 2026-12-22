@@ -334,12 +334,19 @@ class _MPTimePickerState extends State<MPTimePicker> {
           names.time(date, hour12: hour12, seconds: widget.showSeconds);
     }
 
-    final DateTime now = DateTime.now();
+    final MPTimeSteps steps = MPTimeSteps(
+      hourStep: widget.hourStep,
+      minuteStep: widget.minuteStep,
+      secondStep: widget.secondStep,
+      showSeconds: widget.showSeconds,
+      hour12: hour12,
+    );
+    final DateTime now = floorToSteps(DateTime.now(), steps);
     final DateTime nowValue = withTime(
       _referenceDate,
       hours: now.hour,
       minutes: now.minute,
-      seconds: widget.showSeconds ? now.second : 0,
+      seconds: now.second,
     );
     final bool hasFooter = widget.showNowButton || widget.clearable || !widget.closeOnSelect;
     final String? written = value == null ? null : write(value);
@@ -423,7 +430,7 @@ class _MPTimePickerState extends State<MPTimePicker> {
                     size: size,
                     color: color,
                     label: labels['now']!,
-                    disabled: _isBlocked(nowValue, MPTimeUnit.second),
+                    disabled: steps.units.any((MPTimeUnit unit) => _isBlocked(nowValue, unit)),
                     onPressed: () {
                       _commit(nowValue);
                       _setOpen(false);

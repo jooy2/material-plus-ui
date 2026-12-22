@@ -1403,6 +1403,65 @@ class _DayGridState extends State<_DayGrid> with SingleTickerProviderStateMixin 
 /// it can offer rather than none.
 int _columnStep(int step, int span) => step < 1 ? 1 : (step > span ? span : step);
 
+/// The columns of a clock: how far apart their rows are, and which are drawn.
+@immutable
+class MPTimeSteps {
+  /// Creates the columns.
+  const MPTimeSteps({
+    this.hourStep = 1,
+    this.minuteStep = 1,
+    this.secondStep = 1,
+    this.showSeconds = false,
+    this.hour12 = false,
+  });
+
+  /// How far apart the hours are.
+  final int hourStep;
+
+  /// How far apart the minutes are.
+  final int minuteStep;
+
+  /// How far apart the seconds are.
+  final int secondStep;
+
+  /// Whether the seconds are drawn.
+  final bool showSeconds;
+
+  /// Whether the hours run over half a day, beside an AM/PM column.
+  final bool hour12;
+
+  /// The columns a rule is asked about, which are the ones on screen.
+  List<MPTimeUnit> get units => <MPTimeUnit>[
+    MPTimeUnit.hour,
+    MPTimeUnit.minute,
+    if (showSeconds) MPTimeUnit.second,
+    if (hour12) MPTimeUnit.meridiem,
+  ];
+}
+
+/// The last time at or before [moment] that every column has a row for.
+///
+/// Down rather than to the nearest, because "now" has not come yet at the next
+/// row. A column that moves back takes the ones to its right to their last row,
+/// as `10:07` on a dial of every fourth hour is `08:45` and not `08:07`.
+DateTime floorToSteps(DateTime moment, MPTimeSteps steps) {
+  int lastRow(int step) => ((60 / step).ceil() - 1) * step;
+
+  // A 12-hour dial counts its rows from the start of each half of the day.
+  final int half = steps.hour12 && moment.hour >= 12 ? 12 : 0;
+  final int hourRow = _columnStep(steps.hourStep, steps.hour12 ? 12 : 24);
+  final int minuteRow = _columnStep(steps.minuteStep, 60);
+  final int secondRow = _columnStep(steps.secondStep, 60);
+
+  final int hours = half + (moment.hour - half) ~/ hourRow * hourRow;
+  final bool hourMoved = hours != moment.hour;
+  final int minutes = hourMoved ? lastRow(minuteRow) : moment.minute ~/ minuteRow * minuteRow;
+  final bool minuteMoved = hourMoved || minutes != moment.minute;
+  final int seconds = minuteMoved ? lastRow(secondRow) : moment.second ~/ secondRow * secondRow;
+
+  return withTime(moment, hours: hours, minutes: minutes, seconds: steps.showSeconds ? seconds : 0);
+}
+
 /// Hours, minutes and, when asked for, seconds, as columns you scroll.
 ///
 /// ## Why this is not MD3's dial
@@ -1599,12 +1658,8 @@ class _MPTimeGridState extends State<MPTimeGrid> {
     };
   }
 
-  List<MPTimeUnit> get _units => <MPTimeUnit>[
-    MPTimeUnit.hour,
-    MPTimeUnit.minute,
-    if (widget.showSeconds) MPTimeUnit.second,
-    if (widget.hour12) MPTimeUnit.meridiem,
-  ];
+  List<MPTimeUnit> get _units =>
+      MPTimeSteps(showSeconds: widget.showSeconds, hour12: widget.hour12).units;
 
   /// The instant choosing this row would produce.
   DateTime _candidate(MPTimeUnit unit, int raw) {
