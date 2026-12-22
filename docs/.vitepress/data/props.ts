@@ -9902,8 +9902,8 @@ const componentTables: Record<string, PropRow[]> = {
       type: 'boolean',
       default: 'false',
       description: {
-        ko: '색을 걷어 내고 글자를 있는 그대로 보이는 토글. 기본은 꺼짐이고, `highlight`가 꺼져 있으면 아무 뜻도 없습니다',
-        en: 'The toggle that drops the colouring and shows the characters as they are. Off by default, and it means nothing at all when `highlight` is off'
+        ko: '색을 걷어 내고 글자를 있는 그대로 보이는 토글. 기본은 꺼짐이고, 걷어 낼 색이 없는 블록에는 그리지 않습니다. `highlight`가 꺼져 있거나 언어를 모를 때입니다',
+        en: 'The toggle that drops the colouring and shows the characters as they are. Off by default, and not drawn where there is no colour to drop: with `highlight` off, or in a language nothing knows'
       }
     },
     {

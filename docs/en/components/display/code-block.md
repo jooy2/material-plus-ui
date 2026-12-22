@@ -50,7 +50,7 @@ List<MPCodeLine>? highlightWithMyPackage(String code, String language) {
 MPCodeBlock(code: source, language: 'dart', highlighter: highlightWithMyPackage);
 ```
 
-Return `null` for a language the highlighter does not know, and the block draws it plain. `highlight: false` ignores the highlighter, and `rawToggle` draws the button that switches between the two. The gallery's own demo uses a few lines of patterns, which is how the preview above is coloured; any real highlighter package for Dart can be wired in the same way.
+Return `null` for a language the highlighter does not know, and the block draws it plain. `highlight: false` ignores the highlighter, and `rawToggle` draws the button that switches between the two, for a block that has colour to take off. The gallery's own demo uses a few lines of patterns, which is how the preview above is coloured; any real highlighter package for Dart can be wired in the same way.
 
 :::
 
@@ -187,7 +187,7 @@ No third-party palettes ship here. One Dark, Dracula, Nord and the rest are othe
 
 ## The bar
 
-`toolbar` is the master switch: with it off there is no bar, and none of `showLanguage`, `copyable` or `rawToggle` draws anything whatever they say. That is the snippet-inside-a-sentence case.
+`toolbar` is the master switch: with it off there is no bar, and none of `showLanguage`, `copyable` or `rawToggle` draws anything whatever they say. That is the snippet-inside-a-sentence case. A bar that would hold nothing is not drawn either, and `rawToggle` waits for a language that is coloured: over plain code there is nothing for it to take off.
 
 The buttons on it are plain <Fw react="elements" flutter="widgets" /> rather than `MPIconButton`s, and that is not a shortcut. A control in this library reads the page's colour roles; the bar sits on a sheet that has deliberately refused them, so an icon button here would be a light control on a black bar. What they keep is the house treatment: the corner ladder, the duration token, the focus ring.
 
@@ -203,11 +203,17 @@ The buttons on it are plain <Fw react="elements" flutter="widgets" /> rather tha
 
 :::
 
+## On a right-to-left page
+
+Code runs left to right whatever the page does, so its indent, its line numbers and its punctuation stay where the editor had them. The bar over it follows the page.
+
 ## Selecting inside it
 
 ::: fw react
 
 The code is a focusable region, so a reader who tabbed to it and pressed the select-all shortcut every editor has meant _this_ code. They get it, rather than the article around it. The numbers and the prompts fall outside the selection for the same reason they fall outside the clipboard: there is nothing there to select.
+
+The region is named by `aria-label`, or by the text of `title` when there is none, and by the language when there is neither.
 
 :::
 
