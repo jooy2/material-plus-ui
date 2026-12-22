@@ -87,6 +87,8 @@ export interface MPSwitchProps {
   onCheckedChange?: (checked: boolean) => void;
   /** The text beside the track, wired to it by Base UI's Field. */
   label?: React.ReactNode;
+  /** The accessible name, for a switch with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the label. Replaced by `errorMessage` when there is one. */
   description?: React.ReactNode;
   /** The message under the label, which also turns the switch over. */
@@ -161,6 +163,7 @@ export const MPSwitch = React.forwardRef<HTMLElement, MPSwitchProps>(function MP
     defaultChecked,
     onCheckedChange,
     label,
+    'aria-label': ariaLabel,
     description,
     errorMessage,
     icons = false,
@@ -192,6 +195,7 @@ export const MPSwitch = React.forwardRef<HTMLElement, MPSwitchProps>(function MP
       <Switch.Root
         ref={ref}
         id={fieldId}
+        aria-label={ariaLabel}
         name={name}
         checked={checked}
         defaultChecked={defaultChecked}

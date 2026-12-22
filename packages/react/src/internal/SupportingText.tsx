@@ -49,10 +49,16 @@ type Slot = 'error' | 'description' | 'none';
 export function MPSupportingText({
   description,
   errorMessage,
+  id,
   className
 }: {
   description?: React.ReactNode;
   errorMessage?: React.ReactNode;
+  /**
+   * An id of the caller's, for a control that is not Base UI's and has to be
+   * pointed at the message by hand. Generated otherwise.
+   */
+  id?: string;
   /** Whatever inset lines the text up with the control it belongs to. */
   className?: string;
 }) {
@@ -62,6 +68,8 @@ export function MPSupportingText({
       ? 'description'
       : 'none';
 
+  // Only when there is one: an `id` of `undefined` still overrides Base UI's.
+  const named = id === undefined ? null : { id };
   const reveal = React.useRef<HTMLDivElement | null>(null);
   const previous = React.useRef(slot);
 
@@ -143,13 +151,18 @@ export function MPSupportingText({
       >
         {hasContent(errorMessage) ? (
           <div ref={reveal} className="mp-supporting-text__reveal">
-            <Field.Error match={true} className={`mp-supporting-text ${tone} text-mp-error`}>
+            <Field.Error
+              {...named}
+              match={true}
+              className={`mp-supporting-text ${tone} text-mp-error`}
+            >
               {errorMessage}
             </Field.Error>
           </div>
         ) : hasContent(description) ? (
           <div ref={reveal} className="mp-supporting-text__reveal">
             <Field.Description
+              {...named}
               className={`mp-supporting-text ${tone} text-mp-on-surface-variant m-0`}
             >
               {description}
@@ -165,7 +178,7 @@ export function MPSupportingText({
   if (hasContent(errorMessage)) {
     return (
       <div ref={reveal} className="mp-supporting-text__reveal">
-        <Field.Error match={true} className={`${classNames} text-mp-error`}>
+        <Field.Error {...named} match={true} className={`${classNames} text-mp-error`}>
           {errorMessage}
         </Field.Error>
       </div>
@@ -179,7 +192,7 @@ export function MPSupportingText({
             which arrives with a block margin of one em, while `Field.Error`
             renders a `<div>` with none — and `MPTextField` gives its error a
             `mt-1` the zero would otherwise sit beside. */}
-        <Field.Description className={`${classNames} text-mp-on-surface-variant m-0`}>
+        <Field.Description {...named} className={`${classNames} text-mp-on-surface-variant m-0`}>
           {description}
         </Field.Description>
       </div>

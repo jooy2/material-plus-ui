@@ -6,7 +6,7 @@ import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { COMBOBOX } from '../../internal/messages/combobox';
 import { TRANSFER } from '../../internal/messages/transfer';
 import { PICKER } from '../../internal/messages/picker';
-import { META_TEXT } from '../../internal/scale';
+import { hasContent, META_TEXT } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
 import { useMPDisabled } from '../../internal/fieldset';
 import type { MPColor, MPSlots } from '../../types';
@@ -286,6 +286,7 @@ export const MPTreeSelect = React.forwardRef<HTMLButtonElement, MPTreeSelectProp
     const disabled = useMPDisabled(disabledProp);
     const color = useMPColor(colorProp);
     const locale = useMPLocale(localeProp);
+    const labelId = React.useId();
     const messages = useMPMessages(COMBOBOX, locale);
     const labels = useMPMessages(PICKER, locale, labelOverrides);
     /*
@@ -467,6 +468,7 @@ export const MPTreeSelect = React.forwardRef<HTMLButtonElement, MPTreeSelectProp
         open={open}
         onOpenChange={setOpen}
         labels={labels}
+        labelId={labelId}
         // Several values as one string, comma-separated the way a native
         // `<input type="email" multiple>` holds them.
         formValue={held.map(String).join(',')}
@@ -510,6 +512,11 @@ export const MPTreeSelect = React.forwardRef<HTMLButtonElement, MPTreeSelectProp
             ) : (
               <MPTreeView
                 size={size}
+                {...(shell['aria-label']
+                  ? { 'aria-label': shell['aria-label'] }
+                  : hasContent(shell.label)
+                    ? { 'aria-labelledby': labelId }
+                    : null)}
                 // The popup is already a sheet at elevation 2, so a second
                 // bordered rectangle inside it is a second rectangle.
                 variant="text"

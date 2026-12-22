@@ -198,6 +198,9 @@ export function MPTable<Row>({
   density: densityProp,
   className,
   style,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...props
 }: MPTableProps<Row>) {
   const size = useMPSize(sizeProp);
@@ -242,6 +245,9 @@ export function MPTable<Row>({
       {...props}
     >
       <table
+        aria-label={ariaLabel}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
         className={`text-mp-on-surface w-full text-start ${CELL_TEXT[size]}`}
         style={{ borderCollapse: 'collapse' }}
       >

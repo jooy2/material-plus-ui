@@ -100,6 +100,8 @@ export interface MPNumberFieldProps extends MPStyleProps, MPControlEventProps<HT
    * field's own line where a placeholder would be. See `floatingLabel`.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a field with no visible `label`. */
+  'aria-label'?: string;
   /**
    * Whether the label rests on the field's line while there is nothing to make
    * room for, and rises into the notch on focus or on the first digit.
@@ -180,6 +182,7 @@ export function MPNumberField({
   incrementLabel,
   decrementLabel,
   label,
+  'aria-label': ariaLabel,
   floatingLabel: floatingLabelProp,
   description,
   errorMessage,
@@ -338,6 +341,7 @@ export function MPNumberField({
             ) : null}
 
             <NumberField.Input
+              aria-label={ariaLabel}
               // Withheld while a floating label is resting in the same place.
               placeholder={hinted ? placeholder : undefined}
               // The caller's handlers, on the input rather than on the shell

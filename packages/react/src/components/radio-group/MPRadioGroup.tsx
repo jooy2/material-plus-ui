@@ -75,6 +75,8 @@ export interface MPRadioProps {
   value: string;
   /** The text beside the dot, wired to it by Base UI's Field. */
   label?: React.ReactNode;
+  /** The accessible name, for an option with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the label. */
   description?: React.ReactNode;
   /** Unavailable, but still listed — the option exists, it just cannot be taken. */
@@ -96,7 +98,16 @@ export interface MPRadioProps {
  * the only place they can be set once and mean the same thing for every option.
  */
 export const MPRadio = React.forwardRef<HTMLElement, MPRadioProps>(function MPRadio(
-  { value, label, description, disabled: disabledProp = false, id, className, style },
+  {
+    value,
+    label,
+    'aria-label': ariaLabel,
+    description,
+    disabled: disabledProp = false,
+    id,
+    className,
+    style
+  },
   ref
 ) {
   const group = React.useContext(MPRadioGroupContext);
@@ -133,6 +144,7 @@ export const MPRadio = React.forwardRef<HTMLElement, MPRadioProps>(function MPRa
           <Radio.Root
             ref={ref}
             id={fieldId}
+            aria-label={ariaLabel}
             value={value}
             disabled={disabled}
             className={[
@@ -238,6 +250,8 @@ export interface MPRadioGroupProps {
    * what a screen reader reads before the first option.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a group with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the label. Replaced by `errorMessage` when there is one. */
   description?: React.ReactNode;
   /**
@@ -299,6 +313,7 @@ export const MPRadioGroup = React.forwardRef<HTMLDivElement, MPRadioGroupProps>(
       defaultValue,
       onValueChange,
       label,
+      'aria-label': ariaLabel,
       description,
       errorMessage,
       orientation = 'vertical',
@@ -360,6 +375,7 @@ export const MPRadioGroup = React.forwardRef<HTMLDivElement, MPRadioGroupProps>(
 
           <RadioGroup
             ref={ref}
+            aria-label={ariaLabel}
             aria-labelledby={hasContent(label) ? labelId : undefined}
             value={value}
             defaultValue={defaultValue}

@@ -241,6 +241,8 @@ export interface MPSelectProps<Multiple extends boolean | undefined = false>
    * trigger's own line where the placeholder would be. See `floatingLabel`.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a select with no visible `label`. */
+  'aria-label'?: string;
   /**
    * Whether the label rests on the trigger's line while there is nothing to make
    * room for, and rises into the notch on focus or on the first choice.
@@ -358,6 +360,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
     onContextMenu,
     placeholder,
     label,
+    'aria-label': ariaLabel,
     floatingLabel: floatingLabelProp,
     description,
     errorMessage,
@@ -622,6 +625,7 @@ export const MPSelect = React.forwardRef<HTMLButtonElement, SelectProps>(functio
         <div className="relative w-full">
           <Select.Trigger
             ref={ref}
+            aria-label={ariaLabel}
             // The caller's, on the trigger — the element that has the focus and
             // takes the keystrokes — rather than on the field around it. Base UI
             // still answers the keys it owns, unless one of these prevents it.

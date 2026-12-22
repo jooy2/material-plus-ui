@@ -596,6 +596,7 @@ export function ChartShell({
   status,
   table,
   className,
+  'aria-label': ariaLabel,
   ...rest
 }: ChartShellProps) {
   return (
@@ -612,7 +613,7 @@ export function ChartShell({
             ref={plotRef}
             role="img"
             tabIndex={interactive ? 0 : undefined}
-            aria-label={name}
+            aria-label={ariaLabel ?? name}
             aria-describedby={describedBy}
             {...plotProps}
             className={[

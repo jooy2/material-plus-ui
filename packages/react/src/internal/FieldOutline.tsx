@@ -248,6 +248,12 @@ export interface MPFieldLabelProps extends MPFieldOutlineProps {
    * sign, and it is `aria-hidden`.
    */
   requiredLabel?: string;
+  /**
+   * An id for the label's words alone, without the asterisk's, for whatever the
+   * field opens to be named by: the dialog of a required picker is "Starts at"
+   * and not "Starts at required".
+   */
+  textId?: string;
 }
 
 /**
@@ -280,7 +286,8 @@ export function MPFieldLabel({
   htmlFor,
   shrunk = true,
   multiline = false,
-  requiredLabel
+  requiredLabel,
+  textId
 }: MPFieldLabelProps) {
   return (
     <Field.Label
@@ -314,7 +321,11 @@ export function MPFieldLabel({
         'group-data-disabled:text-mp-on-surface/38'
       ].join(' ')}
     >
-      {labelContent(label, required)}
+      {textId ? (
+        <span id={textId}>{labelContent(label, required)}</span>
+      ) : (
+        labelContent(label, required)
+      )}
       {required && requiredLabel ? (
         <>
           {' '}

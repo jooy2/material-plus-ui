@@ -632,6 +632,9 @@ export function MPDataTable<Row>({
   className,
   style,
   classNames,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...props
 }: MPDataTableProps<Row>) {
   const size = useMPSize(sizeProp);
@@ -1125,6 +1128,9 @@ export function MPDataTable<Row>({
 
       <div className="mp-data-table__scroll min-h-0 flex-1 overflow-auto">
         <table
+          aria-label={ariaLabel}
+          aria-labelledby={labelledBy}
+          aria-describedby={describedBy}
           className={join(
             'text-mp-on-surface w-full text-start',
             CELL_TEXT[size],

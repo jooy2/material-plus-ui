@@ -77,6 +77,8 @@ export interface MPColorPickerProps extends MPStyleProps {
    * `floatingLabel`.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a picker with no visible `label`. */
+  'aria-label'?: string;
   /**
    * Whether the label rests on the trigger's line while there is nothing to make
    * room for, and rises into the notch on focus or on the first colour.
@@ -720,6 +722,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
       inline = false,
       editable = true,
       label,
+      'aria-label': ariaLabel,
       floatingLabel: floatingLabelProp,
       description,
       errorMessage,
@@ -752,6 +755,11 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
     const scale = TRIGGER[size];
     const generatedId = React.useId();
     const fieldId = id ?? generatedId;
+    const labelId = React.useId();
+    const valueId = React.useId();
+    const messageId = React.useId();
+    const labelled = hasContent(label);
+    const described = invalid || hasContent(description);
 
     const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue);
     const current = value ?? uncontrolledValue;
@@ -875,6 +883,10 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
       return (
         <div
           ref={ref}
+          role={labelled || ariaLabel ? 'group' : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={labelled && !ariaLabel ? labelId : undefined}
+          aria-describedby={described ? messageId : undefined}
           data-mp-size={size}
           className={['mp-color-picker flex flex-col', STACK_GAP[size], className ?? '']
             .filter(Boolean)
@@ -888,7 +900,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
                 disabled ? 'text-mp-on-surface/38' : 'text-mp-on-surface-variant'
               ].join(' ')}
             >
-              {label}
+              <span id={labelId}>{label}</span>
               {required ? <span aria-hidden="true"> *</span> : null}
               {/* The panel has no control to carry `required`, so the label
                   says it in words, as a picker's does. */}
@@ -899,9 +911,13 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
           {panel}
 
           {hasContent(errorMessage) ? (
-            <span className={`${META_TEXT} text-mp-error`}>{errorMessage}</span>
+            <span id={messageId} className={`${META_TEXT} text-mp-error`}>
+              {errorMessage}
+            </span>
           ) : hasContent(description) ? (
-            <span className={`${META_TEXT} text-mp-on-surface-variant`}>{description}</span>
+            <span id={messageId} className={`${META_TEXT} text-mp-on-surface-variant`}>
+              {description}
+            </span>
           ) : null}
 
           {hidden}
@@ -942,6 +958,14 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
           <div className="relative w-full">
             <Popover.Trigger
               id={fieldId}
+              aria-label={ariaLabel}
+              // The label stands in front of what the trigger holds, so the
+              // colour is said as its description, before the line under it.
+              aria-describedby={
+                [labelled || ariaLabel ? valueId : '', described ? messageId : '']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               disabled={disabled}
               nativeButton
               className={[
@@ -965,6 +989,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
                   say and gives its place up to the resting label. */}
               {empty && !hinted ? null : preview}
               <span
+                id={valueId}
                 className={[
                   'min-w-0 flex-1 truncate text-start',
                   empty ? 'text-mp-on-surface-variant' : ''
@@ -1021,6 +1046,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
                 required={required}
                 requiredLabel={common.required}
                 htmlFor={fieldId}
+                textId={labelId}
                 shrunk={shrunk}
               />
             ) : null}
@@ -1029,6 +1055,8 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
           <Popover.Portal>
             <Popover.Positioner className={PORTAL_LAYER} sideOffset={4} align="start">
               <Popover.Popup
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabel ? undefined : labelled ? labelId : fieldId}
                 className={[
                   'mp-color-picker__popup rounded-mp-md shadow-mp-2 bg-mp-surface-container',
                   'text-mp-on-surface p-3 outline-none',
@@ -1043,6 +1071,7 @@ export const MPColorPicker = React.forwardRef<HTMLDivElement, MPColorPickerProps
         </Popover.Root>
 
         <MPSupportingText
+          id={messageId}
           description={description}
           errorMessage={errorMessage}
           className={scale.padding}

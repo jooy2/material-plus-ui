@@ -127,6 +127,8 @@ export const MPScrollArea = React.forwardRef<HTMLDivElement, MPScrollAreaProps>(
       className,
       style,
       children,
+      'aria-label': ariaLabel,
+      'aria-labelledby': labelledBy,
       ...props
     },
     ref
@@ -174,6 +176,11 @@ export const MPScrollArea = React.forwardRef<HTMLDivElement, MPScrollAreaProps>(
          * is the same box either way; the difference is that this one scrolls.
          */}
         <ScrollArea.Viewport
+          // The viewport is what takes the focus, so a name goes on it, and a
+          // region is what makes a named box something to be told about.
+          {...(ariaLabel || labelledBy
+            ? { role: 'region', 'aria-label': ariaLabel, 'aria-labelledby': labelledBy }
+            : null)}
           className="mp-scroll-area__viewport size-full overscroll-contain outline-none"
           style={{ maxHeight: cssLength(maxHeight), height: cssLength(height) }}
         >

@@ -149,6 +149,8 @@ export interface MPFilePickerProps extends MPStyleProps {
   onReject?: (rejections: MPFileRejection[]) => void;
   /** Label above the box. */
   label?: React.ReactNode;
+  /** The accessible name, for a picker with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the box. Replaced by `errorMessage` when there is one. */
   description?: React.ReactNode;
   /** The message under the box, which also turns the picker over. */
@@ -231,6 +233,7 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
       onFilesChange,
       onReject,
       label,
+      'aria-label': ariaLabel,
       description,
       errorMessage,
       title,
@@ -420,6 +423,12 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
           .filter(Boolean)
           .join(' ')}
         style={style}
+        // The zone is a button that says what to do with it, so the field's own
+        // name goes on a group around it and the list of files, where a reader
+        // hears it on the way in.
+        role={hasContent(label) || ariaLabel ? 'group' : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={hasContent(label) ? labelId : undefined}
         data-mp-size={size}
         data-disabled={disabled || undefined}
         data-invalid={invalid || undefined}
@@ -577,6 +586,7 @@ export const MPFilePicker = React.forwardRef<HTMLInputElement, MPFilePickerProps
             required={required && files.length === 0}
             disabled={inert}
             tabIndex={-1}
+            aria-label={ariaLabel}
             aria-labelledby={hasContent(label) ? labelId : undefined}
             aria-describedby={hasContent(description) || invalid ? describedById : undefined}
             className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]"

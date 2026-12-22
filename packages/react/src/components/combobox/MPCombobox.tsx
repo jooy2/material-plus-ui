@@ -198,6 +198,8 @@ export interface MPComboboxProps<Multiple extends boolean | undefined = false>
    * resting on the input's own line. See `floatingLabel`.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a combobox with no visible `label`. */
+  'aria-label'?: string;
   /**
    * Whether the label rests on the input's line while there is nothing to make
    * room for, and rises into the notch on focus, on the first character or on
@@ -387,6 +389,7 @@ export function MPCombobox<Multiple extends boolean | undefined = false>({
   chipColor,
   placeholder,
   label,
+  'aria-label': ariaLabel,
   floatingLabel: floatingLabelProp,
   description,
   errorMessage,
@@ -595,6 +598,7 @@ export function MPCombobox<Multiple extends boolean | undefined = false>({
     <Combobox.Input
       ref={inputRef}
       id={fieldId}
+      aria-label={ariaLabel}
       // Withheld while a floating label is resting in the same place.
       placeholder={hinted ? placeholder : undefined}
       // The caller's, on the input rather than on the field: a keystroke that

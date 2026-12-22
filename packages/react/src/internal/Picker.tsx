@@ -131,6 +131,8 @@ export interface MPPickerShellProps extends MPStyleProps, MPControlEventProps<HT
    * trigger's own line where the placeholder would be. See `floatingLabel`.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a picker with no visible `label`. */
+  'aria-label'?: string;
   /**
    * Whether the label rests on the trigger's line while there is nothing to make
    * room for, and rises into the notch on focus or on the first choice.
@@ -223,6 +225,11 @@ interface InternalShellProps extends MPPickerShellProps {
   name?: string;
   /** The language the label's spoken "required" is written in. */
   locale?: string;
+  /**
+   * The id the label's words are given, for a picker whose popup holds something
+   * to be named by them as well. Generated when it is left out.
+   */
+  labelId?: string;
   children: React.ReactNode;
   triggerRef?: React.Ref<HTMLButtonElement>;
 }
@@ -241,6 +248,7 @@ export function MPPickerShell({
   color = 'primary',
   fullWidth = false,
   label,
+  'aria-label': ariaLabel,
   floatingLabel: floatingLabelProp,
   description,
   errorMessage,
@@ -270,6 +278,7 @@ export function MPPickerShell({
   formValue,
   name,
   locale,
+  labelId,
   children,
   triggerRef
 }: InternalShellProps) {
@@ -279,6 +288,18 @@ export function MPPickerShell({
   const scale = TRIGGER[size];
   const generatedId = React.useId();
   const fieldId = id ?? generatedId;
+  const ownLabelId = React.useId();
+  const nameId = labelId ?? ownLabelId;
+  const valueId = React.useId();
+  const messageId = React.useId();
+  // A name of the caller's or a label's stands in front of what the trigger
+  // holds, so its value is said as its description, before the line under it.
+  const describedBy = [
+    ariaLabel || hasContent(label) ? valueId : '',
+    invalid || hasContent(description) ? messageId : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
   // A read-only picker keeps its value on screen and keeps its place in the tab
   // order; what it loses is the × and the popup.
   const inert = disabled || readOnly;
@@ -318,6 +339,8 @@ export function MPPickerShell({
           <Popover.Trigger
             id={fieldId}
             ref={triggerRef}
+            aria-label={ariaLabel}
+            aria-describedby={describedBy || undefined}
             disabled={disabled}
             nativeButton
             // The caller's, on the trigger rather than on the field around it —
@@ -362,6 +385,7 @@ export function MPPickerShell({
             {/* The value and, under it and invisible, every value it could be. */}
             <span className="flex min-w-0 flex-1 flex-col">
               <span
+                id={valueId}
                 className={[
                   'w-full truncate text-start',
                   // The placeholder is muted the same way a text field's is, so
@@ -427,6 +451,7 @@ export function MPPickerShell({
               required={required}
               requiredLabel={common.required}
               htmlFor={fieldId}
+              textId={nameId}
               shrunk={shrunk}
             />
           ) : null}
@@ -435,6 +460,8 @@ export function MPPickerShell({
         <Popover.Portal>
           <Popover.Positioner className={PORTAL_LAYER} sideOffset={4} align="start">
             <Popover.Popup
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabel ? undefined : hasContent(label) ? nameId : fieldId}
               // Base UI is told to leave the focus alone so the calendar can
               // take it into the grid itself. Its own move would land on the
               // popup element and run *after* the grid's, undoing it.
@@ -461,6 +488,7 @@ export function MPPickerShell({
       </Popover.Root>
 
       <MPSupportingText
+        id={messageId}
         description={description}
         errorMessage={errorMessage}
         className={scale.padding}

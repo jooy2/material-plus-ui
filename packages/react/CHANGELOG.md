@@ -60,6 +60,16 @@
 
 - **`MPStatistic` draws no change from or to a figure that is not there.** A `value` or `previousValue` of `NaN` was written "NaN%".
 
+- **An `aria-label` names the control it is written on.** `MPSelect`, `MPCombobox`, `MPNumberField`, `MPOtpField`, `MPCheckbox`, `MPSwitch`, `MPRadioGroup`, `MPRadio`, `MPFilePicker`, `MPColorPicker`, `MPTreeSelect` and the date and time pickers took one without a word and dropped it, since TypeScript checks no hyphenated attribute. It is a prop on each of them now, for a control with no visible `label`.
+
+- **An `aria-label` on a container reaches the part that has a role.** On `MPTable` and `MPDataTable` it names the `<table>`, and `aria-labelledby` and `aria-describedby` go there with it. On `MPScrollArea` it makes the box that scrolls a named region, on `MPPanes` it makes the split a group, and on `MPScrollZone` and the charts it stands in for `label`. It used to land on a plain `<div>`, where nothing reads it.
+
+- **The dialog a picker opens has a name.** The popup of `MPDatePicker`, `MPDateRangePicker`, `MPDateTimePicker`, `MPTimePicker`, `MPTreeSelect` and `MPColorPicker` was announced as a dialog and nothing else. It is named by the field's label or its `aria-label`, and so is the tree inside an `MPTreeSelect`.
+
+- **A picker's button says its value and the line under it.** The label stood in front of what the button holds, so a screen reader heard "Starts at" and not the date, and neither `description` nor `errorMessage` was tied to it. Both are now its description, and an inline `MPColorPicker` and an `MPFilePicker` are groups named by their label.
+
+- **`MPDialog`, `MPDrawer` and `MPPopover` take an `aria-label`, for one with no `title`.** An `MPTour` step with no title is named by its place in the tour.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

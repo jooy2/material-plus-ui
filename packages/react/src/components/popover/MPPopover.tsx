@@ -41,6 +41,11 @@ export interface MPPopoverProps {
   trigger?: React.ReactElement;
   /** The heading, rendered as the element that names the popup. */
   title?: React.ReactNode;
+  /**
+   * The accessible name, for a popover with no `title`. A dialog that has neither is
+   * announced as a dialog and nothing else.
+   */
+  'aria-label'?: string;
   /** A line under it, and the popup's accessible description. */
   description?: React.ReactNode;
   /**
@@ -183,6 +188,7 @@ export const MPPopoverClose = Popover.Close;
 export function MPPopover({
   trigger,
   title,
+  'aria-label': ariaLabel,
   description,
   side = 'bottom',
   align = 'center',
@@ -246,6 +252,7 @@ export function MPPopover({
             alignOffset={alignOffset}
           >
             <Popover.Popup
+              {...(ariaLabel ? { 'aria-label': ariaLabel } : null)}
               data-mp-size={size}
               className={[
                 'mp-popover rounded-mp-md relative flex flex-col outline-none',

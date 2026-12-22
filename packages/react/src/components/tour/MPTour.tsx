@@ -321,6 +321,10 @@ export function MPTour({
    * soon as it is inserted, which on open would be the card read twice.
    */
   const [spoken, setSpoken] = React.useState('');
+  const position = fillMessage(messages.position, {
+    index: String(index + 1),
+    total: String(steps.length)
+  });
   const announced = React.useRef(index);
 
   React.useEffect(() => {
@@ -337,14 +341,10 @@ export function MPTour({
 
     announced.current = index;
 
-    const position = fillMessage(messages.position, {
-      index: String(index + 1),
-      total: String(steps.length)
-    });
     const title = steps[index]?.title;
 
     setSpoken(typeof title === 'string' && title !== '' ? `${position}. ${title}` : position);
-  }, [running, index, steps, messages.position]);
+  }, [running, index, steps, position]);
 
   const setOpen = (next: boolean) => {
     if (openProp === undefined) {
@@ -527,6 +527,9 @@ export function MPTour({
             anchor={anchor}
           >
             <Popover.Popup
+              // A step with no heading is named by its place, which is all there is
+              // to call it.
+              {...(hasContent(current?.title) ? null : { 'aria-label': position })}
               data-mp-size={size}
               className={[
                 'mp-tour rounded-mp-md relative box-border flex flex-col outline-none',
@@ -611,10 +614,7 @@ export function MPTour({
                 one is how long it goes on for.
               */}
                 <span className={`text-mp-on-surface-variant shrink-0 tabular-nums ${META_TEXT}`}>
-                  {fillMessage(messages.position, {
-                    index: String(index + 1),
-                    total: String(steps.length)
-                  })}
+                  {position}
                 </span>
 
                 <div className="ms-auto flex items-center gap-1">

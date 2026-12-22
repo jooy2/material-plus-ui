@@ -55,6 +55,11 @@ export interface MPDialogProps extends MPControlEventProps<HTMLElement> {
   icon?: React.ReactNode;
   /** The headline. Rendered as the `<h2>` that names the dialog. */
   title?: React.ReactNode;
+  /**
+   * The accessible name, for a dialog with no `title`. A dialog that has neither is
+   * announced as a dialog and nothing else.
+   */
+  'aria-label'?: string;
   /** The supporting text under it, and the dialog's accessible description. */
   description?: React.ReactNode;
   /**
@@ -328,6 +333,7 @@ export function MPDialog({
   trigger,
   icon,
   title,
+  'aria-label': ariaLabel,
   description,
   actions,
   dividers = false,
@@ -405,6 +411,7 @@ export function MPDialog({
             ].join(' ')}
           >
             <Dialog.Popup
+              {...(ariaLabel ? { 'aria-label': ariaLabel } : null)}
               data-mp-size={size}
               // The caller's, on the sheet. Base UI's own handling of the keys it
               // owns — Escape, the focus trap's Tab — runs alongside rather than

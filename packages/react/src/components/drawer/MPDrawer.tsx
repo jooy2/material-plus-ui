@@ -77,6 +77,11 @@ export interface MPDrawerProps {
   trigger?: React.ReactElement;
   /** The heading. Rendered as the element that names the drawer. */
   title?: React.ReactNode;
+  /**
+   * The accessible name, for a drawer with no `title`. A dialog that has neither is
+   * announced as a dialog and nothing else.
+   */
+  'aria-label'?: string;
   /** A line under it, and the drawer's accessible description. */
   description?: React.ReactNode;
   /**
@@ -344,6 +349,7 @@ export function MPDrawer({
   onOpenChange,
   trigger,
   title,
+  'aria-label': ariaLabel,
   description,
   actions,
   dividers = false,
@@ -525,6 +531,10 @@ export function MPDrawer({
 
     return (
       <div
+        // In the layout rather than over it, so it is a part of the page and not
+        // a dialog.
+        role={ariaLabel ? 'region' : undefined}
+        aria-label={ariaLabel}
         data-mp-size={size}
         data-mp-side={side}
         data-mp-mode={mode}
@@ -567,6 +577,7 @@ export function MPDrawer({
             className={`${PORTAL_LAYER} fixed inset-0 flex [&[hidden]]:hidden ${VIEWPORT[side]}`}
           >
             <Dialog.Popup
+              {...(ariaLabel ? { 'aria-label': ariaLabel } : null)}
               data-mp-size={size}
               data-mp-side={side}
               data-mp-mode={mode}

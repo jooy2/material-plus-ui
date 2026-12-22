@@ -51,6 +51,8 @@ export interface MPCheckboxProps {
   indeterminate?: boolean;
   /** The text beside the tick, wired to it by Base UI's Field. */
   label?: React.ReactNode;
+  /** The accessible name, for a checkbox with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the label. Replaced by `errorMessage` when there is one. */
   description?: React.ReactNode;
   /**
@@ -119,6 +121,7 @@ export const MPCheckbox = React.forwardRef<HTMLElement, MPCheckboxProps>(functio
     onCheckedChange,
     indeterminate = false,
     label,
+    'aria-label': ariaLabel,
     description,
     errorMessage,
     size: sizeProp,
@@ -175,6 +178,7 @@ export const MPCheckbox = React.forwardRef<HTMLElement, MPCheckboxProps>(functio
           <Checkbox.Root
             ref={ref}
             id={fieldId}
+            aria-label={ariaLabel}
             name={name}
             value={value}
             checked={checked}

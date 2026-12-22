@@ -576,6 +576,8 @@ export const MPPanes = React.forwardRef<HTMLDivElement, MPPanesProps>(function M
     <div
       ref={setRootRef}
       data-mp-size={size}
+      // A name needs something to name, and a bare `<div>` is nothing.
+      role={props['aria-label'] || props['aria-labelledby'] ? 'group' : undefined}
       className={[
         'mp-panes flex h-full w-full',
         horizontal ? 'flex-row' : 'flex-col',

@@ -5,6 +5,7 @@ import { MPSupportingText } from '../../internal/SupportingText';
 import { META_TEXT, STACK_GAP, hasContent } from '../../internal/scale';
 import { useMPSize } from '../../internal/config';
 import { useMPDisabled } from '../../internal/fieldset';
+import { VISUALLY_HIDDEN } from '../../internal/visually-hidden';
 import type { MPSize, MPStyleProps } from '../../types';
 
 /**
@@ -62,6 +63,8 @@ export interface MPOtpFieldProps extends MPStyleProps {
    * first digit rather than the field.
    */
   label?: React.ReactNode;
+  /** The accessible name, for a field with no visible `label`. */
+  'aria-label'?: string;
   /** The line under the row. Replaced by `errorMessage` when there is one. */
   description?: React.ReactNode;
   /**
@@ -165,6 +168,7 @@ export const MPOtpField = React.forwardRef<HTMLDivElement, MPOtpFieldProps>(func
     onValueInvalid,
     autoSubmit = false,
     label,
+    'aria-label': ariaLabel,
     description,
     errorMessage,
     name,
@@ -238,6 +242,11 @@ export const MPOtpField = React.forwardRef<HTMLDivElement, MPOtpFieldProps>(func
           {label}
           {required ? <span aria-hidden="true"> *</span> : null}
         </Field.Label>
+      ) : ariaLabel ? (
+        // A label out of sight rather than the attribute: Base UI names the
+        // group, the first slot and the hidden input from the field's label,
+        // and takes an `aria-label` on none of them.
+        <Field.Label className={VISUALLY_HIDDEN}>{ariaLabel}</Field.Label>
       ) : null}
 
       <OTPField.Root

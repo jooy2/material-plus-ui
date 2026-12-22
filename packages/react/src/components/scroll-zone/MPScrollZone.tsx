@@ -236,6 +236,7 @@ export const MPScrollZone = React.forwardRef<HTMLDivElement, MPScrollZoneProps>(
       size: sizeProp,
       color: colorProp,
       label,
+      'aria-label': ariaLabel,
       previousLabel,
       nextLabel,
       locale: localeProp,
@@ -750,7 +751,7 @@ export const MPScrollZone = React.forwardRef<HTMLDivElement, MPScrollZoneProps>(
           // says only what kind of thing it is. `label` says what is *in* it;
           // the fallback says what it is.
           role="group"
-          aria-label={label ?? messages.label}
+          aria-label={ariaLabel ?? label ?? messages.label}
           className={[
             'mp-scroll-zone__scroller',
             // `grow` with the basis left at `auto`, never `flex-1`: a zero basis
