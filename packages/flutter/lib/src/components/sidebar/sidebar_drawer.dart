@@ -92,17 +92,28 @@ class MPSidebarDrawer extends StatelessWidget {
       barrierColor: mpScrimColor(colors),
       onDismiss: onClose,
       label: semanticLabel,
-      child: Align(
-        alignment: left ? Alignment.centerLeft : Alignment.centerRight,
-        child: GestureDetector(
-          // A press on the panel is not a press outside it.
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: () {},
-          child: _Slide(
-            open: open,
-            from: left ? -1 : 1,
-            child: _panel(context, colors, left: left),
+      // A soft keyboard takes the bottom of the window away, so the panel ends
+      // above it, where the last of what it holds can still be scrolled to.
+      child: Builder(
+        builder: (BuildContext context) => Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: MediaQuery.removeViewInsets(
+            context: context,
+            removeBottom: true,
+            child: Align(
+              alignment: left ? Alignment.centerLeft : Alignment.centerRight,
+              child: GestureDetector(
+                // A press on the panel is not a press outside it.
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: () {},
+                child: _Slide(
+                  open: open,
+                  from: left ? -1 : 1,
+                  child: _panel(context, colors, left: left),
+                ),
+              ),
+            ),
           ),
         ),
       ),

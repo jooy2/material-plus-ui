@@ -1000,6 +1000,30 @@ void main() {
       expect(tester.getSize(find.byType(MPButton)), const Size(32, 32));
     });
   });
+
+  testWidgets('ends its sheet above a soft keyboard', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      host(
+        _window(
+          const Size(500, 600),
+          const MPSidebar(
+            collapseBelow: MPPageCollapse.expanded,
+            open: true,
+            child: SizedBox(height: 2000, child: Text('Links')),
+          ),
+        ),
+        overlay: true,
+        viewInsets: const EdgeInsets.only(bottom: 250),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final Finder scroll = find
+        .ancestor(of: find.text('Links'), matching: find.byType(SingleChildScrollView))
+        .first;
+
+    expect(tester.getRect(scroll).bottom, lessThanOrEqualTo(600 - 250));
+  });
 }
 
 /// The resize handle's track.
