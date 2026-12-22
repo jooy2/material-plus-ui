@@ -281,7 +281,8 @@ class MPSnackbarProvider extends StatefulWidget {
   final MPSnackbarPosition position;
 
   /// How long a snackbar lasts unless it says otherwise. [Duration.zero] keeps
-  /// every one of them up until it is closed.
+  /// every one of them up until it is closed. One with an action waits for the
+  /// action first, and lasts this long once it has been pressed.
   final Duration timeout;
 
   /// How many are shown at once. The rest are kept, and shown as the stack
