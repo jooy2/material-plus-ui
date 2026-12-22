@@ -95,7 +95,7 @@ describe('MPEmpty', () => {
     it('draws no second rectangle by default', async () => {
       // An empty state is nearly always already inside something.
       const screen = await render(<MPEmpty />);
-      const element = screen.getByRole('status').element();
+      const element = screen.container.querySelector('.mp-empty')!;
 
       expect(element).toHaveAttribute('data-mp-variant', 'text');
       expect(element).not.toHaveClass('rounded-mp-md');
@@ -103,7 +103,7 @@ describe('MPEmpty', () => {
 
     it('paints a neutral surface when asked, never the accent', async () => {
       const screen = await render(<MPEmpty variant="tonal" />);
-      const element = screen.getByRole('status').element();
+      const element = screen.container.querySelector('.mp-empty')!;
 
       expect(element).toHaveClass('bg-mp-surface-container');
       expect(element).toHaveClass('rounded-mp-md');
@@ -122,17 +122,50 @@ describe('MPEmpty', () => {
         </table>
       );
 
-      expect(screen.getByRole('status').element().tagName).toBe('TD');
+      expect(screen.container.querySelector('.mp-empty')!.tagName).toBe('TD');
     });
   });
 
   describe('passthrough', () => {
     it('keeps caller-supplied class names alongside its own', async () => {
       const screen = await render(<MPEmpty className="my-own-class" />);
-      const element = screen.getByRole('status').element();
+      const element = screen.container.querySelector('.mp-empty')!;
 
       expect(element).toHaveClass('my-own-class');
       expect(element).toHaveClass('mp-empty');
     });
+  });
+});
+
+describe('what an MPEmpty announces', () => {
+  it('is its message, and not the button under it', async () => {
+    const screen = await render(
+      <MPEmpty title="No results" action={<button type="button">Clear the filter</button>}>
+        Try a shorter word.
+      </MPEmpty>
+    );
+    const status = screen.getByRole('status').element();
+
+    expect(status.textContent).toBe('No resultsTry a shorter word.');
+    expect(screen.container.querySelector('.mp-empty')).not.toHaveAttribute('role');
+    await expect
+      .element(screen.getByRole('button', { name: 'Clear the filter' }))
+      .toBeInTheDocument();
+  });
+
+  it('keeps the spacing between the glyph, the words and the action even', async () => {
+    const screen = await render(
+      <MPEmpty title="No results" action={<button type="button">Clear</button>} />
+    );
+    const root = screen.container.querySelector('.mp-empty')!;
+    const status = screen.getByRole('status').element();
+
+    expect(getComputedStyle(status).rowGap).toBe(getComputedStyle(root).rowGap);
+  });
+
+  it('takes a role of the caller’s, or none', async () => {
+    const screen = await render(<MPEmpty title="No results" role={undefined} />);
+
+    expect(screen.container.querySelector('[role]')).toBeNull();
   });
 });

@@ -183,6 +183,14 @@ export const MPEmpty = React.forwardRef<HTMLDivElement, MPEmptyProps>(function M
   const glyph = icon === undefined ? <TrayIcon /> : icon;
   const titled = hasContent(heading);
 
+  // A list that empties under the reader has to say so, and it has no other way
+  // to: nothing was removed from the page, something was added to it. Announced
+  // rather than interrupting, because "no results" is the answer to a question
+  // that was just asked. `role={undefined}` turns it off for a state that is
+  // simply part of the page on arrival, so it is asked whether it was written
+  // and not whether it holds anything.
+  const role = 'role' in props ? props.role : 'status';
+
   const classNames = [
     'mp-empty flex w-full flex-col items-center justify-center text-center',
     SHEET_PAD_X[size],
@@ -202,52 +210,55 @@ export const MPEmpty = React.forwardRef<HTMLDivElement, MPEmptyProps>(function M
     render,
     ref,
     props: {
-      // A list that empties under the reader has to say so, and it has no other
-      // way to: nothing was removed from the page, something was added to it.
-      // Announced rather than interrupting, because "no results" is the answer
-      // to a question that was just asked. `role={undefined}` turns it off for a
-      // state that is simply part of the page on arrival.
-      role: 'status',
       'data-mp-size': size,
       'data-mp-variant': variant,
       className: `${classNames}${entrance.className ? ` ${entrance.className}` : ''}`,
       style: { ...entrance.style, ...style },
       children: (
         <>
-          {hasContent(glyph) ? (
-            <span
-              className={`text-mp-on-surface-variant flex items-center ${GLYPH[size]} [&>svg]:size-[1em]`}
-            >
-              {glyph}
-            </span>
-          ) : null}
+          {/* The live region is the message alone. On the root it held the action
+              too, and a list that emptied was announced with the name of the
+              button under it. */}
+          <div
+            role={role}
+            className={`mp-empty__message flex max-w-full flex-col items-center ${SHEET_GAP[size]}`}
+          >
+            {hasContent(glyph) ? (
+              <span
+                className={`text-mp-on-surface-variant flex items-center ${GLYPH[size]} [&>svg]:size-[1em]`}
+              >
+                {glyph}
+              </span>
+            ) : null}
 
-          {titled || hasContent(children) ? (
-            // `max-w-prose` and nothing narrower: an empty state is centred, and
-            // a centred sentence running the full width of a page is a sentence
-            // whose second line starts somewhere the eye has to hunt for.
-            <div className={`flex max-w-prose flex-col items-center ${SHEET_GAP[size]}`}>
-              {titled ? <div className={SHEET_TITLE[size]}>{heading}</div> : null}
-              {hasContent(children) ? (
-                // The detail is supporting text under a headline, so it takes
-                // `on-surface-variant` — the same role a field's description
-                // takes. Without a headline it *is* the state, and stays reading
-                // text.
-                <div
-                  className={`${PROSE_TEXT[size]} ${titled ? 'text-mp-on-surface-variant' : ''}`}
-                >
-                  {children}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
+            {titled || hasContent(children) ? (
+              // `max-w-prose` and nothing narrower: an empty state is centred, and
+              // a centred sentence running the full width of a page is a sentence
+              // whose second line starts somewhere the eye has to hunt for.
+              <div className={`flex max-w-prose flex-col items-center ${SHEET_GAP[size]}`}>
+                {titled ? <div className={SHEET_TITLE[size]}>{heading}</div> : null}
+                {hasContent(children) ? (
+                  // The detail is supporting text under a headline, so it takes
+                  // `on-surface-variant` — the same role a field's description
+                  // takes. Without a headline it *is* the state, and stays reading
+                  // text.
+                  <div
+                    className={`${PROSE_TEXT[size]} ${titled ? 'text-mp-on-surface-variant' : ''}`}
+                  >
+                    {children}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
 
           {hasContent(action) ? (
             <div className="flex flex-wrap items-center justify-center gap-2">{action}</div>
           ) : null}
         </>
       ),
-      ...props
+      ...props,
+      role: undefined
     }
   });
 });
