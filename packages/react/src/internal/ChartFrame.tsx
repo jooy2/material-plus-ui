@@ -46,6 +46,7 @@ import {
   valueScale,
   withReferences
 } from './chart';
+import { pointIn } from './drawn-scale';
 import type {
   MPChartAxis,
   MPChartCategory,
@@ -1318,8 +1319,8 @@ export function CartesianFrame({
       return null;
     }
 
-    const rect = host.getBoundingClientRect();
-    const along = horizontal ? clientY - rect.top - plot.top : clientX - rect.left - plot.left;
+    const at = pointIn(host, clientX, clientY);
+    const along = horizontal ? at.y - plot.top : at.x - plot.left;
 
     if (along < -band.step || along > categoryLength + band.step) {
       return null;
@@ -1349,9 +1350,7 @@ export function CartesianFrame({
       return null;
     }
 
-    const rect = host.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
+    const { x, y } = pointIn(host, clientX, clientY);
 
     let found: number | null = null;
     let best = Infinity;
@@ -1390,9 +1389,9 @@ export function CartesianFrame({
       return null;
     }
 
-    const rect = host.getBoundingClientRect();
+    const at = pointIn(host, clientX, clientY);
 
-    return horizontal ? clientX - rect.left : clientY - rect.top;
+    return horizontal ? at.x : at.y;
   };
 
   const activeMark = markIndex === null ? null : (markList[markIndex] ?? null);

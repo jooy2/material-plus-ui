@@ -2,6 +2,7 @@ import * as React from 'react';
 import { accentSlots } from '../../internal/accent';
 import { pixelsIn } from '../../internal/length';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { drawnScale, laidOutSize } from '../../internal/drawn-scale';
 import type { MPColor, MPOrientation, MPSize } from '../../types';
 
 /**
@@ -351,8 +352,8 @@ export const MPPanes = React.forwardRef<HTMLDivElement, MPPanesProps>(function M
     }
 
     const measure = () => {
-      const rect = root.getBoundingClientRect();
-      const extent = (horizontal ? rect.width : rect.height) - gutter;
+      const size = laidOutSize(root);
+      const extent = (horizontal ? size.width : size.height) - gutter;
 
       if (extent <= 0) {
         return;
@@ -390,8 +391,8 @@ export const MPPanes = React.forwardRef<HTMLDivElement, MPPanesProps>(function M
       return null;
     }
 
-    const rect = root.getBoundingClientRect();
-    const extent = (horizontal ? rect.width : rect.height) - gutter;
+    const size = laidOutSize(root);
+    const extent = (horizontal ? size.width : size.height) - gutter;
 
     if (extent <= 0) {
       return null;
@@ -492,13 +493,14 @@ export const MPPanes = React.forwardRef<HTMLDivElement, MPPanesProps>(function M
     // boundary the way the pointer went rather than the way the axis is
     // numbered.
     const towardsEnd = horizontal && getComputedStyle(held.root).direction === 'rtl' ? -1 : 1;
+    const drawn = drawnScale(held.root)[horizontal ? 'x' : 'y'];
 
     let latest = held.current;
 
     const move = (moveEvent: PointerEvent) => {
       const position = horizontal ? moveEvent.clientX : moveEvent.clientY;
 
-      latest = held.resize((position - origin) * towardsEnd);
+      latest = held.resize(((position - origin) / drawn) * towardsEnd);
     };
 
     const end = () => {

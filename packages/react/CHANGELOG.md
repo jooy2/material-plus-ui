@@ -120,6 +120,8 @@
 
 - **An `MPTypography` with `lines={1}` ends in an ellipsis at `caption` and `overline` too.** Those are a `<span>`, which never runs out of room, so the text ran on.
 
+- **Components inside something scaled measure in one kind of pixel.** Under a `transform: scale()`, such as a dialog that is still opening, a drag moved an `MPSidebar`, an `MPPanes`, a column of an `MPDataTable` or an `MPScrollZone` by the wrong distance, the buttons of an `MPScrollZone` stopped inside an item, an `MPAnchor` missed its heading, and the charts read a column beside the one under the pointer. An `MPPanes` and an `MPMockup` that mounted while a dialog opened also kept the smaller size they measured.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

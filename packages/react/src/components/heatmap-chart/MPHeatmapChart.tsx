@@ -29,6 +29,7 @@ import {
   turnedRoom,
   type ChartValue
 } from '../../internal/chart';
+import { pointIn } from '../../internal/drawn-scale';
 import type { MPChartAxis, MPChartCategory, MPChartSeries, MPChartTooltip } from '../../types';
 
 /**
@@ -236,9 +237,9 @@ export function MPHeatmapChart({
       return null;
     }
 
-    const box = host.getBoundingClientRect();
-    const column = Math.floor((clientX - box.left - plot.left) / cellWidth);
-    const row = Math.floor((clientY - box.top - plot.top) / cellHeight);
+    const at = pointIn(host, clientX, clientY);
+    const column = Math.floor((at.x - plot.left) / cellWidth);
+    const row = Math.floor((at.y - plot.top) / cellHeight);
 
     if (column < 0 || column >= columns || row < 0 || row >= rows.length) {
       return null;

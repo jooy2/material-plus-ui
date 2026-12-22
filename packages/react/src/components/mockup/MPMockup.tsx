@@ -21,6 +21,7 @@ import type {
   MPMockupResolution
 } from '../../internal/mockup';
 import { useMPSize } from '../../internal/config';
+import { laidOutSize } from '../../internal/drawn-scale';
 import type { MPSize } from '../../types';
 
 export type {
@@ -252,13 +253,15 @@ export const MPMockup = React.forwardRef<HTMLDivElement, MPMockupProps>(function
     }
 
     const measure = () => {
-      const rect = box.getBoundingClientRect();
+      // The room in the layout, since the scale below is applied in it. A mockup
+      // in a dialog on its way in measured the shrunken box and stayed that size.
+      const room = laidOutSize(box);
 
-      if (rect.width <= 0 || rect.height <= 0) {
+      if (room.width <= 0 || room.height <= 0) {
         return;
       }
 
-      setScale(Math.min(rect.width / frame.width, rect.height / frame.height));
+      setScale(Math.min(room.width / frame.width, room.height / frame.height));
     };
 
     measure();

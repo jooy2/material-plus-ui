@@ -4,6 +4,7 @@ import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { ANCHOR } from '../../internal/messages/anchor';
 import { CONTROL_TEXT } from '../../internal/scale';
 import { useMPColor, useMPDensity, useMPSize } from '../../internal/config';
+import { drawnScale } from '../../internal/drawn-scale';
 import type { MPColor, MPDensity, MPSize } from '../../types';
 
 /** One heading in the list. */
@@ -128,7 +129,7 @@ function activeAt(
   container: HTMLElement | null
 ): string | null {
   const top = container ? container.getBoundingClientRect().top : 0;
-  const line = top + offset + 1;
+  const line = top + (offset + 1) * (container ? drawnScale(container).y : 1);
   let current: string | null = null;
 
   for (const item of items) {
@@ -328,7 +329,8 @@ export const MPAnchor = React.forwardRef<HTMLElement, MPAnchorProps>(function MP
         // tracking uses to decide which row is the one being read.
         const top =
           scroller.scrollTop +
-          (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top) -
+          (target.getBoundingClientRect().top - scroller.getBoundingClientRect().top) /
+            drawnScale(scroller).y -
           offset;
 
         /*

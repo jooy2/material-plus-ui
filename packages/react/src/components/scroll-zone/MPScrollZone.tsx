@@ -8,6 +8,7 @@ import { useMPLocale, useMPMessages } from '../../internal/locale';
 import { SCROLL } from '../../internal/messages/scroll';
 import { CONTROL_ICON } from '../../internal/scale';
 import { useMPColor, useMPSize } from '../../internal/config';
+import { drawnScale } from '../../internal/drawn-scale';
 import type { MPColor, MPOrientation, MPSize, MPVariant } from '../../types';
 
 /**
@@ -372,11 +373,15 @@ export const MPScrollZone = React.forwardRef<HTMLDivElement, MPScrollZoneProps>(
       const inset = parseFloat(
         horizontal ? (rtl ? style.paddingRight : style.paddingLeft) : style.paddingTop
       );
-      const origin = el.getBoundingClientRect()[edge];
+      const box = el.getBoundingClientRect();
+      const origin = box[edge];
+      const drawn = drawnScale(el, box)[horizontal ? 'x' : 'y'];
       const starts: number[] = [];
 
       for (const child of Array.from(track.children)) {
-        const start = Math.round((child.getBoundingClientRect()[edge] - origin) * sign - inset);
+        const start = Math.round(
+          ((child.getBoundingClientRect()[edge] - origin) / drawn) * sign - inset
+        );
 
         if (!starts.includes(start)) {
           starts.push(start);
@@ -508,6 +513,7 @@ export const MPScrollZone = React.forwardRef<HTMLDivElement, MPScrollZoneProps>(
       const fromY = event.clientY;
       const fromLeft = el.scrollLeft;
       const fromTop = el.scrollTop;
+      const drawn = drawnScale(el);
       let dragging = false;
 
       // Taken off the document for the length of the drag rather than fixed with
@@ -549,9 +555,9 @@ export const MPScrollZone = React.forwardRef<HTMLDivElement, MPScrollZoneProps>(
         }
 
         if (horizontal) {
-          el.scrollLeft = fromLeft - dx;
+          el.scrollLeft = fromLeft - dx / drawn.x;
         } else {
-          el.scrollTop = fromTop - dy;
+          el.scrollTop = fromTop - dy / drawn.y;
         }
       };
 

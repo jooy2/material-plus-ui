@@ -28,6 +28,7 @@ import {
   toValues,
   type ChartValue
 } from '../../internal/chart';
+import { pointIn } from '../../internal/drawn-scale';
 import type { MPChartCategory, MPChartDatum, MPChartLegend, MPChartTooltip } from '../../types';
 
 /**
@@ -269,9 +270,9 @@ export function MPPieChart({
       return null;
     }
 
-    const rect = host.getBoundingClientRect();
-    const dx = clientX - rect.left - cx;
-    const dy = clientY - rect.top - cy;
+    const at = pointIn(host, clientX, clientY);
+    const dx = at.x - cx;
+    const dy = at.y - cy;
     const radius = Math.hypot(dx, dy);
 
     if (radius > outer + REACH || radius < inner) {

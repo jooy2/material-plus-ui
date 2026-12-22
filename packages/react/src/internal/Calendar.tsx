@@ -33,6 +33,7 @@ import {
   type MPTimeUnit
 } from './date';
 import type { MPMessages } from './i18n';
+import { drawnScale } from './drawn-scale';
 import type { MPColor, MPSize, MPWeekday } from '../types';
 
 /**
@@ -1303,8 +1304,9 @@ function revealInColumn(row: HTMLElement, behavior: ScrollBehavior = 'auto') {
   // ancestor happens to be positioned and not necessarily to the column.
   const rowBox = row.getBoundingClientRect();
   const columnBox = column.getBoundingClientRect();
-  const top = rowBox.top - columnBox.top - column.clientTop + column.scrollTop;
-  const bottom = top + rowBox.height;
+  const drawn = drawnScale(column, columnBox).y;
+  const top = (rowBox.top - columnBox.top) / drawn - column.clientTop + column.scrollTop;
+  const bottom = top + rowBox.height / drawn;
 
   if (top < column.scrollTop) {
     column.scrollTo({ top, behavior });

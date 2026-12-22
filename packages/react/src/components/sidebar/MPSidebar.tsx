@@ -15,6 +15,7 @@ import {
 } from '../../internal/page-layout';
 import { sheetPadX, sheetPadY } from '../../internal/density';
 import { useMPDensity, useMPSize } from '../../internal/config';
+import { drawnScale, laidOutSize } from '../../internal/drawn-scale';
 import type { MPDensity, MPSize, MPElevation, MPVariant } from '../../types';
 
 export type { MPPageCollapse, MPSidebarSide } from '../../internal/page-layout';
@@ -420,7 +421,8 @@ export const MPSidebar = React.forwardRef<HTMLElement, MPSidebarProps>(function 
     document.body.style.setProperty('-webkit-user-select', 'none');
 
     const origin = event.clientX;
-    const start = node.getBoundingClientRect().width;
+    const start = laidOutSize(node).width;
+    const drawn = drawnScale(node).x;
     // Positive is always "wider", so a drag under RTL — where the leading edge
     // is on the right — moves the edge the way the pointer went rather than the
     // way the axis is numbered.
@@ -430,7 +432,7 @@ export const MPSidebar = React.forwardRef<HTMLElement, MPSidebarProps>(function 
     let latest = start;
 
     const move = (moveEvent: PointerEvent) => {
-      latest = applyWidth(start + (moveEvent.clientX - origin) * outwards);
+      latest = applyWidth(start + ((moveEvent.clientX - origin) / drawn) * outwards);
       onResize?.(latest);
     };
 
@@ -466,7 +468,7 @@ export const MPSidebar = React.forwardRef<HTMLElement, MPSidebarProps>(function 
       return;
     }
 
-    const next = applyWidth(node.getBoundingClientRect().width + pixels);
+    const next = applyWidth(laidOutSize(node).width + pixels);
     onResize?.(next);
     // A key press is a whole gesture on its own — there is no "let go" to wait
     // for, so the settled callback fires with it.

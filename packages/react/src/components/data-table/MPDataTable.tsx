@@ -32,6 +32,7 @@ import {
   toCsv,
   type MPDataTableSort
 } from '../../internal/data-table';
+import { drawnScale } from '../../internal/drawn-scale';
 import type {
   MPAlign,
   MPColor,
@@ -977,6 +978,9 @@ export function MPDataTable<Row>({
     // the pointer went rather than the way the axis is numbered.
     const sign = getComputedStyle(handle).direction === 'rtl' ? -1 : 1;
     const floor = Math.max(MIN_COLUMN_WIDTH, column.minWidth ?? MIN_COLUMN_WIDTH);
+    // Read off the heading rather than the handle, which is a few pixels wide and
+    // rounds to a scale of its own.
+    const drawn = drawnScale(handle.closest('th') ?? handle).x;
 
     // One width a frame. A pointer reports far more often than the screen
     // draws, and every width committed is a render of the whole table; the
@@ -994,7 +998,7 @@ export function MPDataTable<Row>({
     };
 
     const move = (moveEvent: PointerEvent) => {
-      latest = Math.max(floor, Math.round(start + (moveEvent.clientX - origin) * sign));
+      latest = Math.max(floor, Math.round(start + ((moveEvent.clientX - origin) / drawn) * sign));
 
       if (frame === 0) {
         frame = requestAnimationFrame(flush);
