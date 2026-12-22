@@ -55,6 +55,23 @@ describe('MPSkeleton', () => {
       expect(bars[2]).toHaveClass('w-3/5');
     });
 
+    it('takes a count that is not a whole number of lines', async () => {
+      const screen = await render(
+        <>
+          <MPSkeleton lines={2.5} />
+          <MPSkeleton lines={Infinity} />
+          <MPSkeleton lines={NaN} />
+        </>
+      );
+      const [fraction, endless, nothing] = screen.container.querySelectorAll('.mp-skeleton');
+
+      expect(fraction.children).toHaveLength(2);
+      // The last line still ends short.
+      expect(fraction.lastElementChild!.className).toContain('w-3/5');
+      expect(endless.children).toHaveLength(0);
+      expect(nothing.children).toHaveLength(0);
+    });
+
     it('stays one bar at a count of one', async () => {
       const screen = await render(<MPSkeleton lines={1} data-testid="skeleton" />);
       const element = screen.getByTestId('skeleton').element();

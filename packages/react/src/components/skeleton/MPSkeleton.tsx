@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useRender } from '@base-ui/react/use-render';
 import { CONTROL_SQUARE } from '../../internal/scale';
 import { cssLength } from '../../internal/length';
+import { wholeCount } from '../../internal/count';
 import { useMPSize } from '../../internal/config';
 import type { MPColor, MPSize } from '../../types';
 
@@ -167,7 +168,8 @@ export const MPSkeleton = React.forwardRef<HTMLDivElement, MPSkeletonProps>(func
   // them are real gaps: text has leading, and a striped gradient would not
   // survive a caller putting the block in a flex row. The root then holds only
   // the stacking, which is why it drops the fill and the pulse.
-  const stacked = shape === 'line' && lines > 1;
+  const bars = wholeCount(lines);
+  const stacked = shape === 'line' && bars > 1;
 
   return useRender({
     render,
@@ -195,7 +197,7 @@ export const MPSkeleton = React.forwardRef<HTMLDivElement, MPSkeletonProps>(func
       ...announce,
       ...(stacked
         ? {
-            children: Array.from({ length: lines }, (_, index) => (
+            children: Array.from({ length: bars }, (_, index) => (
               <div
                 key={index}
                 className={[
@@ -204,7 +206,7 @@ export const MPSkeleton = React.forwardRef<HTMLDivElement, MPSkeletonProps>(func
                   'rounded-mp-xs',
                   LINE_HEIGHT[size],
                   // The last line of a paragraph does not reach the margin.
-                  index === lines - 1 ? 'w-3/5' : 'w-full'
+                  index === bars - 1 ? 'w-3/5' : 'w-full'
                 ]
                   .filter(Boolean)
                   .join(' ')}
