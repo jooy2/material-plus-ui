@@ -105,8 +105,6 @@ Dark mode follows the platform in both. React drives it with `data-mp-scheme="da
 | [**Colour**](https://material-plus.cdget.com/design/color)                           | The roles, how they are derived from the source colour, and how to theme them.       |
 | [**Changelog**](https://material-plus.cdget.com/changelog)                           | What changed in each release of either package.                                      |
 
-Also available in Korean / 한국어 문서: **[material-plus.cdget.com/ko/](https://material-plus.cdget.com/ko/)**
-
 ## Components
 
 Every component is exported under an `MP` prefix, in both packages. The props are the same props under Dart's names, and each component's page says exactly what differs.
@@ -166,7 +164,7 @@ A component's own prop beats the set it is in, which beats the provider. [The gu
 
 ## Hooks
 
-React-only, and the machinery the library already ran on rather than anything new. `useMPColorScheme`, `useMPDisclosure`, `useMPElementSize`, `useMPMediaQuery`, `useMPOnScreen`, `useMPReducedMotion`, `useMPShortcut` and `useMPWindowClass` are imported from the barrel or from `material-plus-ui/hooks`. Flutter answers the same questions with framework calls (`MediaQuery`, `MPTheme`, `MPConfigProvider`), and each hook's page names the Dart equivalent.
+React-only, and the machinery the library already ran on rather than anything new. `useMPColorScheme`, `useMPDisclosure`, `useMPElementSize`, `useMPMediaQuery`, `useMPOnScreen`, `useMPPlatform`, `useMPReducedMotion`, `useMPShortcut` and `useMPWindowClass` are imported from the barrel or from `material-plus-ui/hooks`. Flutter answers the same questions with framework calls (`MediaQuery`, `MPTheme`, `MPConfigProvider`), and each hook's page names the Dart equivalent.
 
 ## Development
 
@@ -197,6 +195,8 @@ npm run build
 ```
 
 The site renders the React components from `packages/react/src` and embeds the Flutter gallery as a frame per preview, so `npm run dev` shows both. An edit to a React component shows up immediately; the Flutter side is rebuilt with `npm run flutter:demos -- --force`.
+
+Two small apps in [`examples/`](examples/README.md) put the components together on real screens, one for iOS, iPadOS and Android and one in Electron.
 
 ## Contributing
 
