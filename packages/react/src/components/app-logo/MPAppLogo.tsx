@@ -134,8 +134,8 @@ export interface MPAppLogoProps extends Omit<
   imageProps?: Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'srcSet' | 'alt'>;
   /**
    * Renders something other than a `<span>`, or than the `<a>` an `href` makes
-   * it. `render={<Link to="/" />}` for a router's own link, `render={<h1 />}`
-   * for the one page where the product's name is the page's heading.
+   * it. `href="/" render={<Link to="/" />}` for a router's own link, and
+   * `render={<h1 />}` for the one page where the product's name is the page's heading.
    */
   render?: useRender.RenderProp;
   /**

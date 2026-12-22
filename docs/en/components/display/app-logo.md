@@ -161,7 +161,7 @@ A logo in a header is nearly always the way back to the front page, and a `<span
 For a router's own link, `render` takes it:
 
 ```tsx
-<MPAppLogo name="Voltage" render={<Link to="/" />} />
+<MPAppLogo name="Voltage" href="/" render={<Link to="/" />} />
 ```
 
 :::

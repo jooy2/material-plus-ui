@@ -161,7 +161,7 @@ const MPAppLogo(
 라우터 자신의 링크는 `render`가 받습니다.
 
 ```tsx
-<MPAppLogo name="Voltage" render={<Link to="/" />} />
+<MPAppLogo name="Voltage" href="/" render={<Link to="/" />} />
 ```
 
 :::
