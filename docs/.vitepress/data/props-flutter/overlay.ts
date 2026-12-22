@@ -30,8 +30,8 @@ export default {
       type: 'bool',
       default: 'true',
       description: {
-        ko: '뒤 페이지를 포인터에서도 가져갈지. `false`는 페이지를 스크롤·클릭 가능하게 두면서 포커스만 안에 잡아 두며, React의 `trap-focus`에 해당합니다. 보통 `clear` 오버레이가 원하는 쪽입니다',
-        en: "Whether the page behind is taken away from the pointer as well as the keyboard. `false` keeps the page scrollable and clickable while still holding focus inside, which is React's `'trap-focus'` and usually what a `clear` overlay wants"
+        ko: '뒤 페이지를 포인터에서도 가져갈지. `false`는 페이지를 스크롤·클릭 가능하게 두면서 포커스만 안에 잡아 둡니다. 보통 `clear` 오버레이가 원하는 쪽입니다',
+        en: 'Whether the page behind is taken away from the pointer as well as the keyboard. `false` keeps the page scrollable and clickable while still holding focus inside, which is usually what a `clear` overlay wants'
       }
     }),
     from('MPOverlay', 'align', { type: 'MPAlign', default: 'MPAlign.center' }),

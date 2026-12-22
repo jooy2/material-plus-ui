@@ -59,8 +59,9 @@ export interface MPOverlayProps {
   dismissible?: boolean;
   /**
    * Whether the page behind is taken away for the keyboard too. `'trap-focus'`
-   * leaves the page scrollable and clickable while still holding focus inside,
-   * which is usually what a `clear` overlay wants.
+   * leaves the page scrollable while still holding focus inside, which is
+   * usually what a `clear` overlay wants. The layer covers the page either way,
+   * so a press lands on it and not on what is under it.
    * @default true
    */
   modal?: boolean | 'trap-focus';

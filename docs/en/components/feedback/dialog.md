@@ -258,7 +258,7 @@ Escape, the system back and a press on the scrim all stop working. While `modal`
 ## Differences from the React build
 
 - **`trigger` is a builder.** React's Base UI merges its click handler onto the element it is given. A Flutter widget cannot be reached into, so `trigger` is handed the call that opens the dialog, and `MPDialogClose` takes a `builder` in place of `render`.
-- **`modal` is a `bool`.** `false` is React's `'trap-focus'`: the page stays usable by pointer and the focus stays in the sheet. React's `false`, which lets the focus leave as well, has no counterpart here, because the layer is always a focus scope of its own.
+- **`modal` is a `bool`.** `false` is closest to React's `'trap-focus'`: the focus stays in the sheet and the page can be scrolled. Here it can be pressed as well, which React's scrim does not let through. React's `false`, which lets the focus leave as well, has no counterpart here, because the layer is always a focus scope of its own.
 - **`width` is a number of logical pixels**, without React's CSS strings.
 - **The description is not wired as the dialog's description.** Flutter's semantics have no `aria-describedby`; a screen reader reads the description straight after the title instead.
 - **No scrim knob.** `--mp-scrim-blur` is a CSS custom property, and the blur here is fixed at 2px.

@@ -258,7 +258,7 @@ Escape, 시스템 뒤로 가기, 스크림 누름이 모두 듣지 않습니다.
 ## React 빌드와 다른 점
 
 - **`trigger`는 빌더입니다.** React에서는 Base UI가 받은 엘리먼트에 클릭 핸들러를 합쳐 넣습니다. Flutter 위젯은 그렇게 안을 건드릴 수 없으므로 `trigger`가 여는 콜백을 받고, `MPDialogClose`도 `render` 대신 `builder`를 받습니다.
-- **`modal`은 `bool`입니다.** `false`가 React의 `'trap-focus'`입니다. 페이지는 포인터로 계속 쓸 수 있고 포커스는 시트 안에 남습니다. 포커스까지 나가게 두는 React의 `false`에 해당하는 값은 없습니다. 이 층은 언제나 자기만의 포커스 범위이기 때문입니다.
+- **`modal`은 `bool`입니다.** `false`에 가장 가까운 것은 React의 `'trap-focus'`입니다. 포커스는 시트 안에 남고 페이지는 스크롤할 수 있습니다. 여기서는 페이지를 누를 수도 있는데, React의 스크림은 누름을 통과시키지 않습니다. 포커스까지 나가게 두는 React의 `false`에 해당하는 값은 없습니다. 이 층은 언제나 자기만의 포커스 범위이기 때문입니다.
 - **`width`는 논리 픽셀 숫자입니다.** React의 CSS 문자열은 받지 않습니다.
 - **description이 대화상자의 설명으로 연결되지 않습니다.** Flutter 시맨틱에는 `aria-describedby`가 없습니다. 대신 화면 낭독기가 제목 바로 다음에 description을 읽습니다.
 - **스크림 블러를 조절할 수 없습니다.** `--mp-scrim-blur`는 CSS 사용자 정의 속성이고, 여기서는 블러가 2px로 고정입니다.

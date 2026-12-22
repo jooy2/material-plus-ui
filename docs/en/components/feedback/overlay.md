@@ -86,7 +86,17 @@ It has a default, which almost nothing else in this library does. An overlay tha
 
 ### modal
 
-<Fw react="`'trap-focus'`" flutter="`modal: false`" /> leaves the page scrollable and clickable while still holding focus inside, which is usually what a `clear` overlay wants.
+::: fw react
+
+`'trap-focus'` leaves the page scrollable while still holding focus inside, which is usually what a `clear` overlay wants. The layer covers the page either way, so a press lands on the overlay and not on what is under it.
+
+:::
+
+::: fw flutter
+
+`modal: false` leaves the page scrollable and pressable while still holding focus inside, which is usually what a `clear` overlay wants.
+
+:::
 
 ### align and size
 
@@ -106,7 +116,7 @@ It has a default, which almost nothing else in this library does. An overlay tha
 
 ## Differences from the React build
 
-- **`modal` is a `bool`.** `false` is React's `'trap-focus'`: the page stays usable by pointer and the focus stays in the layer. React's `false`, which lets the focus leave as well, has no counterpart here, because the layer is always a focus scope of its own.
+- **`modal` is a `bool`.** `false` is closest to React's `'trap-focus'`: the focus stays in the layer and the page can be scrolled. Here it can be pressed as well, which React's layer does not let through. React's `false`, which lets the focus leave as well, has no counterpart here, because the layer is always a focus scope of its own.
 - **`defaultOpen` is `initialOpen`**, Flutter's word for a starting value, and `children` is `child`.
 - **`blur` does not saturate.** React's frost is `blur(14px) saturate(1.4)`; Flutter's layer takes a blur and nothing else, so the page behind keeps its own colour.
 - **No scrim knob.** `--mp-scrim-blur` is a CSS custom property, and the scrim's blur here is fixed at 2px.

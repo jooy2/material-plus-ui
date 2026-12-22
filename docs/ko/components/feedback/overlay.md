@@ -86,7 +86,17 @@ MPOverlay(
 
 ### modal
 
-<Fw react="`'trap-focus'`는" flutter="`modal: false`는" /> 페이지를 스크롤·클릭 가능하게 두면서 포커스만 안에 잡아 둡니다. `clear` 오버레이가 보통 원하는 쪽입니다.
+::: fw react
+
+`'trap-focus'`는 페이지를 스크롤할 수 있게 두면서 포커스만 안에 잡아 둡니다. `clear` 오버레이가 보통 원하는 쪽입니다. 레이어는 어느 쪽이든 페이지를 덮으므로, 누르면 아래 있는 것이 아니라 오버레이가 눌립니다.
+
+:::
+
+::: fw flutter
+
+`modal: false`는 페이지를 스크롤하고 누를 수 있게 두면서 포커스만 안에 잡아 둡니다. `clear` 오버레이가 보통 원하는 쪽입니다.
+
+:::
 
 ### align과 size
 
@@ -106,7 +116,7 @@ MPOverlay(
 
 ## React 빌드와 다른 점
 
-- **`modal`은 `bool`입니다.** `false`가 React의 `'trap-focus'`에 해당합니다. 페이지는 포인터로 쓸 수 있고 포커스는 레이어 안에 남습니다. 포커스까지 내보내는 React의 `false`에 맞는 값은 없습니다. 이 레이어는 언제나 자신만의 포커스 범위이기 때문입니다.
+- **`modal`은 `bool`입니다.** `false`에 가장 가까운 것은 React의 `'trap-focus'`입니다. 포커스는 레이어 안에 남고 페이지는 스크롤할 수 있습니다. 여기서는 페이지를 누를 수도 있는데, React의 레이어는 누름을 통과시키지 않습니다. 포커스까지 내보내는 React의 `false`에 맞는 값은 없습니다. 이 레이어는 언제나 자신만의 포커스 범위이기 때문입니다.
 - **`defaultOpen`은 `initialOpen`**, `children`은 `child`입니다. Flutter의 이름입니다.
 - **`blur`는 채도를 올리지 않습니다.** React의 서리 유리는 `blur(14px) saturate(1.4)`인데, Flutter 레이어는 blur 하나만 받으므로 뒤 페이지는 자기 색을 그대로 둡니다.
 - **스크림 조절 값이 없습니다.** `--mp-scrim-blur`는 CSS 사용자 정의 속성이고, 여기서 스크림의 blur는 2px로 고정입니다.

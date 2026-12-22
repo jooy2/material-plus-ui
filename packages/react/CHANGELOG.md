@@ -22,6 +22,10 @@
 
 - **The dependencies are current.** `@base-ui/react` moves to 1.10, `lucide-react` to 1.94, `highlight.js` to 11.13, `playwright` to 1.66, `vite` to 8.4.4, `vitest` to 5.1.2, `typescript-eslint` to 8.76, and the rest of the toolchain to its newest. The Base UI peer range stays `^1.7.0`. `lucide-react` has redrawn its link glyph, so `MPTextLink`, `MPChatBubble` and `ICONS.link` show the new one. The grammars `MPCodeBlock` fetches when it colours a block are 57.2 kB where they were 49.6, most of it in the CSS family.
 
+### Documentation
+
+- **`modal="trap-focus"` is described as it works.** The descriptions of `MPDialog` and `MPOverlay` said the page behind stayed scrollable and clickable. It scrolls, and the scrim still covers it, so a press lands on the scrim.
+
 ### Fixed
 
 - **An `MPRadio` keeps its dot in a forced-colours mode.** The dot is a background, which a mode such as a Windows contrast theme replaces with the page's own, so a chosen radio looked like an empty one. It is now drawn in the system's colour for a selection, and a disabled one in its grey.

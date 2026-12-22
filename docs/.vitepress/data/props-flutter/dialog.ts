@@ -78,8 +78,8 @@ export default {
       type: 'bool',
       default: 'true',
       description: {
-        ko: '뒤 페이지를 포인터에서도 가져갈지. `false`는 페이지를 스크롤·클릭 가능하게 두면서 포커스만 시트 안에 잡아 두며, React의 `trap-focus`에 해당합니다',
-        en: "Whether the page behind is taken away from the pointer as well as the keyboard. `false` keeps the page scrollable and clickable while still holding focus inside, which is React's `'trap-focus'`"
+        ko: '뒤 페이지를 포인터에서도 가져갈지. `false`는 페이지를 스크롤·클릭 가능하게 두면서 포커스만 시트 안에 잡아 둡니다',
+        en: 'Whether the page behind is taken away from the pointer as well as the keyboard. `false` keeps the page scrollable and clickable while still holding focus inside'
       }
     }),
     from('MPDialog', 'dismissible', {

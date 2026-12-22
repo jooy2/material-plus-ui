@@ -5928,8 +5928,8 @@ const componentTables: Record<string, PropRow[]> = {
       type: "boolean | 'trap-focus'",
       default: 'true',
       description: {
-        ko: '뒤 페이지를 가져갈지. `trap-focus`는 페이지를 스크롤·클릭 가능하게 두면서 포커스만 안에 잡아 둡니다',
-        en: "Whether the page behind is taken away. `'trap-focus'` keeps the page scrollable and clickable while still holding focus inside"
+        ko: '뒤 페이지를 가져갈지. `trap-focus`는 페이지를 스크롤할 수 있게 두면서 포커스만 안에 잡아 둡니다. 스크림은 어느 쪽이든 페이지를 덮으므로 뒤의 것은 눌리지 않습니다',
+        en: "Whether the page behind is taken away. `'trap-focus'` keeps the page scrollable while still holding focus inside. The scrim covers the page either way, so nothing behind it can be pressed"
       }
     },
     {

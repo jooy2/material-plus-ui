@@ -114,7 +114,8 @@ export interface MPDialogProps extends MPControlEventProps<HTMLElement> {
   fullScreen?: boolean;
   /**
    * Whether the page behind is taken away. `'trap-focus'` keeps the page
-   * scrollable and clickable while still holding focus inside.
+   * scrollable while still holding focus inside. The scrim covers the page
+   * either way, so a press lands on it and not on what is under it.
    * @default true
    */
   modal?: boolean | 'trap-focus';
