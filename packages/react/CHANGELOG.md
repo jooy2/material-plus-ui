@@ -90,6 +90,8 @@
 
 - **The link preview in an `MPChatBubble` is written in the bubble's full ink.** The site and the description were dimmed to 70% and 80%, which fell under 4.5:1 on a filled bubble. Their size still sets them apart from the title.
 
+- **An `MPAnimateBlink` never flashes more than three times a second.** That is the limit of WCAG 2.3.1, and a short `duration`, or a negative `durationStep` over a set of children, went past it. No cycle is shorter than 334ms now.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

@@ -88,3 +88,36 @@ describe('MPAnimateBlink', () => {
     expect(screen.getByTestId('blink').element().tagName).toBe('SPAN');
   });
 });
+
+describe('the fastest an MPAnimateBlink goes', () => {
+  /** WCAG 2.3.1: no more than three flashes in any second. */
+  const period = (element: Element) =>
+    Number.parseFloat(getComputedStyle(element).animationDuration) * 1000;
+
+  it('is three times a second, whatever it is asked for', async () => {
+    const screen = await render(
+      <MPAnimateBlink data-testid="blink" duration={100}>
+        Live
+      </MPAnimateBlink>
+    );
+
+    expect(period(screen.getByTestId('blink').element())).toBeGreaterThanOrEqual(333);
+  });
+
+  it('holds for every piece of a set that steps down', async () => {
+    const screen = await render(
+      <MPAnimateBlink data-testid="blink" duration={600} stagger={10} durationStep={-200}>
+        <span>One</span>
+        <span>Two</span>
+        <span>Three</span>
+        <span>Four</span>
+      </MPAnimateBlink>
+    );
+
+    for (const text of ['One', 'Two', 'Three', 'Four']) {
+      const piece = screen.getByText(text).element().closest('.mp-anim-blink')!;
+
+      expect(period(piece), text).toBeGreaterThanOrEqual(333);
+    }
+  });
+});

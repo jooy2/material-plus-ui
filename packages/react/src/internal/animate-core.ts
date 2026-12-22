@@ -135,6 +135,14 @@ export function easingValue(easing: MPEasing): string {
 }
 
 /**
+ * The shortest a blink's cycle may be, in milliseconds.
+ *
+ * One cycle is one flash, and WCAG 2.3.1 allows three of them in a second: past
+ * that a flashing area can bring on a seizure.
+ */
+const BLINK_FLOOR = 334;
+
+/**
  * A duration, as the stylesheet spells it.
  *
  * A number is milliseconds and lands as milliseconds. Nothing at all lands as
@@ -148,8 +156,11 @@ function durationValue(
   offset = 0
 ): string {
   const ladder = DURATION_TOKEN[effect as MPAnimation] ?? DURATION_TOKEN.fade;
+  const floor = effect === 'blink' ? BLINK_FLOOR : 0;
   const base =
-    duration !== undefined ? `${duration}ms` : `var(--mp-sys-motion-duration-${ladder[mode]})`;
+    duration !== undefined
+      ? `${Math.max(floor, duration)}ms`
+      : `var(--mp-sys-motion-duration-${ladder[mode]})`;
 
   if (offset === 0) {
     return base;
@@ -166,11 +177,13 @@ function durationValue(
    * `max(0ms, …)` is the clamp a negative step needs. Far enough down a list a
    * step of −40ms asks for a negative duration, which is invalid: the browser
    * drops the declaration and the child runs at the `.mp-anim` default instead
-   * — one item in a set of eight, at a length nobody chose.
+   * — one item in a set of eight, at a length nobody chose. A blink is clamped
+   * at `BLINK_FLOOR` instead, which each piece of a set has to keep to: the last
+   * of them is the fastest one on the page.
    */
   return duration !== undefined
-    ? `${Math.max(0, duration + offset)}ms`
-    : `max(0ms, calc(${base} + ${offset}ms))`;
+    ? `${Math.max(floor, duration + offset)}ms`
+    : `max(${floor}ms, calc(${base} + ${offset}ms))`;
 }
 
 /** A number is pixels; a string is already a CSS length. */
