@@ -73,6 +73,8 @@ The combobox is controlled when `value` is given, `null` included, which is noth
 
 The typed text is offered as its **own row** at the end of the list rather than committed silently on blur — so adding a value is a choice the reader makes, at a moment they can see, and it is reachable by Enter, by a click and by the arrow keys the same way every other row is.
 
+The row is there whenever the text is not already one of the labels, and case does not count as a difference: `react` offers no second `React`. An accent does, so `resume` can stand beside `résumé`.
+
 Turn it off for a field whose values are a closed set.
 
 The same rule decides what a `value` the list does not have looks like: it is drawn as itself, because here that is a value somebody typed rather than a lookup that failed. **So nothing chosen is `null`** — not `0` and not `''`. A sentinel is indistinguishable from a custom value, and the field will show it.
