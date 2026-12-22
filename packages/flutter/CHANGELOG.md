@@ -43,6 +43,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPCodeBlock` draws `rawToggle` only where there is colour to take off.** The button was there with no `highlighter`, and for a language the highlighter does not know, and pressing it changed nothing. A bar that would hold nothing is not drawn either.
 - **The reading of a chart says what its rows and figures are in.** A `label` on either axis was drawn beside the plot and missing from what a screen reader is given. The category axis' is said first, and the value axis', which is usually the unit, after each series, as in "Revenue (USD)".
 - **An `MPAnimateBlink` never flashes more than three times a second.** That is the limit of WCAG 2.3.1, and a short `duration`, or a negative `durationStep` over a set of children, went past it. No cycle is shorter than 334ms now.
+- **The link preview in an `MPChatBubble` is written in the bubble's full ink.** The site and the description were dimmed to 70% and 80%, which fell under 4.5:1 on a filled bubble. Their size still sets them apart from the title.
 
 ## 1.14.0 (2026-11-10)
 

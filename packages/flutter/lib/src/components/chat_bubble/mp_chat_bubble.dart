@@ -593,21 +593,17 @@ class _Preview extends StatelessWidget {
                     children: <Widget>[
                       if (preview.site != null)
                         DefaultTextStyle.merge(
-                          style: TextStyle(
-                            color: ink.withValues(alpha: ink.a * 0.7),
-                            fontSize: em * 0.85,
-                          ),
+                          // Smaller and never fainter: dimmed, neither this line
+                          // nor the one under the title keeps 4.5:1 on a filled
+                          // bubble.
+                          style: TextStyle(color: ink, fontSize: em * 0.85),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: 4,
                             children: <Widget>[
-                              MPGlyph(
-                                MPGlyphShape.link,
-                                size: em * 0.85,
-                                color: ink.withValues(alpha: ink.a * 0.7),
-                              ),
+                              MPGlyph(MPGlyphShape.link, size: em * 0.85, color: ink),
                               Flexible(child: preview.site!),
                             ],
                           ),
@@ -619,10 +615,7 @@ class _Preview extends StatelessWidget {
                         ),
                       if (preview.description != null)
                         DefaultTextStyle.merge(
-                          style: TextStyle(
-                            color: ink.withValues(alpha: ink.a * 0.8),
-                            fontSize: em * 0.9,
-                          ),
+                          style: TextStyle(color: ink, fontSize: em * 0.9),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           child: preview.description!,

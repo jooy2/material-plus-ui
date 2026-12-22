@@ -365,4 +365,28 @@ void main() {
       },
     );
   });
+
+  testWidgets('writes a link preview in the full ink of the bubble', (WidgetTester tester) async {
+    for (final MPVariant variant in <MPVariant>[MPVariant.filled, MPVariant.tonal]) {
+      await tester.pumpWidget(
+        host(
+          width: 400,
+          MPChatBubble(
+            variant: variant,
+            preview: const MPChatBubblePreview(
+              site: Text('m3.material.io'),
+              title: Text('Cards'),
+              description: Text('Cards contain content.'),
+            ),
+            child: const Text('This one'),
+          ),
+        ),
+      );
+
+      Color inkOf(String text) => DefaultTextStyle.of(tester.element(find.text(text))).style.color!;
+
+      expect(inkOf('m3.material.io'), inkOf('This one'));
+      expect(inkOf('Cards contain content.'), inkOf('This one'));
+    }
+  });
 }
