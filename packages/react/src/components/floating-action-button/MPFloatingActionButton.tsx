@@ -300,7 +300,7 @@ export const MPFloatingActionButton = React.forwardRef<
       className={[
         'mp-fab group inline-flex shrink-0 items-center justify-center',
         'box-border overflow-hidden align-middle whitespace-nowrap select-none',
-        'cursor-pointer appearance-none border-0 font-[inherit]',
+        'appearance-none border-0 font-[inherit]',
         // The focus indicator is `secondary` and sits outside the button, which
         // is MD3's own rule — a ring drawn inside a filled container is a ring
         // drawn on top of the fill it is meant to be distinguishable from.
@@ -328,7 +328,7 @@ export const MPFloatingActionButton = React.forwardRef<
             // button that is still floating while it cannot be pressed is a
             // button still claiming to be the thing to do.
             'bg-mp-on-surface/12 text-mp-on-surface/38 cursor-default shadow-none'
-          : `${SURFACE[variant]} shadow-mp-3`,
+          : `${SURFACE[variant]} shadow-mp-3 cursor-pointer`,
         // A floating button in the flow is not floating: the corner offsets are
         // meaningless without a positioning context, and applying them would
         // move it by inheriting somebody else's.

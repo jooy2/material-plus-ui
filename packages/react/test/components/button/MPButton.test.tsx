@@ -219,6 +219,14 @@ describe('MPButton', () => {
       expect(screen.getByRole('button').element()).toBeDisabled();
       expect(onClick).not.toHaveBeenCalled();
     });
+
+    it('gives up the pointer cursor when disabled', async () => {
+      // `.cursor-pointer` comes after `.cursor-default` in the stylesheet, so a
+      // button carrying both kept the hand it cannot answer.
+      const screen = await render(<MPButton disabled>Save</MPButton>);
+
+      expect(getComputedStyle(screen.getByRole('button').element()).cursor).toBe('default');
+    });
   });
 
   describe('loading', () => {

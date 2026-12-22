@@ -196,6 +196,7 @@ describe('MPFloatingActionButton', () => {
     const colours = getComputedStyle(root).boxShadow.match(/rgba?\([^)]+\)/g) ?? [];
 
     expect(root).toBeDisabled();
+    expect(getComputedStyle(root).cursor).toBe('default');
     expect(colours.every((colour) => colour === 'rgba(0, 0, 0, 0)')).toBe(true);
   });
 

@@ -181,7 +181,7 @@ export const MPToggle = React.forwardRef<HTMLButtonElement, MPToggleProps>(funct
         [
           'mp-toggle group relative inline-flex shrink-0 items-center justify-center',
           'rounded-mp-full box-border overflow-hidden align-middle whitespace-nowrap select-none',
-          'cursor-pointer appearance-none font-[inherit]',
+          'appearance-none font-[inherit]',
           'outline-mp-secondary focus-visible:outline-2 focus-visible:outline-offset-2',
           'focus-visible:outline-solid outline-none',
           'transition-[background-color,border-color,box-shadow,color]',
@@ -194,7 +194,7 @@ export const MPToggle = React.forwardRef<HTMLButtonElement, MPToggleProps>(funct
           // classes of equal specificity resolve by their order in the generated
           // stylesheet, and "pressed" and "disabled" would collide there.
           disabled ? DISABLED[variant] : state.pressed ? ON[variant] : OFF[variant],
-          disabled ? 'cursor-default' : '',
+          disabled ? 'cursor-default' : 'cursor-pointer',
           fullWidth ? 'w-full' : '',
           className ?? ''
         ]

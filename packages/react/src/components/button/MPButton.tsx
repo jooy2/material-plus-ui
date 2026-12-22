@@ -273,7 +273,7 @@ export const MPButton = React.forwardRef<HTMLButtonElement, MPButtonProps>(funct
         'rounded-mp-full box-border overflow-hidden align-middle whitespace-nowrap select-none',
         // A native button does not inherit the page's font, and with no reset on
         // the page nothing else will hand it one.
-        'cursor-pointer appearance-none font-[inherit]',
+        'appearance-none font-[inherit]',
         // The focus indicator is `secondary` and sits *outside* the button,
         // which is MD3's own rule — a ring drawn inside a filled button is a ring
         // drawn on top of the fill it is meant to be distinguishable from.
@@ -290,8 +290,9 @@ export const MPButton = React.forwardRef<HTMLButtonElement, MPButtonProps>(funct
         // generated stylesheet, which is not something a component should depend
         // on.
         disabled ? DISABLED[variant] : REST[variant],
-        disabled ? 'cursor-default' : '',
-        loading ? 'cursor-progress' : '',
+        // One cursor and never two, for the same reason: `cursor-pointer` comes
+        // after `cursor-default` in that order.
+        loading ? 'cursor-progress' : disabled ? 'cursor-default' : 'cursor-pointer',
         fullWidth ? 'w-full' : '',
         className ?? ''
       ]

@@ -84,6 +84,7 @@ describe('MPToggle', () => {
 
       expect(toggle.className).toContain('text-mp-on-surface/38');
       expect(toggle.querySelector('[aria-hidden="true"]')).toBeNull();
+      expect(getComputedStyle(toggle).cursor).toBe('default');
     });
   });
 

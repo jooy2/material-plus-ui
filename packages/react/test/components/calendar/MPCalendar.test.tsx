@@ -257,12 +257,13 @@ describe('MPCalendar', () => {
         <Controlled minDate={new Date(2026, 6, 10)} maxDate={new Date(2026, 6, 20)} />
       );
 
-      expect(
-        screen.getByRole('gridcell', { name: 'Wednesday, July 8, 2026' }).element()
-      ).toHaveAttribute('aria-disabled', 'true');
-      expect(
-        screen.getByRole('gridcell', { name: 'Wednesday, July 15, 2026' }).element()
-      ).not.toHaveAttribute('aria-disabled');
+      const outside = screen.getByRole('gridcell', { name: 'Wednesday, July 8, 2026' }).element();
+      const inside = screen.getByRole('gridcell', { name: 'Wednesday, July 15, 2026' }).element();
+
+      expect(outside).toHaveAttribute('aria-disabled', 'true');
+      expect(getComputedStyle(outside).cursor).toBe('default');
+      expect(inside).not.toHaveAttribute('aria-disabled');
+      expect(getComputedStyle(inside).cursor).toBe('pointer');
     });
 
     it('consults `shouldDisableDate` for days', async () => {

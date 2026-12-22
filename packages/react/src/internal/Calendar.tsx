@@ -120,10 +120,11 @@ const HEADER_SIZE: Record<MPSize, MPSize> = {
  * one property resolve by their order in the generated stylesheet, and a base
  * that also set `background-color` would be a third one in that race. It lost
  * it: Tailwind emits `.bg-transparent` after `.bg-(--_mp-accent)`, so the chosen
- * day was drawn with no fill at all.
+ * day was drawn with no fill at all. The cursor is left to the callers for the
+ * same reason: `.cursor-pointer` comes after `.cursor-default`.
  */
 const CELL_BASE = [
-  'group relative flex cursor-pointer items-center justify-center overflow-hidden',
+  'group relative flex items-center justify-center overflow-hidden',
   // `box-border` explicitly, for the reason `MPButton` gives: this library ships
   // no page reset, so today's 1px outline would otherwise be added *outside* the
   // cell's 40px and today would come out two pixels wider than every other day.
@@ -249,7 +250,7 @@ function Cell({
   // The border is named in every branch for the same reason: today's outline is
   // one of them, and a native button arrives with a border of its own.
   const state = disabled
-    ? 'border-0 bg-transparent cursor-default text-mp-on-surface/38'
+    ? 'border-0 bg-transparent text-mp-on-surface/38'
     : selected
       ? 'border-0 bg-(--_mp-accent) text-(--_mp-on-accent)'
       : inRange
@@ -284,7 +285,15 @@ function Cell({
       // month would fall into a hole at every blocked day.
       tabIndex={focused ? 0 : -1}
       data-focus-target={focused ? 'true' : undefined}
-      className={[CELL_BASE, shape, state, className ?? ''].filter(Boolean).join(' ')}
+      className={[
+        CELL_BASE,
+        shape,
+        state,
+        disabled ? 'cursor-default' : 'cursor-pointer',
+        className ?? ''
+      ]
+        .filter(Boolean)
+        .join(' ')}
       onClick={() => {
         if (!disabled) {
           onClick();
@@ -1492,9 +1501,10 @@ export function MPTimeGrid({
               className={[
                 CELL_BASE,
                 'rounded-mp-full h-(--_mp-cell) w-full shrink-0 border-0',
+                disabled ? 'cursor-default' : 'cursor-pointer',
                 PROSE_TEXT[size],
                 disabled
-                  ? 'bg-transparent cursor-default text-mp-on-surface/38'
+                  ? 'bg-transparent text-mp-on-surface/38'
                   : chosen
                     ? 'bg-(--_mp-accent) text-(--_mp-on-accent)'
                     : 'bg-transparent text-mp-on-surface'
