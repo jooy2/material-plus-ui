@@ -6,6 +6,7 @@ import 'package:material_plus_ui/src/components/code_block/mp_code_block.dart';
 import 'package:material_plus_ui/src/internal/icons.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 
+import '../../support/contrast.dart';
 import '../../support/host.dart';
 
 /// Every line's text, in order, read off the rich text each line draws.
@@ -381,5 +382,63 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('src/index.ts')), findsWidgets);
       semantics.dispose();
     });
+  });
+
+  testWidgets('offers no raw toggle for a language its highlighter does not know', (
+    WidgetTester tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+
+    await tester.pumpWidget(
+      host(
+        width: 480,
+        const MPCodeBlock(
+          code: 'const a',
+          language: 'cobol',
+          highlighter: _keywords,
+          rawToggle: true,
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Plain text'), findsNothing);
+
+    await tester.pumpWidget(
+      host(width: 480, const MPCodeBlock(code: 'const a', language: 'dart', rawToggle: true)),
+    );
+    expect(find.bySemanticsLabel('Plain text'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('reads left to right on a right-to-left screen, under a bar that does not', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        width: 480,
+        textDirection: TextDirection.rtl,
+        const MPCodeBlock(
+          code: 'if (a) {',
+          language: 'dart',
+          title: Text('main.dart'),
+          lineNumbers: true,
+        ),
+      ),
+    );
+
+    final Rect block = tester.getRect(find.byType(MPCodeBlock));
+
+    expect(tester.getRect(find.text('1')).center.dx, lessThan(block.center.dx));
+    expect(
+      Directionality.of(tester.element(find.text('if (a) {', findRichText: true))),
+      TextDirection.ltr,
+    );
+    expect(tester.getRect(find.text('main.dart')).center.dx, greaterThan(block.center.dx));
+  });
+
+  test('keeps the quiet inks of the house sets readable', () {
+    for (final MPCodeTheme theme in <MPCodeTheme>[MPCodeTheme.light, MPCodeTheme.dark]) {
+      expect(contrast(theme.comment, theme.background), greaterThanOrEqualTo(4.5));
+      expect(contrast(theme.dim, theme.background), greaterThanOrEqualTo(4.5));
+    }
   });
 }

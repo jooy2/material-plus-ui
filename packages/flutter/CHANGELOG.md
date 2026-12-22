@@ -38,6 +38,9 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **A picker's popup and an `MPTour`'s card say what they are.** Both were announced as a dialog with no name. A popup takes its field's `semanticLabel`, or its `label`, and a card its step's title.
 - **An `MPTour` cuts its hole round a target inside something scaled.** The hole was the size the target was laid out at.
 - **An `MPList`, `MPTimeline`, `MPBreadcrumb` and `MPAnchor` are lists to a screen reader, with a row for each item.** The last two are navigation landmarks as well. They were groups with no role, where the React components have all of these from their elements.
+- **An `MPCodeBlock` reads left to right on a right-to-left screen.** The code took the screen's direction, so its gutter and its punctuation came out at the wrong end of each line. The bar above it still follows the screen.
+- **Comments, line numbers and the bar's text in an `MPCodeBlock` meet 4.5:1 on the light theme.** `MPCodeTheme.light.comment` is a little darker, and `dim` is a stronger mix of the ink in every theme.
+- **An `MPCodeBlock` draws `rawToggle` only where there is colour to take off.** The button was there with no `highlighter`, and for a language the highlighter does not know, and pressing it changed nothing. A bar that would hold nothing is not drawn either.
 
 ## 1.14.0 (2026-11-10)
 

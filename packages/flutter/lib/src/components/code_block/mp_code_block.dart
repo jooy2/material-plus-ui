@@ -16,6 +16,7 @@ import 'package:material_plus_ui/src/internal/keyboard_scroll.dart';
 import 'package:material_plus_ui/src/internal/languages.dart';
 import 'package:material_plus_ui/src/internal/messages.dart';
 import 'package:material_plus_ui/src/internal/scale.dart';
+import 'package:material_plus_ui/src/internal/text.dart';
 import 'package:material_plus_ui/src/theme/color_scheme.dart';
 import 'package:material_plus_ui/src/theme/oklch.dart';
 import 'package:material_plus_ui/src/theme/theme.dart';
@@ -176,9 +177,9 @@ class MPCodeTheme {
   /// answer, with no hue to tell a keyword from a string.
   final bool bold;
 
-  /// The line numbers, the prompts and the bar's quieter text: the ink 58% of
-  /// the way from the ground.
-  Color get dim => Color.lerp(background, foreground, 0.58)!;
+  /// The line numbers, the prompts and the bar's quieter text: the ink 66% of
+  /// the way from the ground, which keeps 4.5:1 on both house sets.
+  Color get dim => Color.lerp(background, foreground, 0.66)!;
 
   /// The rule round the block and under the bar.
   Color get rule => foreground.withValues(alpha: 0.14);
@@ -225,7 +226,7 @@ class MPCodeTheme {
   static final MPCodeTheme light = MPCodeTheme(
     background: _ok(0.984, 0.003, 262),
     foreground: _ok(0.30, 0.016, 262),
-    comment: _ok(0.58, 0.022, 262),
+    comment: _ok(0.54, 0.022, 262),
     keyword: _ok(0.48, 0.19, 322),
     string: _ok(0.46, 0.12, 148),
     number: _ok(0.50, 0.14, 48),
@@ -580,12 +581,13 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
     return _source!;
   }
 
-  List<MPCodeLine> _lines(String? language) {
+  /// The code in colour, or `null` when there is none to give it: no
+  /// highlighter, or a language it does not know.
+  List<MPCodeLine>? _colouredLines(String? language) {
     final String text = _text;
-    final bool wanted = widget.highlight && !_raw && language != null && widget.highlighter != null;
 
-    if (!wanted) {
-      return _plainLines(text);
+    if (!widget.highlight || language == null || widget.highlighter == null) {
+      return null;
     }
 
     // Coloured once per text and language, not on every build.
@@ -596,7 +598,7 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
       _coloured = widget.highlighter!(text, language);
     }
 
-    return _coloured ?? _plainLines(text);
+    return _coloured;
   }
 
   Future<void> _copy() async {
@@ -648,7 +650,10 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
             theme.colors.brightness == Brightness.dark ? MPCodeTheme.dark : MPCodeTheme.light,
         };
     final String? language = canonicalLanguage(widget.language);
-    final List<MPCodeLine> lines = _lines(language);
+    final List<MPCodeLine>? coloured = _colouredLines(language);
+    // With no colour on the code there is none for the toggle to take off it.
+    final bool togglable = widget.rawToggle && coloured != null;
+    final List<MPCodeLine> lines = coloured == null || _raw ? _plainLines(_text) : coloured;
     final Set<int> marked = _markedLines(widget.markLines);
     final ({double size, double height}) scale = _codeText[size]!;
     final double fontSize = widget.fontSize ?? scale.size;
@@ -669,14 +674,17 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
     final String copyName = widget.copyLabel ?? messages['copy']!;
     final String copiedName = widget.copiedLabel ?? messages['copied']!;
     final String rawName = widget.rawLabel ?? messages['raw']!;
-    final String? titleText = widget.title is Text ? (widget.title! as Text).data : null;
+    final String? titleText = mpTextOf(widget.title);
     final String regionName = widget.title != null
         ? (titleText ?? messages['label']!)
         : (language ?? messages['label']!);
 
     final bool barShown =
         widget.toolbar &&
-        (widget.showLanguage || widget.copyable || widget.rawToggle || widget.title != null);
+        ((widget.showLanguage && language != null) ||
+            widget.copyable ||
+            togglable ||
+            widget.title != null);
 
     Widget? bar;
 
@@ -721,7 +729,7 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
                   ),
                 ),
               const Spacer(),
-              if (widget.rawToggle && widget.highlight)
+              if (togglable)
                 _BarButton(
                   palette: palette,
                   meta: meta,
@@ -811,15 +819,23 @@ class _MPCodeBlockState extends State<MPCodeBlock> {
     // A focus stop while there is anything to scroll, so a reader with no
     // pointer can reach the rest; and named, because a stop is announced by
     // its name.
+    //
+    // Code runs left to right whatever the screen does, and laid out the
+    // screen's way its punctuation came out at the wrong end of every line. The
+    // bar above keeps the screen's direction, since the words in it are the
+    // screen's.
     body = Semantics(
       container: true,
       label: regionName,
-      child: MPKeyboardScroll(
-        vertical: _down,
-        horizontal: widget.wrap ? null : _across,
-        borderRadius: BorderRadius.zero,
-        ringOffset: -focusRingWidth,
-        child: body,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: MPKeyboardScroll(
+          vertical: _down,
+          horizontal: widget.wrap ? null : _across,
+          borderRadius: BorderRadius.zero,
+          ringOffset: -focusRingWidth,
+          child: body,
+        ),
       ),
     );
 
