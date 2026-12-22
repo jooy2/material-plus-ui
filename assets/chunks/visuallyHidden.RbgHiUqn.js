@@ -1,0 +1,1 @@
+const i={clipPath:"inset(50%)",overflow:"hidden",whiteSpace:"nowrap",border:0,padding:0,width:1,height:1,margin:-1},n={...i,position:"fixed",margin:0,top:-1,left:0},t={...i,position:"absolute"},e={...n,width:0,height:0,top:0};export{t as a,e as b,n as v};

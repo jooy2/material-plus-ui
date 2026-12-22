@@ -1,0 +1,1 @@
+import{r as s}from"./index.CKsxLMuf.js";import{n as i}from"./FloatingPortal.BwrixjLY.js";const F=s.forwardRef(function(r,t){const{children:e,container:o,className:c,render:f,style:m,...a}=r,{subtree:n}=i({container:o,ref:t,componentProps:r,elementProps:a,children:e});return n});export{F};

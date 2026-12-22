@@ -1,0 +1,1 @@
+import{r as e}from"./index.CKsxLMuf.js";import{E as o}from"./useRenderElement.Bje06ShR.js";function a(n){e.useEffect(n,o)}function r(n){var i;const t=(i=n.effect)==null?void 0:i.getTiming();return(t==null?void 0:t.duration)!==1/0&&(t==null?void 0:t.iterations)!==1/0}function u(n,t){return n.getAnimations(t).filter(r)}export{u as g,r as i,a as u};

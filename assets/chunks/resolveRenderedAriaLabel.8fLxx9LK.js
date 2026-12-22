@@ -1,0 +1,1 @@
+import{r as n}from"./index.CKsxLMuf.js";import{c as o}from"./useRenderElement.Bje06ShR.js";function l(r){const e=o(r.render);if(n.isValidElement(e)){const a=e.props;if(Object.hasOwn(a,"aria-label"))return a["aria-label"]}return r["aria-label"]}export{l as r};

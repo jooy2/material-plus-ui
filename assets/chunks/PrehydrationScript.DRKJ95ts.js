@@ -1,0 +1,1 @@
+import"./index.CKsxLMuf.js";import{u as s}from"./CSPContext.BWtDjEbE.js";import{j as o}from"./jsx-runtime.BjG_zV1W.js";import{u as i}from"./hydration._ggCdrB-.js";const m="";function d(r){const{script:t}=r,{nonce:n}=s();return i()?o.jsx("script",{nonce:n,dangerouslySetInnerHTML:{__html:t},suppressHydrationWarning:!0}):null}export{d as P,m as s};
