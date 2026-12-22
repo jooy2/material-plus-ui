@@ -23,6 +23,15 @@ function ringed(element: Element): boolean {
   return outlineStyle === 'solid' && Number.parseFloat(outlineWidth) >= 2;
 }
 
+/** What Tab stops at under `root`, in the order it gets there. */
+function stopsOf(root: Element): HTMLElement[] {
+  return Array.from(
+    root.querySelectorAll<HTMLElement>('a[href], button, input, [tabindex]')
+  ).filter(
+    (element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.checkVisibility()
+  );
+}
+
 /**
  * A control reached with the keyboard shows where the reader is.
  *
@@ -38,7 +47,7 @@ describe('the focus ring', () => {
         <MPStep label="Account" />
         <MPStep label="Payment" />
       </MPStepper>,
-      1
+      2
     ],
     ['MPImage with a preview', <MPImage key="0" src={DOT} alt="A dot" preview />, 1],
     [
@@ -49,15 +58,21 @@ describe('the focus ring', () => {
   ];
 
   it.each(cases)('is drawn on every stop of %s', async (_, node, stops) => {
-    await render(node);
+    const { container } = await render(node);
+    const found = stopsOf(container);
 
-    for (let stop = 0; stop < stops; stop += 1) {
-      await userEvent.keyboard('{Tab}');
+    expect(found).toHaveLength(stops);
 
-      const at = document.activeElement!;
+    // Focused rather than tabbed to. Safari on macOS keeps a plain button out of
+    // the tab order until full keyboard access is switched on, so there a Tab
+    // lands on the body. `focusVisible` asks for what the keyboard would show.
+    for (const at of found) {
+      const name = at.getAttribute('aria-label') ?? at.textContent;
 
-      expect(at, `stop ${stop}`).not.toBe(document.body);
-      expect(ringed(at), `${at.getAttribute('aria-label') ?? at.textContent}`).toBe(true);
+      at.focus({ focusVisible: true });
+
+      expect(at.matches(':focus-visible'), `${name}`).toBe(true);
+      expect(ringed(at), `${name}`).toBe(true);
     }
   });
 
