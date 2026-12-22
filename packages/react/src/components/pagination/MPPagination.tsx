@@ -227,7 +227,7 @@ function paginationRange(
  */
 export const MPPagination = React.forwardRef<HTMLElement, MPPaginationProps>(function MPPagination(
   {
-    count,
+    count: countProp,
     page: pageProp,
     defaultPage = 1,
     onPageChange,
@@ -256,7 +256,11 @@ export const MPPagination = React.forwardRef<HTMLElement, MPPaginationProps>(fun
 
   const [uncontrolled, setUncontrolled] = React.useState(defaultPage);
   const controlled = pageProp !== undefined;
-  const current = Math.min(Math.max(pageProp ?? uncontrolled, 1), Math.max(count, 1));
+  // Usually the end of a division, so half a page is a page: 25 rows at ten to a
+  // page are three. A count that is not a number has no pages at all.
+  const count = Number.isFinite(countProp) ? Math.ceil(countProp) : 0;
+  const page = Math.floor(pageProp ?? uncontrolled) || 1;
+  const current = Math.min(Math.max(page, 1), Math.max(count, 1));
 
   const go = (next: number) => {
     const clamped = Math.min(Math.max(next, 1), count);

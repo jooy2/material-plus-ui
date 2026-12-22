@@ -83,6 +83,25 @@ describe('MPPagination', () => {
     expect(screen.container.querySelector('[aria-current="page"]')!.textContent).toBe('20');
   });
 
+  it('counts whole pages for a count somebody forgot to round', async () => {
+    // 25 rows at ten to a page is three pages, and half a page is a page.
+    const screen = await render(<MPPagination count={25 / 10} defaultPage={1.5} />);
+
+    expect(pages(screen.container)).toEqual(['1', '2', '3']);
+    expect(screen.container.querySelector('[aria-current="page"]')!.textContent).toBe('1');
+  });
+
+  it('draws nothing for a count that is not a number of pages', async () => {
+    const screen = await render(
+      <>
+        <MPPagination count={NaN} />
+        <MPPagination count={Infinity} />
+      </>
+    );
+
+    expect(screen.container.querySelector('.mp-pagination')).toBeNull();
+  });
+
   it('keeps the number of slots constant as the window slides', async () => {
     // Stepping from page 1 to page 2 must not relayout the row, or every cell
     // moves out from under the pointer that just pressed one.
