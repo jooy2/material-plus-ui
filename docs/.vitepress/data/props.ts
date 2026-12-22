@@ -10678,8 +10678,8 @@ const componentTables: Record<string, PropRow[]> = {
       name: 'presets',
       type: 'MPDateRangePreset[]',
       description: {
-        ko: '달력 옆에 놓이는 단축 범위 — "지난 7일", "이번 달". 오늘에 따라 달라지면 함수로 넘기세요',
-        en: 'Shortcuts listed beside the calendars — "Last 7 days", "This month". Pass a function when it depends on today'
+        ko: '달력 옆에 놓이는 단축 범위 — "지난 7일", "이번 달". 오늘에 따라 달라지면 함수로 넘기세요. 첫날이나 마지막 날을 고를 수 없는 것은 비활성으로 그립니다',
+        en: 'Shortcuts listed beside the calendars — "Last 7 days", "This month". Pass a function when it depends on today. One whose first or last day cannot be chosen is drawn unavailable'
       }
     },
     pickerDefaultMonth,

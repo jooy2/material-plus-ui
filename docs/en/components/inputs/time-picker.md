@@ -101,6 +101,10 @@ Setting it reaches the **trigger** as well as the columns. A picker whose dial i
 
 `hourStep`, `minuteStep` and `secondStep` decide how far apart the rows of each column are. `minuteStep={5}` is the common one — a column of sixty minutes is a column nobody scrolls to the bottom of.
 
+### Now
+
+The button chooses the last moment the columns can show, which is never later than now: with a fifteen-minute step, 10:37 gives 10:30. It is off while `shouldDisableTime` or the bounds turn that moment down.
+
 ### showSeconds
 
 Adds the seconds column, and adds the seconds to what the trigger writes and what the form submits.

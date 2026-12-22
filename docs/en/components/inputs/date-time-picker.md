@@ -78,6 +78,8 @@ A day-granular check cannot express that — it would have to either block the w
 
 `shouldDisableDate` and `shouldDisableTime` are both available, and each is handed exactly what it needs: a day, or an instant and the column it came from.
 
+The **Now** button follows them too. It chooses the last moment the columns can show, never later than now, and it is off while a bound or a `shouldDisable` turns that moment down.
+
 ## The order does not matter
 
 Choosing a day changes the day. Choosing an hour changes the hour. Neither resets the other.

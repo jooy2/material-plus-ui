@@ -77,7 +77,7 @@ That is why `onChanged` is always called with a range and never with `null`. A c
 
 :::
 
-The half-chosen state does _not_ reach a controlled parent, though. The first click is held inside the component, and the parent is handed the start with no end — a form's business is a range, and an abandoned half-selection does not survive the popup closing.
+The first click reaches a controlled parent as that shape: a start and no end. A parent that turns it down changes nothing, because the calendar holds the click itself until there is a second one. An abandoned half-selection leaves that start behind when the popup closes, and the next click starts over.
 
 ## The preview is the affordance
 
@@ -138,6 +138,8 @@ Use `MPDateRangePreset.computed` whenever the range depends on today, which is a
 :::
 
 "The last 7 days" computed once at module scope is a range that would be wrong for anyone who left the tab open overnight.
+
+A preset is held to the same rules as a press on the calendar. One whose first or last day is outside `minDate` and `maxDate`, or turned down by `shouldDisableDate`, is drawn unavailable. One that only crosses a blocked day can be chosen, as two presses can.
 
 ### monthCount
 
