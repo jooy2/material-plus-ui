@@ -135,7 +135,7 @@ Not offered. `timeline` and `range` hand the keyframe to CSS's `view()` timeline
 ::: fw react
 
 - Under `prefers-reduced-motion` the pulse stops entirely and the content sits at full opacity.
-- Flashing content can trigger seizures. Keep the period well above the danger range — nothing near three cycles a second — and keep the contrast swing small by raising `min`. The default period of one second is deliberately slow.
+- Flashing content can trigger seizures. Keep the period well above the danger range — nothing near three cycles a second — and keep the contrast swing small by raising `min`. The default period of one second is deliberately slow. No cycle is shorter than 334ms whatever `duration` and `durationStep` say, which holds it under the three flashes a second of WCAG 2.3.1.
 - Nothing about the blink reaches the accessibility tree, so a screen reader is told exactly what the content says and nothing about how it is drawn. If the pulse means "live" or "failing", the content has to say that too.
 - `paused` holds the pulse without unwinding it, which is the prop for a page that has a "reduce animation" switch of its own.
 
@@ -144,7 +144,7 @@ Not offered. `timeline` and `range` hand the keyframe to CSS's `view()` timeline
 ::: fw flutter
 
 - When the platform has animations turned off (`MediaQuery.disableAnimations`) the pulse stops entirely, the content sits at full opacity, and nothing ticks.
-- Flashing content can trigger seizures. Keep the period well above the danger range — nothing near three cycles a second — and keep the contrast swing small by raising `min`. The default period of one second is deliberately slow.
+- Flashing content can trigger seizures. Keep the period well above the danger range — nothing near three cycles a second — and keep the contrast swing small by raising `min`. The default period of one second is deliberately slow. No cycle is shorter than 334ms whatever `duration` and `durationStep` say, which holds it under the three flashes a second of WCAG 2.3.1.
 - Nothing about the blink reaches the semantics tree, so a screen reader is told exactly what the content says and nothing about how it is drawn. The content stays in the tree at the floor of the cycle as well, `0` included. If the pulse means "live" or "failing", the content has to say that too.
 - `paused` holds the pulse without unwinding it, which is the parameter for an app that has a "reduce animation" switch of its own.
 - An endless pulse rests while none of it is in view, and goes on from the same frame when it is back.

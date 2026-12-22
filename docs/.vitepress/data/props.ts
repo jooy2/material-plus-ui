@@ -11364,8 +11364,8 @@ const componentTables: Record<string, PropRow[]> = {
             ...row,
             default: "'infinite'",
             description: {
-              ko: "몇 번 도는지. 여기서만 기본값이 `'infinite'`입니다 — 한 번의 깜빡임은 그냥 깜빡임이라서",
-              en: "How many times it runs. `'infinite'` here and nowhere else, because a single blink is a flicker"
+              ko: "몇 번 도는지. 한 번의 맥동은 그냥 깜빡임이라 기본값이 `'infinite'`입니다",
+              en: "How many times it runs. `'infinite'`, because a single blink is a flicker"
             }
           }
         : row.name === 'duration'
