@@ -14,7 +14,7 @@ import 'package:material_plus_ui/src/theme/tokens.dart';
 
 /// A layer lifted out of the tree and laid over the whole app.
 ///
-/// What a `MPOverlay` and a `MPModal` have in common, which is nearly all of
+/// What an `MPOverlay` and an `MPDialog` have in common, which is nearly all of
 /// it: the lift into the nearest [Overlay], the backdrop, the fade, the pointer
 /// held outside, the focus held inside, <kbd>Escape</kbd> and the system back,
 /// and focus going back where it came from on the way out.
@@ -36,11 +36,10 @@ import 'package:material_plus_ui/src/theme/tokens.dart';
 /// The fade is opacity and nothing else. A sheet that scales or slides drags
 /// whatever is written on it across the screen, which is the one thing the house
 /// style is against — and unlike a control, a sheet is usually carrying a
-/// sentence. It eases on [MPTokens.motionEase], which is the curve the
-/// React build's fade reads from `--Material Plus-ease`.
+/// sentence. It eases on [MPMotion.standard], which is the curve the React
+/// build's fade reads from `--mp-sys-motion-easing-standard`.
 ///
-/// It runs at [MPTokens.motionDurationSlow] rather than the control
-/// duration, and that is the line between this and [MPAnchoredPortal]: 150ms
+/// It runs at [MPMotion.medium2] rather than the control duration, and that is the line between this and [MPAnchoredPortal]: 150ms
 /// is a key going down, and on a sheet the size of the window it is not a fade
 /// but a cut with a hint of blur on it. A page that changes this completely
 /// that fast leaves a reader looking for what moved. A popup that hangs off a
@@ -101,8 +100,8 @@ class MPPortal extends StatefulWidget {
 /// The role the layer of a component under it is announced with, for a
 /// component that lifts its layer through another one.
 ///
-/// [MPConfirmProvider] asks in a `MPModal`, and its question is an alert
-/// dialog, which a `MPModal` of its own is not. The modal reads the role from
+/// [MPConfirmProvider] asks in an `MPDialog`, and its question is an alert
+/// dialog, which an `MPDialog` of its own is not. The dialog reads the role from
 /// here rather than taking it as a prop, so the question's role is not a thing
 /// every modal has to offer.
 class MPLayerRole extends InheritedWidget {
