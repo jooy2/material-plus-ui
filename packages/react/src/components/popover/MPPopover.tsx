@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { POPUP_ARROW_SIZE, POPUP_ARROW_TURN, PopupArrow } from '../../internal/PopupArrow';
+import {
+  POPUP_ARROW_SIZE,
+  POPUP_ARROW_TURN,
+  PopupArrow,
+  popupArrowStyle
+} from '../../internal/PopupArrow';
 import { Popover } from '@base-ui/react/popover';
 import { MPIcon } from '../icon/MPIcon';
 import { CloseIcon } from '../../constants/icons';
@@ -282,6 +287,7 @@ export function MPPopover({
                   // rotation of a glyph, which is the one allowance the rule
                   // against moving a surface makes.
                   className={POPUP_ARROW_TURN}
+                  style={popupArrowStyle(arrowSize)}
                 >
                   <PopupArrow size={arrowSize} fill="var(--_mp-color-surface-container)" />
                 </Popover.Arrow>

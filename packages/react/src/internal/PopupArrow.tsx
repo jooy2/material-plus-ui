@@ -22,19 +22,36 @@
 import * as React from 'react';
 
 /**
- * Which way the wedge is turned, by the side Base UI says it landed on.
+ * Where the wedge sits and which way it is turned, by the side Base UI says it
+ * landed on.
  *
  * Drawn pointing down once and rotated to match, which is a rotation of a glyph
- * — the one allowance the rule against moving a surface makes. The one-pixel
- * overlap on each side is what closes the hairline a fractional position would
- * otherwise leave between the wedge and the sheet it belongs to.
+ * — the one allowance the rule against moving a surface makes. The two offsets
+ * are `popupArrowStyle`'s.
  */
 export const POPUP_ARROW_TURN = [
-  'data-[side=top]:bottom-[-1px]',
-  'data-[side=bottom]:top-[-1px] data-[side=bottom]:rotate-180',
-  'data-[side=left]:right-[-1px] data-[side=left]:-rotate-90',
-  'data-[side=right]:left-[-1px] data-[side=right]:rotate-90'
+  'data-[side=top]:bottom-(--_mp-arrow-y)',
+  'data-[side=bottom]:top-(--_mp-arrow-y) data-[side=bottom]:rotate-180',
+  'data-[side=left]:right-(--_mp-arrow-x) data-[side=left]:-rotate-90',
+  'data-[side=right]:left-(--_mp-arrow-x) data-[side=right]:rotate-90'
 ].join(' ');
+
+/**
+ * How far outside its sheet the wedge hangs: its own depth, less the one pixel
+ * that closes the hairline a fractional position would otherwise leave between
+ * the two.
+ *
+ * Above and below, that depth is its height, which is half of `size`. A wedge at
+ * the side has been turned about its middle, and the box that is positioned is
+ * the one it had before the turn, a quarter of `size` wider on each side than
+ * what is drawn.
+ */
+export function popupArrowStyle(size: number): React.CSSProperties {
+  return {
+    '--_mp-arrow-x': `${1 - (size * 3) / 4}px`,
+    '--_mp-arrow-y': `${1 - size / 2}px`
+  } as React.CSSProperties;
+}
 
 /**
  * The drawing itself, twice as wide as it is tall.

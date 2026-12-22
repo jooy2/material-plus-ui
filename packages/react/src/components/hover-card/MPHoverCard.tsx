@@ -1,5 +1,10 @@
 import * as React from 'react';
-import { POPUP_ARROW_SIZE, POPUP_ARROW_TURN, PopupArrow } from '../../internal/PopupArrow';
+import {
+  POPUP_ARROW_SIZE,
+  POPUP_ARROW_TURN,
+  PopupArrow,
+  popupArrowStyle
+} from '../../internal/PopupArrow';
 import { PreviewCard } from '@base-ui/react/preview-card';
 import { cssLength } from '../../internal/length';
 import { sheetPad } from '../../internal/density';
@@ -214,6 +219,7 @@ export function MPHoverCard({
                 // rotation of a glyph, which is the one allowance the rule
                 // against moving a surface makes.
                 className={POPUP_ARROW_TURN}
+                style={popupArrowStyle(arrowSize)}
               >
                 <PopupArrow size={arrowSize} fill="var(--_mp-color-surface-container)" />
               </PreviewCard.Arrow>

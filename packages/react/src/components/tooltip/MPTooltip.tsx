@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { POPUP_ARROW_TURN, PopupArrow } from '../../internal/PopupArrow';
+import { POPUP_ARROW_TURN, PopupArrow, popupArrowStyle } from '../../internal/PopupArrow';
 import { Tooltip as BaseUITooltip } from '@base-ui/react/tooltip';
 import { accentSlots } from '../../internal/accent';
 import type { MPAlign, MPColor, MPSide, MPSize } from '../../types';
@@ -271,6 +271,7 @@ export function MPTooltip({
                 // rotation of a glyph, which is allowed because nothing with
                 // text in it moves.
                 className={POPUP_ARROW_TURN}
+                style={popupArrowStyle(arrowSize)}
               >
                 <PopupArrow size={arrowSize} fill="var(--_mp-tooltip)" />
               </BaseUITooltip.Arrow>
