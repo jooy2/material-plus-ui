@@ -585,6 +585,11 @@ export const MPImage = React.forwardRef<HTMLImageElement, MPImageProps>(function
   const [previewNatural, setPreviewNatural] = React.useState<PictureSize & { src?: string }>();
   const imageRef = React.useRef<HTMLImageElement | null>(null);
   const { state, natural } = progress;
+  // The state last reported. Read and written outside the updater below, which
+  // React may run twice for one load.
+  const reported = React.useRef(state);
+
+  reported.current = state;
 
   const report = React.useCallback(
     (next: MPImageState, node?: HTMLImageElement) => {
@@ -600,12 +605,13 @@ export const MPImage = React.forwardRef<HTMLImageElement, MPImageProps>(function
           return current;
         }
 
-        if (current.state !== next) {
-          onStateChange?.(next);
-        }
-
         return { state: next, natural: measured };
       });
+
+      if (reported.current !== next) {
+        reported.current = next;
+        onStateChange?.(next);
+      }
     },
     [onStateChange]
   );

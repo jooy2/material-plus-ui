@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { renderToString } from 'react-dom/server';
@@ -125,6 +125,21 @@ describe('MPImage', () => {
       await settled(screen.container, 'loaded');
 
       expect(onStateChange).toHaveBeenCalledWith('loaded');
+      expect(onStateChange.mock.calls.filter(([s]) => s === 'loaded')).toHaveLength(1);
+    });
+
+    it('reports it once under `StrictMode` too', async () => {
+      // React runs a state updater twice there, so a report made from inside
+      // one is made twice.
+      const onStateChange = vi.fn();
+      const screen = await render(
+        <StrictMode>
+          <MPImage src={RED_DOT} alt="A red dot" onStateChange={onStateChange} />
+        </StrictMode>
+      );
+
+      await settled(screen.container, 'loaded');
+
       expect(onStateChange.mock.calls.filter(([s]) => s === 'loaded')).toHaveLength(1);
     });
 
