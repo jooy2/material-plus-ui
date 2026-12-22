@@ -934,6 +934,7 @@ export const MPImage = React.forwardRef<HTMLImageElement, MPImageProps>(function
       <Dialog.Portal>
         <Dialog.Backdrop className={`${SCRIM} ${FADE} fixed inset-0 z-40`} />
         <Dialog.Popup
+          aria-label={alt || messages.open}
           className={[
             PORTAL_LAYER,
             FADE,

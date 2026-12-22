@@ -1270,3 +1270,15 @@ describe('MPImage', () => {
     });
   });
 });
+
+describe('the preview of an MPImage', () => {
+  it.each([
+    ['what the picture shows', 'A red dot', 'A red dot'],
+    ['what it is, when the picture says nothing', '', 'Open']
+  ])('is a dialog named by %s', async (_, alt, name) => {
+    const screen = await render(<MPImage src={RED_DOT} alt={alt} preview />);
+
+    await screen.getByRole('button').click();
+    await expect.element(screen.getByRole('dialog', { name, exact: true })).toBeInTheDocument();
+  });
+});
