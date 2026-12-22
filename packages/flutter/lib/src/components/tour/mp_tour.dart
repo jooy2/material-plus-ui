@@ -428,7 +428,9 @@ class _MPTourState extends State<MPTour> with SingleTickerProviderStateMixin {
     Rect? next;
 
     if (box is RenderBox && room is RenderBox && box.attached && box.hasSize && room.hasSize) {
-      next = box.localToGlobal(Offset.zero, ancestor: room) & box.size;
+      // The rectangle as it is drawn, which a target inside something scaled is
+      // not the size it was laid out at.
+      next = MatrixUtils.transformRect(box.getTransformTo(room), Offset.zero & box.size);
     }
 
     if (next != _target || _targetAt != _index) {

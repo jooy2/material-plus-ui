@@ -182,7 +182,7 @@ void main() {
       await tester.pumpWidget(_page());
       await tester.pumpAndSettle();
 
-      final SemanticsNode title = semanticsNodeLabelled(tester, 'The first')!;
+      final SemanticsNode card = semanticsNodeLabelled(tester, 'The first')!;
 
       expect(card.getSemanticsData().role, SemanticsRole.dialog);
 
@@ -698,5 +698,45 @@ void main() {
     expect(next.color, MPColor.primary);
     expect(skip.variant, MPVariant.text);
     expect(skip.color, MPColor.secondary);
+  });
+
+  testWidgets('cuts its hole round a target as it is drawn, at whatever scale', (
+    WidgetTester tester,
+  ) async {
+    final GlobalKey target = GlobalKey();
+
+    await tester.pumpWidget(
+      host(
+        width: 800,
+        height: 600,
+        overlay: true,
+        Stack(
+          children: <Widget>[
+            Align(
+              alignment: Alignment.topLeft,
+              child: Transform.scale(
+                scale: 2,
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: SizedBox(key: target, width: 60, height: 20),
+                ),
+              ),
+            ),
+            MPTour(
+              initialOpen: true,
+              scrollIntoView: false,
+              steps: <MPTourStep>[MPTourStep(target: target, title: const Text('Here'))],
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Drawn from 40, 40 to 160, 80.
+    expect(_dims(tester, const Offset(150, 70)), isFalse);
+    expect(_dims(tester, const Offset(170, 70)), isTrue);
+    expect(tester.getTopLeft(_card('Here')).dy, greaterThan(80));
   });
 }

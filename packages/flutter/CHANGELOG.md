@@ -36,6 +36,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **An `MPSlider` reports a number with no more decimals than its step.** Three steps of `0.1` were `0.30000000000000004`. End goes to `max` and Home to `min` whether or not the step lands there, as in the React slider: with a `max` of 10 and a `step` of 3, End stopped at 9.
 - **The text box of an `MPColorPicker` follows its colour.** It stayed empty when the colour that had been cleared was chosen again, and when the owner turned the clear down.
 - **A picker's popup and an `MPTour`'s card say what they are.** Both were announced as a dialog with no name. A popup takes its field's `semanticLabel`, or its `label`, and a card its step's title.
+- **An `MPTour` cuts its hole round a target inside something scaled.** The hole was the size the target was laid out at.
 
 ## 1.14.0 (2026-11-10)
 
