@@ -4231,7 +4231,7 @@
   --mp-code-bg: oklch(98.4% 0.003 262);
   --mp-code-fg: oklch(30% 0.016 262);
 
-  --mp-code-comment: oklch(58% 0.022 262);
+  --mp-code-comment: oklch(54% 0.022 262);
   --mp-code-keyword: oklch(48% 0.19 322);
   --mp-code-string: oklch(46% 0.12 148);
   --mp-code-number: oklch(50% 0.14 48);
@@ -4246,7 +4246,7 @@
 
   /* The derived five. Declared once here and never in a theme: they are a mix
      of that theme's own ground and ink, which resolves on this element. */
-  --mp-code-dim: color-mix(in oklab, var(--mp-code-fg) 58%, var(--mp-code-bg));
+  --mp-code-dim: color-mix(in oklab, var(--mp-code-fg) 66%, var(--mp-code-bg));
   --mp-code-rule: color-mix(in oklab, var(--mp-code-fg) 14%, transparent);
   --mp-code-hover: color-mix(in oklab, var(--mp-code-fg) 9%, transparent);
 

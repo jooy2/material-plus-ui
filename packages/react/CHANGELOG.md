@@ -76,6 +76,14 @@
 
 - **The preview an `MPImage` opens has a name.** It was announced as a dialog and nothing else, and is named by `alt` now.
 
+- **An `MPCodeBlock` reads left to right on a right-to-left page.** The code took the page's direction, so its punctuation came out at the wrong end of each line. The bar above it still follows the page.
+
+- **The region an `MPCodeBlock` scrolls in takes the block's `aria-label`.** It landed on the outer element, which has no role. A `title` that is an element names the region too, where it left it without a name.
+
+- **Comments and the bar's text in an `MPCodeBlock` meet 4.5:1 on the light theme.** They were at 4.1 and 4.0.
+
+- **An `MPCodeBlock` draws `rawToggle` only where there is colour to take off.** The button was there for a language with no grammar, and pressing it changed nothing. A bar that would hold nothing is not drawn either, and a `language` such as `constructor` is a word and no longer looked up on the table's prototype.
+
 ## 1.14.0 (2026-11-10)
 
 This release moves `material-plus-ui/a2ui` to version 1.0 of the A2UI protocol, on its SDK at 0.15, which is its one breaking change and reaches only a project that imports that subpath; the catalog also draws what v1.0 added and loads media only from addresses a page should load. `MPConfigProvider` sets the library's own words, the floating label, the first day of the week and the server locale for everything under it, and reads the direction off the document, and `MPDialog` and `MPDrawer` take a class for the part that scrolls. The rest are fixes: focus rings and floated labels that a scroll container cut off, in `MPDialog`, `MPDrawer`, `MPScrollArea`, `MPCollapsible` and `MPScrollZone`, and a placeholder that flashed over its rising label.

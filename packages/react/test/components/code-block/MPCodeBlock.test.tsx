@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { MPCodeBlock } from 'material-plus-ui';
+import { contrast } from '../../support/contrast';
 
 const block = () => document.querySelector('.mp-code') as HTMLElement;
 const lines = () => Array.from(document.querySelectorAll('.mp-code-line')) as HTMLElement[];
@@ -355,4 +356,96 @@ describe('MPCodeBlock', () => {
     expect(ground).not.toBe('rgba(0, 0, 0, 0)');
     expect(ground).not.toBe('');
   });
+});
+
+describe('the region an MPCodeBlock scrolls in', () => {
+  it('takes the name a caller gives the block', async () => {
+    const screen = await render(
+      <MPCodeBlock aria-label="Install command" title="setup.sh" code="npm i" />
+    );
+
+    await expect
+      .element(screen.getByRole('region', { name: 'Install command', exact: true }))
+      .toBeInTheDocument();
+    expect(screen.container.querySelector('.mp-code')).not.toHaveAttribute('aria-label');
+  });
+
+  it('is named by a title that is not a string', async () => {
+    const screen = await render(<MPCodeBlock title={<em>setup.sh</em>} code="npm i" />);
+
+    await expect
+      .element(screen.getByRole('region', { name: 'setup.sh', exact: true }))
+      .toBeInTheDocument();
+  });
+
+  it('reads left to right on a page that does not', async () => {
+    const screen = await render(
+      <div dir="rtl">
+        <MPCodeBlock title="setup.sh" code="npm i --save-dev" lineNumbers />
+      </div>
+    );
+    const region = screen.getByRole('region').element();
+
+    expect(getComputedStyle(region).direction).toBe('ltr');
+    expect(getComputedStyle(region.querySelector('pre')!).textAlign).toMatch(/^(start|left)$/);
+    // The bar over it is the page's own words.
+    expect(getComputedStyle(screen.container.querySelector('.mp-code__bar')!).direction).toBe(
+      'rtl'
+    );
+  });
+});
+
+describe('the inks of an MPCodeBlock', () => {
+  it.each(['light', 'dark'] as const)('can all be read on the %s theme', async (theme) => {
+    const screen = await render(<MPCodeBlock theme={theme} title="a.ts" code="// a" />);
+    const root = screen.container.querySelector('.mp-code')!;
+    const probe = document.createElement('span');
+
+    root.append(probe);
+
+    const resolved = (name: string) => {
+      probe.style.color = `var(${name})`;
+
+      return getComputedStyle(probe).color;
+    };
+    const ground = resolved('--mp-code-bg');
+
+    for (const ink of ['fg', 'dim', 'comment', 'keyword', 'string', 'number', 'function']) {
+      expect(contrast(resolved(`--mp-code-${ink}`), ground), ink).toBeGreaterThanOrEqual(4.5);
+    }
+
+    for (const ink of ['type', 'variable', 'tag', 'attr', 'meta', 'add', 'del']) {
+      expect(contrast(resolved(`--mp-code-${ink}`), ground), ink).toBeGreaterThanOrEqual(4.5);
+    }
+
+    probe.remove();
+  });
+});
+
+describe('the raw toggle of an MPCodeBlock', () => {
+  it('is not drawn where there is no colour to take off', async () => {
+    const screen = await render(
+      <MPCodeBlock language="nonesuch" code="a b" rawToggle copyable={false} showLanguage={false} />
+    );
+
+    expect(screen.container.querySelector('button')).toBeNull();
+    // Nor a bar with nothing in it.
+    expect(screen.container.querySelector('.mp-code__bar')).toBeNull();
+  });
+});
+
+describe('a language an MPCodeBlock has never heard of', () => {
+  it.each(['constructor', 'toString', '__proto__'])(
+    'is named as it was written: %s',
+    async (word) => {
+      // Whatever a document wrote after its backticks, and none of these is a row
+      // of the table it is looked up in.
+      const screen = await render(<MPCodeBlock language={word} code="a b" />);
+
+      expect(screen.container.querySelector('.mp-code__language')!.textContent).toBe(
+        word.toLowerCase()
+      );
+      expect(screen.container.querySelector('pre')!.textContent).toBe('a b');
+    }
+  );
 });

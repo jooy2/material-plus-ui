@@ -1,7 +1,12 @@
 import * as React from 'react';
 import { MPIcon } from '../icon/MPIcon';
 import { CheckIcon, CodeIcon, CopyIcon } from '../../constants/icons';
-import { canonicalLanguage, highlightCode, plainLines } from '../../internal/highlight';
+import {
+  canonicalLanguage,
+  hasLanguage,
+  highlightCode,
+  plainLines
+} from '../../internal/highlight';
 import { watchIntersection } from '../../internal/intersection';
 import type { MPCodeLine } from '../../internal/highlight';
 import { cssLength } from '../../internal/length';
@@ -352,6 +357,8 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
     copiedLabel,
     rawLabel,
     onCopy,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
     className,
     style,
     ...props
@@ -382,7 +389,10 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
   // Whether the block has come near the viewport, which is when it is coloured.
   const [near, setNear] = React.useState(false);
 
-  const wanted = highlight && !raw && name !== null;
+  // A language with no grammar here is drawn plain, so there is no colour for a
+  // toggle to take off it.
+  const colourable = highlight && name !== null && hasLanguage(name);
+  const wanted = colourable && !raw;
 
   /*
    * The colouring, once the grammar has arrived.
@@ -541,13 +551,18 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
     'focus-visible:outline-solid outline-none'
   ].join(' ');
 
-  const regionName = hasContent(title)
-    ? typeof title === 'string'
-      ? title
-      : undefined
-    : (name ?? messages.label);
+  const togglable = rawToggle && colourable;
+  const barShown =
+    toolbar && ((showLanguage && name !== null) || copyable || togglable || hasContent(title));
 
-  const barShown = toolbar && (showLanguage || copyable || rawToggle || hasContent(title));
+  // What the region is called: the caller's own name for the block, then its
+  // title, then its language. A title that is an element is pointed at where it
+  // is drawn, since there is no reading a name out of it.
+  const titleId = React.useId();
+  const titled = barShown && hasContent(title) && typeof title !== 'string';
+  const regionName =
+    ariaLabel ?? (typeof title === 'string' && title !== '' ? title : (name ?? messages.label));
+  const regionLabelledBy = labelledBy ?? (titled && !ariaLabel ? titleId : undefined);
 
   return (
     <div
@@ -590,7 +605,7 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
           ].join(' ')}
         >
           {hasContent(title) ? (
-            <span className={`mp-code__title min-w-0 truncate font-mono ${META_TEXT}`}>
+            <span id={titleId} className={`mp-code__title min-w-0 truncate font-mono ${META_TEXT}`}>
               {title}
             </span>
           ) : null}
@@ -609,7 +624,7 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
 
           <span className="flex-1" />
 
-          {rawToggle && highlight ? (
+          {togglable ? (
             <button
               type="button"
               aria-pressed={raw}
@@ -633,12 +648,16 @@ export const MPCodeBlock = React.forwardRef<HTMLDivElement, MPCodeBlockProps>(fu
         </div>
       ) : null}
 
-      <div className={`mp-code__body flex min-h-0 flex-col ${CODE_TEXT[size]}`}>
+      {/* Code runs left to right whatever the page does, and laid out the page's
+          way its punctuation came out at the wrong end of every line. The bar
+          above keeps the page's direction, since the words in it are the page's. */}
+      <div dir="ltr" className={`mp-code__body flex min-h-0 flex-col ${CODE_TEXT[size]}`}>
         <div
           // A scrollable region has to be reachable by a keyboard that has no
           // pointer to drag with, and a focusable region has to have a name.
           role="region"
-          aria-label={regionName}
+          aria-label={regionLabelledBy ? undefined : regionName}
+          aria-labelledby={regionLabelledBy}
           tabIndex={0}
           onKeyDown={selectEverything}
           className={[

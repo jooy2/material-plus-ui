@@ -209,7 +209,22 @@ export function canonicalLanguage(language: string | undefined): string | null {
     return null;
   }
 
-  return ALIASES[key] ?? key;
+  return own(ALIASES, key) ?? key;
+}
+
+/** Whether there is a grammar to colour a canonical name with. */
+export function hasLanguage(name: string): boolean {
+  return EXTRA.has(name) || own(LOADERS, name) !== undefined;
+}
+
+/**
+ * A row of a table, and never something the table inherited.
+ *
+ * `language` is whatever a document wrote after its backticks, and
+ * `constructor` is a word somebody can write there.
+ */
+function own<Value>(table: Record<string, Value>, key: string): Value | undefined {
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : undefined;
 }
 
 /**
@@ -219,7 +234,7 @@ export function canonicalLanguage(language: string | undefined): string | null {
  */
 async function prepare(name: string): Promise<string | null> {
   const registered = EXTRA.get(name);
-  const load = registered ? undefined : LOADERS[name];
+  const load = registered ? undefined : own(LOADERS, name);
 
   if (!registered && !load) {
     return null;
