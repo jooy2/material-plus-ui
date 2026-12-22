@@ -401,6 +401,20 @@ class _MPDateRangePickerState extends State<MPDateRangePicker> {
     }
   }
 
+  /// Whether [preset] ends somewhere the calendar would not take a press.
+  ///
+  /// Its two ends and nothing between them, which is the rule two presses
+  /// follow: a span may cross a blocked day and may not end on one.
+  bool _isPresetBlocked(MPDateRangePreset preset) {
+    final MPDateRange range = preset.range;
+
+    return <DateTime?>[range.start, range.end].nonNulls.any(
+      (DateTime day) =>
+          isDayOutside(day, widget.minDate, widget.maxDate) ||
+          (widget.shouldDisableDate?.call(day) ?? false),
+    );
+  }
+
   void _applyPreset(MPDateRangePreset preset) {
     final MPDateRange range = preset.range;
 
@@ -600,6 +614,7 @@ class _MPDateRangePickerState extends State<MPDateRangePicker> {
                               variant: MPVariant.text,
                               size: mpCalendarHeaderSize[size],
                               color: color,
+                              disabled: _open && _isPresetBlocked(preset),
                               onPressed: () => _applyPreset(preset),
                               child: preset.label,
                             ),

@@ -374,4 +374,64 @@ void main() {
       expect(values, <String, Object?>{'stay': '2026-07-03/2026-07-09', 'half': ''});
     });
   });
+
+  group('a preset the calendar would refuse', () {
+    Widget picker({
+      required MPDateRange range,
+      required ValueChanged<MPDateRange> onChanged,
+      bool Function(DateTime date)? shouldDisableDate,
+    }) {
+      return _top(
+        MPDateRangePicker(
+          defaultMonth: DateTime(2026, 7),
+          minDate: DateTime(2026, 7, 5),
+          maxDate: DateTime(2026, 7, 25),
+          shouldDisableDate: shouldDisableDate,
+          onChanged: onChanged,
+          presets: <MPDateRangePreset>[
+            MPDateRangePreset(label: const Text('A while'), value: range),
+          ],
+        ),
+      );
+    }
+
+    testWidgets('cannot be pressed', (WidgetTester tester) async {
+      final List<MPDateRange> chosen = <MPDateRange>[];
+
+      for (final (MPDateRange range, bool Function(DateTime)? rule)
+          in <(MPDateRange, bool Function(DateTime)?)>[
+            (MPDateRange(start: DateTime(2026, 7), end: DateTime(2026, 7, 10)), null),
+            (MPDateRange(start: DateTime(2026, 7, 10), end: DateTime(2026, 7, 30)), null),
+            (
+              MPDateRange(start: DateTime(2026, 7, 10), end: DateTime(2026, 7, 12)),
+              (DateTime date) => date.day == 12,
+            ),
+          ]) {
+        await tester.pumpWidget(
+          picker(range: range, shouldDisableDate: rule, onChanged: chosen.add),
+        );
+        await _open(tester);
+        await tester.tap(find.text('A while'), warnIfMissed: false);
+        await tester.pumpAndSettle();
+        expect(chosen, isEmpty);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('may cross a day that is refused, as two presses may', (WidgetTester tester) async {
+      final List<MPDateRange> chosen = <MPDateRange>[];
+
+      await tester.pumpWidget(
+        picker(
+          range: MPDateRange(start: DateTime(2026, 7, 10), end: DateTime(2026, 7, 14)),
+          shouldDisableDate: (DateTime date) => date.day == 12,
+          onChanged: chosen.add,
+        ),
+      );
+      await _open(tester);
+      await tester.tap(find.text('A while'));
+      await tester.pumpAndSettle();
+      expect(chosen, hasLength(1));
+    });
+  });
 }

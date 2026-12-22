@@ -28,6 +28,7 @@ The Flutter package, `material_plus_ui`. The React package keeps its own history
 - **Five components show nothing chosen when their owner empties them.** An `MPRadioGroup`, `MPBottomNavigation`, `MPFloatingBottomNavigation`, `MPTabs` or `MPMenuRadioGroup` whose `value` went back to `null` drew the last choice made in it, which it had kept a copy of.
 - **An `MPRating` cuts a star into a whole number of equal parts.** A `precision` that does not divide a star, such as `0.4`, went past the end of the row and gave 5.2 out of 5. A `value` of `double.nan`, which is what an average of no ratings is, threw, and is read as no rating.
 - **An `MPFilePicker` chooses the unit of a size after rounding it.** 999,600 bytes read 1000 kB, and are 1.0 MB. 9,960 bytes read 10.0 kB, and are 10 kB.
+- **A preset of an `MPDateRangePicker` cannot choose what the calendar refuses.** One whose first or last day is outside `minDate` and `maxDate`, or turned down by `shouldDisableDate`, is disabled.
 
 ## 1.14.0 (2026-11-10)
 
