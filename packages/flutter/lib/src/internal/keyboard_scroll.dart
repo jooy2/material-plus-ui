@@ -151,6 +151,15 @@ class _MPKeyboardScrollState extends State<MPKeyboardScroll> {
       return KeyEventResult.ignored;
     }
 
+    // A text field inside the box takes the arrows, Home and End to move its own
+    // caret, and its answer is given above the box, by the app's shortcuts. A key
+    // the box took here would never reach it.
+    if (FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<EditableText>() !=
+        null) {
+      return KeyEventResult.ignored;
+    }
+
     final key = event.logicalKey;
 
     // Under directional navigation an arrow moves the focus from one control

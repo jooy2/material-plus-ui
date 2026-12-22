@@ -184,4 +184,55 @@ void main() {
 
     expect(holdsFocus(tester, find.byType(MPScrollArea)), isFalse);
   });
+
+  testWidgets('leaves the arrows, Home and End to a text field inside it', (
+    WidgetTester tester,
+  ) async {
+    final TextEditingController text = TextEditingController(text: 'one two');
+    final FocusNode node = FocusNode();
+    addTearDown(text.dispose);
+    addTearDown(node.dispose);
+
+    await tester.pumpWidget(
+      host(
+        width: 300,
+        overlay: true,
+        DefaultTextEditingShortcuts(
+          child: MPScrollArea(
+            maxHeight: 200,
+            child: Column(
+              children: <Widget>[
+                EditableText(
+                  controller: text,
+                  focusNode: node,
+                  maxLines: 3,
+                  style: const TextStyle(),
+                  cursorColor: const Color(0xFF000000),
+                  backgroundCursorColor: const Color(0xFF000000),
+                ),
+                _tall(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    node.requestFocus();
+    await tester.pump();
+    text.selection = const TextSelection.collapsed(offset: 7);
+
+    final double before = tester.getTopLeft(find.byKey(const Key('content'))).dy;
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.byKey(const Key('content'))).dy, before);
+
+    text.selection = const TextSelection.collapsed(offset: 7);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(text.selection.baseOffset, 0);
+  });
 }
